@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_margin_vertical">@dimen/space_16</dimen>
+    <dimen name="runner_hero_height">104dp</dimen>
+</resources>

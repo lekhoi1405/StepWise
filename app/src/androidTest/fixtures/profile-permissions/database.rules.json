@@ -1,0 +1,17 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && root.child('testProfileAccess').child($uid).child('denyRead').val() !== true",
+        ".write": "auth != null && auth.uid === $uid && root.child('testProfileAccess').child($uid).child('denyWrite').val() !== true"
+      }
+    },
+    "testProfileAccess": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="stepwise_primary">#176449</color>
+    <color name="stepwise_on_primary">#FFFFFF</color>
+    <color name="stepwise_primary_container">#DEF0E2</color>
+    <color name="stepwise_on_primary_container">#134733</color>
+    <color name="stepwise_background">#F6F8F4</color>
+    <color name="stepwise_surface">#FFFFFF</color>
+    <color name="stepwise_surface_variant">#EAF0EA</color>
+    <color name="stepwise_on_surface">#15231C</color>
+    <color name="stepwise_on_surface_variant">#44564B</color>
+    <color name="stepwise_outline">#798D81</color>
+    <color name="stepwise_outline_variant">#D7E2D8</color>
+    <color name="stepwise_accent">#CBEA82</color>
+    <color name="stepwise_on_accent">#203209</color>
+    <color name="stepwise_error">#A12632</color>
+    <color name="stepwise_error_container">#FCECEE</color>
+    <color name="stepwise_warning">#9B4F14</color>
+    <color name="stepwise_warning_container">#FFF4DF</color>
+    <color name="stepwise_disabled_background">#E8EDE8</color>
+    <color name="stepwise_disabled_content">#53665B</color>
+    <color name="stepwise_ripple">#24176449</color>
+    <color name="stepwise_provider_ripple">#22000000</color>
+    <color name="stepwise_google_background">#FFFFFF</color>
+    <color name="stepwise_google_content">#1F1F1F</color>
+    <color name="stepwise_google_outline">#747775</color>
+    <color name="stepwise_facebook_background">#0866FF</color>
+    <color name="stepwise_facebook_content">#FFFFFF</color>
+</resources>

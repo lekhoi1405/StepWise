@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.StepWise.Card.Status"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:orientation="vertical"
+        android:padding="@dimen/space_24">
+
+        <ImageView
+            android:id="@+id/status_icon"
+            android:layout_width="@dimen/status_mark_size"
+            android:layout_height="@dimen/status_mark_size"
+            android:background="@drawable/stepwise_status_tile"
+            android:importantForAccessibility="no"
+            android:padding="@dimen/status_mark_padding"
+            android:src="@drawable/ic_stepwise_profile" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/profile_progress"
+            style="@style/Widget.StepWise.Progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/status_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:textAppearance="@style/TextAppearance.StepWise.Title"
+            tools:text="@string/startup_empty_state" />
+
+        <TextView
+            android:id="@+id/profile_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary"
+            tools:text="@string/startup_subtitle" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/retry_profile"
+            style="@style/Widget.StepWise.Button.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/retry"
+            android:visibility="gone" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="stepwise_primary">#83DDAF</color>
+    <color name="stepwise_on_primary">#082F21</color>
+    <color name="stepwise_primary_container">#243D30</color>
+    <color name="stepwise_on_primary_container">#B5F1CE</color>
+    <color name="stepwise_background">#111914</color>
+    <color name="stepwise_surface">#1A251E</color>
+    <color name="stepwise_surface_variant">#223227</color>
+    <color name="stepwise_on_surface">#E9F2EB</color>
+    <color name="stepwise_on_surface_variant">#B5C8BB</color>
+    <color name="stepwise_outline">#819789</color>
+    <color name="stepwise_outline_variant">#35483B</color>
+    <color name="stepwise_error">#FFB4B7</color>
+    <color name="stepwise_error_container">#3E1F24</color>
+    <color name="stepwise_warning">#FFC57D</color>
+    <color name="stepwise_warning_container">#382513</color>
+    <color name="stepwise_disabled_background">#2A372E</color>
+    <color name="stepwise_disabled_content">#A6B9AD</color>
+    <color name="stepwise_ripple">#3083DDAF</color>
+</resources>

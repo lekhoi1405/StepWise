@@ -1,0 +1,13 @@
+﻿Mã thử	Thao tác	Mong đợi
+TC-01	Đăng nhập lần lượt bằng Google và Facebook, thử hủy một lần.	Đúng tài khoản sau mỗi lần. Khi hủy vẫn ở màn hình đăng nhập.
+TC-02	Dùng tài khoản B truy cập nhánh của A trong môi trường thử.	Quy tắc Firebase từ chối đọc và ghi.
+TC-03	Ghi buổi chạy 10 phút, tắt màn hình 3 phút rồi mở lại.	Thời gian và quãng đường liên tục.
+TC-04	Từ chối quyền vị trí khi bắt đầu chạy.	Không bắt đầu ghi, chỉ cách bật lại, ứng dụng không thoát.
+TC-05	Bấm lưu buổi chạy hai lần rồi sửa quãng đường.	Chỉ một bản ghi, tiến độ và pace tính lại đúng.
+TC-06	Đứng yên 2 phút ngoài trời khi GPS dao động, bật ACT-07.	Quãng đường tăng không đáng kể.
+TC-07	Đi, chạy, đứng yên mỗi loại 30 giây với người mới.	Ghi nhãn đúng, sai và độ chính xác vào báo cáo.
+TC-08	Ghi một buổi không có quãng đường (tập trong nhà).	Vẫn tính thời gian, không chia cho 0, không tạo số km giả.
+TC-09	Tắt mạng hoặc giả lập AI trả JSON sai.	Hiện nhận xét theo luật, không hỏng trang chủ.
+TC-10	Giả lập AI đề xuất mục tiêu gấp ba lần hiện tại.	Ứng dụng kéo về khung an toàn.
+TC-11	Khởi động lại máy giữa ngày.	Số bước trong ngày không âm và không mất.
+TC-12	Đổi km sang mile rồi mở lại.	Buổi 5 km vẫn lưu 5.000 m, hiển thị khoảng 3,11 mile.

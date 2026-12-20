@@ -1,0 +1,87 @@
+﻿Mã	Chức năng	Cách thực hiện	Ưu tiên	Độ khó	Bước nghiệm thu
+AUTH-01	Đăng nhập Google	Dùng Credential Manager lấy ID token Google, đổi sang thông tin đăng nhập Firebase rồi đọc UID.	P1	TB	02A
+AUTH-02	Đăng nhập Facebook	Tạo ứng dụng Meta, bật nhà cung cấp trên Firebase, cấu hình key hash, thêm tài khoản thử nghiệm rồi đổi token lấy phiên Firebase.	P1	Khó	02B
+AUTH-03	Duy trì đăng nhập	Kiểm tra currentUser khi mở app. Hết phiên thì quay về màn hình đăng nhập.	P1	Dễ	02A
+AUTH-04	Đăng xuất	Gỡ bộ lắng nghe, dừng service đang chạy, xóa bộ nhớ tạm theo UID và kết thúc phiên.	P1	Dễ	02A
+AUTH-05	Tách dữ liệu theo tài khoản	Đọc ghi dưới users/{uid}. Quy tắc Firebase chỉ cho phép khi auth.uid trùng uid trên đường dẫn.	P1	TB	02A
+AUTH-06	Xóa tài khoản	Xác thực lại và xin xác nhận. Xóa nhánh dữ liệu trước rồi mới xóa tài khoản Auth.	P3	Khó	09
+PRO-01	Thiết lập lần đầu	Nếu thiếu hồ sơ, hỏi tên hiển thị và thông tin thể trạng. Cho bỏ qua trường tùy chọn.	P1	Dễ	03
+PRO-02	Thông tin cơ thể	Nhập tuổi, giới tính, chiều cao (cm), cân nặng (kg). Kiểm tra số dương và trong khoảng hợp lý.	P1	Dễ	03
+PRO-03	Mức vận động	Chọn ít, vừa hoặc nhiều do người dùng tự đánh giá, dùng cho mục tiêu ban đầu.	P1	Dễ	03
+PRO-04	BMI tham khảo	Tính từ chiều cao và cân nặng, hiện kèm lưu ý chỉ để tham khảo.	P2	Dễ	09
+PRO-05	Chiều dài bước	Ước tính từ chiều cao và cho người dùng chỉnh tay.	P2	Dễ	09
+PRO-06	Sửa hồ sơ	Nạp giá trị cũ vào biểu mẫu, kiểm tra rồi cập nhật riêng trường vừa sửa.	P2	Dễ	09
+PRO-07	Lịch sử cân nặng	Lưu cân nặng theo ngày để AI thấy thay đổi dài hạn.	P3	TB	09
+STEP-01	Xin quyền nhận dạng hoạt động	Xin ACTIVITY_RECOGNITION khi cần. Nếu từ chối thì ẩn thẻ bước, phần khác vẫn dùng được.	P1	Dễ	04A
+STEP-02	Đọc cảm biến bước	Đăng ký TYPE_STEP_COUNTER. Giá trị là tổng bước kể từ lần khởi động máy.	P1	TB	04A
+STEP-03	Mốc đầu ngày	Lưu giá trị cảm biến đầu ngày, bước hôm nay bằng giá trị hiện tại trừ mốc. Nếu giá trị nhỏ đi do khởi động lại máy thì cộng dồn phần đã có và đặt mốc mới.	P2	TB	09
+STEP-04	Lưu theo ngày	Ghi steps/{ngày}, chỉ cập nhật khi giá trị thay đổi.	P1	Dễ	04A
+STEP-05	Quy đổi sang km	Số bước nhân chiều dài bước, hiển thị là ước tính.	P2	Dễ	09
+TRACK-01	Bắt đầu	Sinh runId, tạo bản nháp ở trạng thái đang chạy.	P1	Dễ	04B
+TRACK-02	Xin quyền	Giải thích lý do rồi xin vị trí chính xác và thông báo. Nếu từ chối thì không bắt đầu và chỉ cách bật lại.	P1	TB	04B
+TRACK-03	Chạy nền	Foreground Service loại location, có thông báo thường trực, khai báo quyền trong manifest.	P1	Khó	04B
+TRACK-04	Lấy vị trí	FusedLocationProviderClient yêu cầu cập nhật mỗi vài giây, ưu tiên độ chính xác cao.	P1	TB	04B
+TRACK-05	Lọc điểm xấu	Bỏ điểm có độ chính xác kém hoặc tốc độ phi thực tế.	P2	TB	09
+TRACK-06	Cộng quãng đường	Cộng khoảng cách giữa hai điểm hợp lệ liên tiếp, lưu theo mét.	P1	Dễ	04B
+TRACK-07	Pace	Pace hiện tại theo đoạn gần nhất và pace trung bình cả buổi. Bỏ trống khi chưa có quãng đường.	P1	Dễ	04B
+TRACK-08	Nhịp bước	Bước mỗi phút tính từ cảm biến bước trong cửa sổ trượt 30 giây.	P1	TB	04B
+TRACK-09	Tạm dừng, tiếp tục	Không cộng thời gian và quãng đường khi tạm dừng, giữ số đã tích lũy.	P2	TB	09
+TRACK-10	Kết thúc	Dừng service, hiện màn hình tóm tắt thời gian, km, pace, bước và calo.	P1	Dễ	04C
+TRACK-11	Calo ước tính	MET nhân cân nặng nhân số giờ. Ghi rõ là ước tính, để trống nếu thiếu cân nặng.	P2	Dễ	09
+TRACK-12	Vẽ đường chạy	Giảm mẫu điểm rồi vẽ bằng osmdroid hoặc Canvas.	P2	TB	09
+TRACK-13	Lưu buổi chạy	Ghi runs/{runId} một lần với mã ổn định. Bấm lưu hai lần vẫn chỉ có một bản ghi.	P1	TB	04C
+TRACK-14	Hủy buổi	Xác nhận, bỏ bản nháp, không cộng vào tiến độ.	P2	Dễ	09
+TRACK-15	Mất tín hiệu GPS	Báo người dùng, không cộng đoạn không có điểm, tiếp tục khi có lại tín hiệu.	P2	TB	09
+TRACK-16	Tự tạm dừng khi đứng yên	Dùng trạng thái từ ACT, tạm dừng sau một khoảng đứng liên tục.	P3	TB	09
+ACT-01	Thu mẫu gia tốc	Đăng ký TYPE_ACCELEROMETER, giữ bộ đệm cửa sổ trượt ba trục và giảm mẫu về tần số lúc huấn luyện.	P1	TB	05B
+ACT-02	Chuẩn hóa đầu vào	Đúng thứ tự trục, đơn vị và cách chuẩn hóa như lúc huấn luyện. Sai bước này thì kết quả sai dù mô hình tốt.	P1	TB	05B
+ACT-03	Chạy Interpreter	Nạp .tflite từ assets bằng MappedByteBuffer, đưa tensor đúng hình dạng và đọc ba xác suất.	P1	TB	05B
+ACT-04	Làm mượt kết quả	Lấy nhãn xuất hiện nhiều nhất qua vài cửa sổ gần nhất để tránh nhảy trạng thái.	P1	Dễ	05B
+ACT-05	Hiển thị trạng thái	Biểu tượng và chữ đứng, đi bộ, chạy trên màn hình đang ghi.	P1	Dễ	05B
+ACT-06	Tách thời gian theo hoạt động	Cộng giây theo từng nhãn, lưu thành giây chạy, đi, đứng và tính pace riêng cho đoạn chạy.	P2	TB	09
+ACT-07	Chặn GPS trôi	Khi mô hình báo đứng yên liên tục thì không cộng quãng đường dù GPS dao động. Cho tắt được để so sánh.	P2	Khó	09
+DASH-01	Lời chào	Ghép tên hiển thị với buổi sáng, chiều hoặc tối theo giờ địa phương.	P1	Dễ	06B
+DASH-02	Bước, km, calo hôm nay	Đọc steps và runs trong ngày, tính theo quy tắc số 2.	P1	Dễ	06B
+DASH-03	Vòng tiến độ	ProgressBar tròn, giới hạn ở 100% và giữ giá trị thực ở dòng số liệu.	P1	Dễ	06B
+DASH-04	Nút bắt đầu chạy	Mở TrackActivity.	P1	Dễ	06B
+DASH-05	Nhận xét hôm qua	Hiện nội dung reviews của ngày. Chưa có thì tạo (AIR-02), lỗi thì dùng mẫu theo luật.	P1	TB	07B
+DASH-06	Đề xuất hôm nay	Hiện quãng đường gợi ý (AIR-01) và nút đặt làm mục tiêu.	P1	TB	07B
+DASH-07	Biểu đồ 7 ngày	Thanh ngang XML, chuẩn hóa theo ngày cao nhất.	P2	TB	09
+DASH-08	Chuỗi ngày	Đếm ngày liên tiếp đạt mục tiêu, bỏ qua ngày chưa kết thúc.	P2	TB	09
+GOAL-01	Đặt mục tiêu ngày	Chọn bước, km hoặc calo. Yêu cầu đích lớn hơn 0.	P1	Dễ	06A
+GOAL-02	Mục tiêu gợi ý	Tuần đầu theo mức vận động (ví dụ 5.000, 7.000, 9.000 bước cho mức ít, vừa, nhiều). Từ tuần sau dựa trên trung bình 7 ngày, tăng tối đa khoảng 10% và có trần. Người dùng được sửa.	P1	TB	06A
+GOAL-03	Sửa, xóa	Nạp cấu hình cũ, cập nhật rồi tính lại tiến độ. Xóa cần xác nhận và giữ nguyên lịch sử buổi chạy.	P2	Dễ	09
+GOAL-04	Tự tính tiến độ	Cộng từ steps và runs trong kỳ, mỗi kết quả chỉ xuất hiện một lần.	P1	TB	06A
+GOAL-05	Mục tiêu tuần	Tuần từ thứ Hai đến hết Chủ nhật theo giờ Việt Nam.	P2	TB	09
+GOAL-06	Báo đạt mục tiêu	Ghi khóa theo mục tiêu và ngày, chỉ báo ở lần đầu đạt ngưỡng.	P2	Dễ	09
+GOAL-07	Ngày nghỉ	Ngày nghỉ khai báo không làm đứt chuỗi.	P3	TB	09
+AIR-01	Đề xuất quãng đường hôm nay	Java tính khung km từ trung bình 7 ngày và buổi dài nhất. Người mới chưa có dữ liệu thì dùng khung nhỏ theo mức vận động. Gemini chọn một giá trị trong khung và giải thích.	P1	TB	07B
+AIR-02	Nhận xét hằng ngày	So hôm qua với trung bình 7 ngày và mục tiêu. Tạo ở lần mở đầu tiên của ngày.	P1	TB	07B
+AIR-03	Nhận xét tuần	Gửi tổng hợp tuần và mục tiêu tuần, yêu cầu nêu một lựa chọn cho tuần sau.	P2	TB	09
+AIR-04	Nhận xét tháng	So tháng này với tháng trước, chỉ nhận xét thay đổi có dữ liệu.	P3	TB	09
+AIR-05	Đầu vào, đầu ra có cấu trúc	Gửi JSON số liệu. Yêu cầu trả JSON gồm nhận xét, gợi ý và mục tiêu đề xuất.	P1	TB	07B
+AIR-06	Kiểm tra và giới hạn	Kiểm tra khóa và độ dài, kéo đề xuất về khung an toàn. Nếu số trong lời nhận xét lệch số đã gửi thì dùng mẫu theo luật.	P1	TB	07B
+AIR-07	Lưu theo kỳ	Lưu reviews theo khóa ngày, tuần hoặc tháng cùng mã băm đầu vào, không gọi lại khi số liệu không đổi.	P1	Dễ	07B
+AIR-08	Khi AI lỗi	Dùng mẫu theo luật và ghi nguồn là “luật” để người dùng biết.	P1	TB	07A
+AIR-09	Quyền riêng tư	Công tắc cho phép gửi tóm tắt cho AI. Tắt thì dùng nhận xét theo luật.	P2	Dễ	09
+AIR-10	Làm mới có giới hạn	Cho tạo lại nhưng giới hạn số lần mỗi ngày.	P3	Dễ	09
+HIS-01	Danh sách buổi chạy	Đọc runs, sắp mới nhất trước, hiển thị bằng RecyclerView.	P1	Dễ	06A
+HIS-02	Chi tiết buổi	Hiện thời gian, km, pace, nhịp bước, tỷ lệ chạy, đi, đứng và đường chạy.	P2	Dễ	09
+HIS-03	Lọc khoảng ngày	Tính từ đầu ngày được chọn đến trước đầu ngày sau ngày cuối để không bỏ sót dữ liệu.	P2	TB	09
+HIS-04	Gom ngày, tuần, tháng	Gom theo mốc đầu kỳ, cùng múi giờ với trang chủ và mục tiêu.	P1	TB	06A
+HIS-05	Biểu đồ	Thanh ngang XML theo phút hoặc km. Xử lý trường hợp cả kỳ chưa có dữ liệu.	P2	TB	09
+HIS-06	Sửa, xóa buổi	Xác nhận, rồi tính lại tiến độ, mục tiêu và nhận xét liên quan.	P2	TB	09
+HIS-07	Xuất CSV	Dùng trình chọn nơi lưu, ghi UTF-8, có tên cột và đơn vị.	P3	TB	09
+HIS-08	Chia sẻ thành tích	ACTION_SEND với đoạn tóm tắt, không kèm tọa độ.	P3	Dễ	09
+NOTI-01	Nhắc vận động mỗi ngày	Một tác vụ WorkManager lặp theo ngày, hủy khi đăng xuất.	P2	TB	09
+NOTI-02	Nhận xét hôm qua đã sẵn sàng	Nhắc buổi sáng và mở thẳng thẻ nhận xét.	P3	TB	09
+NOTI-03	Đạt mục tiêu	Dùng sự kiện GOAL-06, chỉ báo một lần mỗi kỳ.	P3	Dễ	09
+NOTI-04	Từ chối quyền thông báo	Ứng dụng không thoát, các chức năng còn lại vẫn dùng được.	P2	Dễ	09
+INT-01	Thời tiết hiện tại	Retrofit gọi Open-Meteo theo khu vực chọn sẵn, lưu thời điểm cập nhật.	P3	TB	09
+INT-02	Gợi ý giờ chạy	Chọn khung giờ ít khả năng mưa theo dự báo theo giờ.	P3	TB	09
+INT-03	Đọc pace bằng giọng nói	TextToSpeech đọc sau mỗi km, kiểm tra ngôn ngữ và cho tắt.	P3	TB	09
+SET-01	Giao diện tối	Khai báo màu trong values và values-night, dùng AppCompatDelegate.	P3	Dễ	09
+SET-02	Km và mile	Luôn lưu theo mét, đổi lúc hiển thị. 1 mile bằng 1.609,344 mét.	P2	Dễ	09
+SET-03	Công tắc thông báo	Mỗi nhóm một công tắc, hủy tác vụ tương ứng khi tắt.	P3	Dễ	09
+SET-04	Xóa dữ liệu cá nhân	Chọn phạm vi và xác nhận. Xóa dữ liệu liên quan, hủy lời nhắc, tính lại tiến độ. Xóa cả tài khoản dùng AUTH-06.	P3	Khó	09
+SET-05	Giới thiệu và lưu ý	Nêu rõ số liệu là ước tính, không thay thế tư vấn y tế, kèm phiên bản và nguồn dữ liệu.	P1	Dễ	06B

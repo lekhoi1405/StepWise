@@ -1,0 +1,362 @@
+STEPWISE · Đồ án Android · Phiên bản 1.0
+
+Ứng dụng Android theo dõi chạy bộ và vận động hằng ngày bằng GPS, cảm biến và AI. Nhóm 2 người · Môn Phát triển ứng dụng trên thiết bị di động · Lab 6 Final Project · Hạn nộp 23/12/2026.
+
+Giới thiệu
+
+Sáng nào mở StepWise, người dùng cũng thấy một nhận xét ngắn về hôm qua, ví dụ số bước thấp hơn trung bình tuần và nên đi thêm một đoạn nhẹ. Ứng dụng đề xuất quãng đường hôm nay dựa trên thể trạng đã nhập, rồi đo buổi chạy bằng GPS và cảm biến. Một mô hình TensorFlow Lite chạy trên máy nhận ra người dùng đang đứng yên, đi bộ hay chạy. Cuối ngày, tuần và tháng, AI nhận xét dựa trên số liệu thật đã tính sẵn.
+
+Vấn đề cần giải quyết
+
+Người mới chạy bộ thường không biết nên bắt đầu từ mấy km. Các ứng dụng đếm bước chỉ hiện con số, không nhận xét và không điều chỉnh mục tiêu. Khi đo bằng GPS, quãng đường dễ bị cộng thừa lúc đứng chờ đèn đỏ vì tín hiệu trôi. StepWise kết hợp cảm biến, mô hình nhận dạng hoạt động và AI nhận xét để số liệu đáng tin hơn và lời khuyên bám sát dữ liệu của chính người dùng.
+
+Ứng dụng hỗ trợ từ buổi sáng đến khi xem kết quả
+Thời điểm | Người dùng làm gì? | StepWise hỗ trợ thế nào?
+Sáng | Mở ứng dụng. | Hiện nhận xét hôm qua, mục tiêu hôm nay và quãng đường đề xuất theo thể trạng.
+Trước khi chạy | Bấm bắt đầu. | Xin quyền, bật dịch vụ chạy nền, bắt đầu ghi GPS và cảm biến.
+Khi chạy | Chạy, có thể tắt màn hình. | Hiện quãng đường, pace, nhịp bước và trạng thái đứng, đi, chạy theo thời gian thực.
+Sau khi chạy | Xem tóm tắt. | Lưu buổi chạy một lần duy nhất, cập nhật tiến độ mục tiêu, vẽ đường chạy.
+Cuối tuần, tháng | Xem lại thành tích. | Tổng hợp theo kỳ, AI giải thích xu hướng và gợi ý điều chỉnh.
+
+Phạm vi của phiên bản đầu
+
+12 phân hệ với 86 mã yêu cầu, chia ba mức ưu tiên. Đây là đặc tả dự kiến để nhóm phát triển và nghiệm thu. Trạng thái hoàn thành phải được xác nhận trên bản APK chạy thử.
+
+Bản V1 dùng Java, XML và Firebase. Hạn nộp chỉ còn 4 ngày kể từ 19/12 nên P1 là luồng demo trọn vẹn, P2 làm khi P1 đã chạy ổn, P3 chỉ làm nếu còn thời gian hoặc đưa vào hướng phát triển.
+Yêu cầu của đề Lab 6 và của nhóm | Cách đáp ứng
+Đăng nhập Google, Facebook | Phân hệ 01 (AUTH)
+AI bằng TensorFlow Lite | Phân hệ 05 (ACT): nhận dạng đứng, đi, chạy từ gia tốc kế
+AI gợi ý và nhận xét | Phân hệ 08 (AIR): Gemini nhận xét ngày, tuần, tháng
+Dùng Firebase quản lý dữ liệu (tùy chọn) | Authentication, Realtime Database, Firebase AI Logic
+Giao diện tự thiết kế, nhiều Activity | XML riêng cho từng màn hình, điều hướng bằng Intent
+Kiểm thử và debug APK | Mục Kiểm thử các luồng dùng chung
+Nộp slide 10–12 trang, report.pdf, code.zip | Mục Trình bày và bàn giao theo Lab 6
+
+Mức ưu tiên. P1 là phần bắt buộc có để demo trọn luồng. P2 làm tăng độ hoàn thiện. P3 là phần mở rộng.
+
+Mục lục và độ khó theo phân hệ
+
+Tra cứu bằng mã trong cột đầu. Mỗi phân hệ có một tình huống kiểm tra ở cuối phần.
+Mã | Phân hệ | Mục | P1 | P2 | P3 | Dễ | TB | Khó
+AUTH | 01. Tài khoản và đăng nhập | 6 | 5 | 0 | 1 | 2 | 2 | 2
+PRO | 02. Hồ sơ thể trạng | 7 | 3 | 3 | 1 | 6 | 1 | 0
+STEP | 03. Đếm bước trong ngày | 5 | 3 | 2 | 0 | 3 | 2 | 0
+TRACK | 04. Theo dõi buổi chạy | 16 | 9 | 6 | 1 | 6 | 9 | 1
+ACT | 05. Nhận dạng hoạt động bằng TFLite | 7 | 5 | 2 | 0 | 2 | 4 | 1
+DASH | 06. Trang chủ | 8 | 6 | 2 | 0 | 4 | 4 | 0
+GOAL | 07. Mục tiêu hằng ngày | 7 | 3 | 3 | 1 | 3 | 4 | 0
+AIR | 08. AI gợi ý và nhận xét | 10 | 6 | 2 | 2 | 3 | 7 | 0
+HIS | 09. Lịch sử và thống kê | 8 | 2 | 4 | 2 | 3 | 5 | 0
+NOTI | 10. Thông báo | 4 | 0 | 2 | 2 | 2 | 2 | 0
+INT | 11. Thời tiết và giọng nói | 3 | 0 | 0 | 3 | 0 | 3 | 0
+SET | 12. Cài đặt và quyền riêng tư | 5 | 1 | 1 | 3 | 4 | 0 | 1
+Tổng | 12 phân hệ | 86 | 43 | 27 | 16 | 38 | 43 | 5
+
+Cách đọc mức độ khó
+
+Dễ là thao tác giao diện hoặc tính toán đơn giản. Trung bình (TB) cần phối hợp nhiều dữ liệu, quyền thiết bị hoặc dịch vụ. Khó có rủi ro cấu hình, chạy nền hoặc xử lý dữ liệu cảm biến. Số mục không tương đương số ngày công.
+
+Công nghệ chốt cho V1.0
+
+Chọn mẫu Empty Views Activity trong Android Studio, dùng Java và XML cho thống nhất với các lab trước. Firebase đảm nhiệm xác thực, lưu dữ liệu và kết nối Gemini. Nhóm không dựng máy chủ riêng.
+Thành phần | Lựa chọn và cách dùng tối thiểu
+Giao diện | Android Views và XML với AppCompatActivity, View Binding, RecyclerView, Material Components. Tái sử dụng thẻ tiến độ, hàng danh sách và hộp thoại.
+Đăng nhập | Firebase Authentication với Google (Credential Manager) và Facebook Login. Thêm SHA-1 và key hash của cả hai máy vào Firebase và Meta, thêm tài khoản thử nghiệm. Không đưa App Secret vào ứng dụng.
+Dữ liệu chính | Firebase Realtime Database lưu theo UID, bật bộ nhớ đệm cục bộ để dùng được khi mất mạng. Cấu hình Security Rules kiểm tra chủ sở hữu rồi thử bằng hai tài khoản. Cài đặt nhỏ lưu bằng SharedPreferences.
+Vị trí | FusedLocationProviderClient trong Google Play services, chạy trong Foreground Service loại location. Cần quyền vị trí chính xác và quyền thông báo (Android 13 trở lên).
+Bước và gia tốc | SensorManager với TYPE_STEP_COUNTER cho số bước và TYPE_ACCELEROMETER cho mô hình nhận dạng. Cần quyền nhận dạng hoạt động (Android 10 trở lên).
+AI nhận dạng | TensorFlow Lite Interpreter, mô hình .tflite đặt trong assets. Huấn luyện trên Colab bằng bộ WISDM (gia tốc điện thoại), gộp thành ba lớp: đứng yên, đi bộ, chạy. Chốt phiên bản thư viện theo Lab 5 và kiểm tra bản dựng trước khi khóa.
+AI nhận xét | Firebase AI Logic kết nối Gemini dòng Flash, đầu ra JSON có cấu trúc, bật App Check. Khóa API không nằm trong APK. Kiểm tra hạn mức trước buổi demo.
+Bản đồ | osmdroid (không cần khóa API) hoặc Google Maps SDK (cần khóa). Phương án dự phòng: vẽ đường chạy bằng Canvas, không cần bản đồ nền.
+Thời tiết | Retrofit và Gson gọi Open-Meteo qua HTTPS (P3).
+Lời nhắc | WorkManager, chấp nhận hệ điều hành giao muộn (P2).
+Biểu đồ | Thanh ngang vẽ bằng XML, chuẩn hóa theo ngày cao nhất. Không thêm thư viện biểu đồ.
+
+Điểm cần xác nhận. Kiểm thử GPS, cảm biến bước và gia tốc trên điện thoại thật, vì máy ảo không cho số liệu đáng tin. Từ Android 14, Foreground Service phải khai báo đúng loại dịch vụ và quyền tương ứng trong manifest.
+
+Dữ liệu và cách các màn hình phối hợp
+
+Mỗi màn hình nhận thao tác và hiển thị kết quả. Các lớp Java dùng chung đọc, kiểm tra và lưu dữ liệu, để nút trên giao diện và luồng AI cho cùng một kết quả.
+
+Một nơi lưu cho mỗi loại dữ liệu
+
+Tất cả đặt dưới users/{uid}.
+Nhánh dữ liệu | Nội dung
+profile | Tên hiển thị, tuổi, giới tính, chiều cao (cm), cân nặng (kg), mức vận động, đơn vị, cờ cho phép gửi tóm tắt cho AI.
+goals | Mã mục tiêu, chỉ số (bước, km, calo), giá trị đích, kỳ.
+steps/{ngày} | Số bước trong ngày, mốc đếm đầu ngày của cảm biến.
+runs/{runId} | Giờ bắt đầu, giây hoạt động, mét, số bước, nhịp bước trung bình, calo ước tính, giây chạy, đi, đứng, trạng thái, đường chạy đã giảm mẫu (tối đa khoảng 500 điểm).
+reviews/{kỳ} | Nhận xét theo ngày, tuần hoặc tháng, nguồn (AI hay luật), giờ tạo, mã băm của số liệu đầu vào để không gọi lặp.
+
+Bốn quy tắc bảo đảm số liệu đúng
+
+1. Mã buổi chạy sinh một lần khi bấm bắt đầu và dùng xuyên suốt. Bấm lưu hai lần vẫn chỉ có một bản ghi.
+
+2. Tiến độ luôn tính lại từ steps và runs, không tăng bộ đếm mỗi lần mở màn hình. Quãng đường trong ngày bằng tổng km GPS của các buổi chạy, cộng km ước tính từ số bước nằm ngoài các buổi (bước cả ngày trừ bước trong buổi, nhân chiều dài bước), để không cộng hai lần.
+
+3. Dữ liệu thiếu thì để trống, không ghi số 0. Không chia cho 0 khi tính pace. Mốc thời gian lưu độc lập với cách hiển thị, V1 dùng múi giờ Việt Nam, tuần bắt đầu vào thứ Hai.
+
+4. AI chỉ nhận các số đã tính sẵn và chỉ đề xuất trong khung do code quy định. Người dùng bấm xác nhận mới đổi mục tiêu.
+
+Công thức dùng chung
+Chỉ số | Cách tính
+Pace | Giây hoạt động chia cho số km, đổi sang phút và giây.
+Nhịp bước (cadence) | Số bước trong cửa sổ trượt 30 giây nhân đôi, ra bước/phút.
+Calo ước tính | MET × cân nặng (kg) × số giờ. Hệ số MET mặc định theo đi bộ hoặc chạy, ghi rõ là ước tính.
+Chiều dài bước | Ước tính bằng khoảng 0,415 lần chiều cao khi chưa có số đo thực.
+BMI tham khảo | Cân nặng chia bình phương chiều cao (m). Chỉ hiển thị, không dùng để kết luận sức khỏe.
+
+Luồng AI nhận xét và đề xuất
+
+Nguyên tắc chung: AI không tự tính toán và không tự đổi dữ liệu. Code Java tính, AI diễn giải, người dùng quyết định.
+Bước | Cách xử lý
+1. Tổng hợp | Java tính số liệu hôm qua, trung bình 7 ngày, chênh lệch và mục tiêu đang áp dụng.
+2. Dựng yêu cầu | Gửi một đối tượng JSON gồm các số trên. Không gửi tên, ảnh, tọa độ hay đường chạy. Bỏ qua bước này nếu người dùng tắt quyền gửi dữ liệu.
+3. Gemini trả lời | Đầu ra JSON gồm nhận xét ngắn, một gợi ý vận động và mục tiêu đề xuất.
+4. Kiểm tra | Đọc JSON, kiểm tra đủ khóa và độ dài. Giá trị đề xuất bị kéo về khung an toàn, ví dụ không vượt 120% buổi dài nhất trong 7 ngày và mục tiêu bước tăng tối đa khoảng 10% mỗi tuần.
+5. Lưu và hiển thị | Lưu vào reviews theo kỳ, hiện trên trang chủ. Nút “Dùng mục tiêu này” mới ghi vào goals.
+6. Khi AI lỗi | Dùng mẫu nhận xét theo luật dựa trên cùng số liệu. Luôn có nhận xét để hiển thị.
+
+Khi nào tạo nhận xét hằng ngày. Tạo ở lần đầu mở ứng dụng trong ngày, không phụ thuộc WorkManager vì hệ điều hành có thể trì hoãn. Thông báo buổi sáng (NOTI-02) chỉ là phần nhắc thêm.
+
+Giới hạn nội dung. Nhận xét chỉ mang tính hỗ trợ vận động, không chẩn đoán và không thay thế ý kiến bác sĩ.
+
+01. Tài khoản và đăng nhập
+
+LoginActivity mở màn hình hồ sơ cho người dùng mới, người đã có hồ sơ vào thẳng trang chủ. Firebase Authentication cung cấp mã người dùng (UID).
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+AUTH-01 | Đăng nhập Google | Dùng Credential Manager lấy ID token Google, đổi sang thông tin đăng nhập Firebase rồi đọc UID. | P1 | TB
+AUTH-02 | Đăng nhập Facebook | Tạo ứng dụng Meta, bật nhà cung cấp trên Firebase, cấu hình key hash, thêm tài khoản thử nghiệm rồi đổi token lấy phiên Firebase. | P1 | Khó
+AUTH-03 | Duy trì đăng nhập | Kiểm tra currentUser khi mở app. Hết phiên thì quay về màn hình đăng nhập. | P1 | Dễ
+AUTH-04 | Đăng xuất | Gỡ bộ lắng nghe, dừng service đang chạy, xóa bộ nhớ tạm theo UID và kết thúc phiên. | P1 | Dễ
+AUTH-05 | Tách dữ liệu theo tài khoản | Đọc ghi dưới users/{uid}. Quy tắc Firebase chỉ cho phép khi auth.uid trùng uid trên đường dẫn. | P1 | TB
+AUTH-06 | Xóa tài khoản | Xác thực lại và xin xác nhận. Xóa nhánh dữ liệu trước rồi mới xóa tài khoản Auth. | P3 | Khó
+
+Kiểm tra nhanh. Đăng nhập bằng A, lưu một buổi chạy, đăng xuất rồi dùng B trên cùng máy. B không được thấy dữ liệu của A, kể cả lúc đang tải. Ở chế độ phát triển, Facebook chỉ cho tài khoản đã được thêm làm người thử đăng nhập.
+
+02. Hồ sơ thể trạng
+
+ProfileActivity dùng chung biểu mẫu cho lần thiết lập đầu và lần chỉnh sửa. Thông tin này dùng để gợi ý mục tiêu và tính calo.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+PRO-01 | Thiết lập lần đầu | Nếu thiếu hồ sơ, hỏi tên hiển thị và thông tin thể trạng. Cho bỏ qua trường tùy chọn. | P1 | Dễ
+PRO-02 | Thông tin cơ thể | Nhập tuổi, giới tính, chiều cao (cm), cân nặng (kg). Kiểm tra số dương và trong khoảng hợp lý. | P1 | Dễ
+PRO-03 | Mức vận động | Chọn ít, vừa hoặc nhiều do người dùng tự đánh giá, dùng cho mục tiêu ban đầu. | P1 | Dễ
+PRO-04 | BMI tham khảo | Tính từ chiều cao và cân nặng, hiện kèm lưu ý chỉ để tham khảo. | P2 | Dễ
+PRO-05 | Chiều dài bước | Ước tính từ chiều cao và cho người dùng chỉnh tay. | P2 | Dễ
+PRO-06 | Sửa hồ sơ | Nạp giá trị cũ vào biểu mẫu, kiểm tra rồi cập nhật riêng trường vừa sửa. | P2 | Dễ
+PRO-07 | Lịch sử cân nặng | Lưu cân nặng theo ngày để AI thấy thay đổi dài hạn. | P3 | TB
+
+Kiểm tra nhanh. Đổi cân nặng rồi ghi một buổi chạy. Calo của buổi mới dùng cân nặng mới, buổi cũ giữ nguyên.
+
+03. Đếm bước trong ngày
+
+StepService đọc cảm biến bước của hệ điều hành và lưu số bước theo ngày.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+STEP-01 | Xin quyền nhận dạng hoạt động | Xin ACTIVITY_RECOGNITION khi cần. Nếu từ chối thì ẩn thẻ bước, phần khác vẫn dùng được. | P1 | Dễ
+STEP-02 | Đọc cảm biến bước | Đăng ký TYPE_STEP_COUNTER. Giá trị là tổng bước kể từ lần khởi động máy. | P1 | TB
+STEP-03 | Mốc đầu ngày | Lưu giá trị cảm biến đầu ngày, bước hôm nay bằng giá trị hiện tại trừ mốc. Nếu giá trị nhỏ đi do khởi động lại máy thì cộng dồn phần đã có và đặt mốc mới. | P2 | TB
+STEP-04 | Lưu theo ngày | Ghi steps/{ngày}, chỉ cập nhật khi giá trị thay đổi. | P1 | Dễ
+STEP-05 | Quy đổi sang km | Số bước nhân chiều dài bước, hiển thị là ước tính. | P2 | Dễ
+
+Kiểm tra nhanh. Đi 100 bước rồi khởi động lại máy. Số bước trong ngày không bị âm và không mất.
+
+04. Theo dõi buổi chạy
+
+TrackActivity điều khiển một Foreground Service lấy vị trí và bước. Màn hình chỉ hiển thị, còn service giữ số liệu để ghi tiếp khi tắt màn hình.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+TRACK-01 | Bắt đầu | Sinh runId, tạo bản nháp ở trạng thái đang chạy. | P1 | Dễ
+TRACK-02 | Xin quyền | Giải thích lý do rồi xin vị trí chính xác và thông báo. Nếu từ chối thì không bắt đầu và chỉ cách bật lại. | P1 | TB
+TRACK-03 | Chạy nền | Foreground Service loại location, có thông báo thường trực, khai báo quyền trong manifest. | P1 | Khó
+TRACK-04 | Lấy vị trí | FusedLocationProviderClient yêu cầu cập nhật mỗi vài giây, ưu tiên độ chính xác cao. | P1 | TB
+TRACK-05 | Lọc điểm xấu | Bỏ điểm có độ chính xác kém hoặc tốc độ phi thực tế. | P2 | TB
+TRACK-06 | Cộng quãng đường | Cộng khoảng cách giữa hai điểm hợp lệ liên tiếp, lưu theo mét. | P1 | Dễ
+TRACK-07 | Pace | Pace hiện tại theo đoạn gần nhất và pace trung bình cả buổi. Bỏ trống khi chưa có quãng đường. | P1 | Dễ
+TRACK-08 | Nhịp bước | Bước mỗi phút tính từ cảm biến bước trong cửa sổ trượt 30 giây. | P1 | TB
+TRACK-09 | Tạm dừng, tiếp tục | Không cộng thời gian và quãng đường khi tạm dừng, giữ số đã tích lũy. | P2 | TB
+TRACK-10 | Kết thúc | Dừng service, hiện màn hình tóm tắt thời gian, km, pace, bước và calo. | P1 | Dễ
+TRACK-11 | Calo ước tính | MET nhân cân nặng nhân số giờ. Ghi rõ là ước tính, để trống nếu thiếu cân nặng. | P2 | Dễ
+TRACK-12 | Vẽ đường chạy | Giảm mẫu điểm rồi vẽ bằng osmdroid hoặc Canvas. | P2 | TB
+TRACK-13 | Lưu buổi chạy | Ghi runs/{runId} một lần với mã ổn định. Bấm lưu hai lần vẫn chỉ có một bản ghi. | P1 | TB
+TRACK-14 | Hủy buổi | Xác nhận, bỏ bản nháp, không cộng vào tiến độ. | P2 | Dễ
+TRACK-15 | Mất tín hiệu GPS | Báo người dùng, không cộng đoạn không có điểm, tiếp tục khi có lại tín hiệu. | P2 | TB
+TRACK-16 | Tự tạm dừng khi đứng yên | Dùng trạng thái từ ACT, tạm dừng sau một khoảng đứng liên tục. | P3 | TB
+
+Kiểm tra nhanh. Ghi buổi 10 phút, tắt màn hình 3 phút rồi mở lại. Thời gian và quãng đường vẫn liên tục, không nhảy cóc.
+
+05. Nhận dạng hoạt động bằng TensorFlow Lite
+
+Mô hình nhận gia tốc kế ba trục và trả về ba xác suất: đứng yên, đi bộ, chạy. Bộ WISDM ghi ở khoảng 20 Hz, nên máy phải lấy mẫu hoặc giảm mẫu về cùng tần số, dùng cùng độ dài cửa sổ và cùng cách chuẩn hóa như lúc huấn luyện.
+
+Quy trình huấn luyện
+
+1. Tải WISDM, gộp Walking thành đi bộ, Jogging thành chạy, Sitting và Standing thành đứng yên. Các nhãn lên, xuống cầu thang có thể bỏ hoặc gộp vào đi bộ.
+
+2. Cắt cửa sổ vài giây, cho các cửa sổ chồng nhau một nửa.
+
+3. Huấn luyện mô hình nhỏ (CNN một chiều hoặc mạng dày) trên Colab. Chia tập huấn luyện và tập thử theo người để đánh giá đúng.
+
+4. Xuất tệp .tflite, đặt vào app/src/main/assets/ cùng tệp nhãn.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+ACT-01 | Thu mẫu gia tốc | Đăng ký TYPE_ACCELEROMETER, giữ bộ đệm cửa sổ trượt ba trục và giảm mẫu về tần số lúc huấn luyện. | P1 | TB
+ACT-02 | Chuẩn hóa đầu vào | Đúng thứ tự trục, đơn vị và cách chuẩn hóa như lúc huấn luyện. Sai bước này thì kết quả sai dù mô hình tốt. | P1 | TB
+ACT-03 | Chạy Interpreter | Nạp .tflite từ assets bằng MappedByteBuffer, đưa tensor đúng hình dạng và đọc ba xác suất. | P1 | TB
+ACT-04 | Làm mượt kết quả | Lấy nhãn xuất hiện nhiều nhất qua vài cửa sổ gần nhất để tránh nhảy trạng thái. | P1 | Dễ
+ACT-05 | Hiển thị trạng thái | Biểu tượng và chữ đứng, đi bộ, chạy trên màn hình đang ghi. | P1 | Dễ
+ACT-06 | Tách thời gian theo hoạt động | Cộng giây theo từng nhãn, lưu thành giây chạy, đi, đứng và tính pace riêng cho đoạn chạy. | P2 | TB
+ACT-07 | Chặn GPS trôi | Khi mô hình báo đứng yên liên tục thì không cộng quãng đường dù GPS dao động. Cho tắt được để so sánh. | P2 | Khó
+
+Kiểm tra nhanh. Đi, chạy, đứng yên mỗi loại 30 giây với một người chưa có trong dữ liệu huấn luyện, ghi nhãn đúng và sai. Nếu độ chính xác thấp, ghi vào báo cáo và giải thích nguyên nhân.
+
+06. Trang chủ
+
+MainActivity ghép các thẻ XML từ bước, buổi chạy, mục tiêu và nhận xét. Mỗi thẻ hiển thị độc lập khi dịch vụ khác gặp lỗi.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+DASH-01 | Lời chào | Ghép tên hiển thị với buổi sáng, chiều hoặc tối theo giờ địa phương. | P1 | Dễ
+DASH-02 | Bước, km, calo hôm nay | Đọc steps và runs trong ngày, tính theo quy tắc số 2. | P1 | Dễ
+DASH-03 | Vòng tiến độ | ProgressBar tròn, giới hạn ở 100% và giữ giá trị thực ở dòng số liệu. | P1 | Dễ
+DASH-04 | Nút bắt đầu chạy | Mở TrackActivity. | P1 | Dễ
+DASH-05 | Nhận xét hôm qua | Hiện nội dung reviews của ngày. Chưa có thì tạo (AIR-02), lỗi thì dùng mẫu theo luật. | P1 | TB
+DASH-06 | Đề xuất hôm nay | Hiện quãng đường gợi ý (AIR-01) và nút đặt làm mục tiêu. | P1 | TB
+DASH-07 | Biểu đồ 7 ngày | Thanh ngang XML, chuẩn hóa theo ngày cao nhất. | P2 | TB
+DASH-08 | Chuỗi ngày | Đếm ngày liên tiếp đạt mục tiêu, bỏ qua ngày chưa kết thúc. | P2 | TB
+
+Kiểm tra nhanh. Mở tài khoản mới rồi ghi một buổi chạy. Các số tổng đổi ngay kể cả khi AI lỗi hoặc không có mạng.
+
+07. Mục tiêu hằng ngày
+
+Mỗi mục tiêu gồm chỉ số, giá trị đích và kỳ. Tiến độ luôn được tính từ dữ liệu thực tế.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+GOAL-01 | Đặt mục tiêu ngày | Chọn bước, km hoặc calo. Yêu cầu đích lớn hơn 0. | P1 | Dễ
+GOAL-02 | Mục tiêu gợi ý | Tuần đầu theo mức vận động (ví dụ 5.000, 7.000, 9.000 bước cho mức ít, vừa, nhiều). Từ tuần sau dựa trên trung bình 7 ngày, tăng tối đa khoảng 10% và có trần. Người dùng được sửa. | P1 | TB
+GOAL-03 | Sửa, xóa | Nạp cấu hình cũ, cập nhật rồi tính lại tiến độ. Xóa cần xác nhận và giữ nguyên lịch sử buổi chạy. | P2 | Dễ
+GOAL-04 | Tự tính tiến độ | Cộng từ steps và runs trong kỳ, mỗi kết quả chỉ xuất hiện một lần. | P1 | TB
+GOAL-05 | Mục tiêu tuần | Tuần từ thứ Hai đến hết Chủ nhật theo giờ Việt Nam. | P2 | TB
+GOAL-06 | Báo đạt mục tiêu | Ghi khóa theo mục tiêu và ngày, chỉ báo ở lần đầu đạt ngưỡng. | P2 | Dễ
+GOAL-07 | Ngày nghỉ | Ngày nghỉ khai báo không làm đứt chuỗi. | P3 | TB
+
+Kiểm tra nhanh. Đặt mục tiêu 6.000 bước và 3 km. Một buổi chạy 2 km làm cả hai chỉ số tăng, nhưng quãng đường trong ngày không bị cộng hai lần.
+
+08. AI gợi ý và nhận xét
+
+Nhận xét được tạo từ số liệu đã tính, theo luồng ở phần Luồng AI. Mọi yêu cầu thay đổi dữ liệu đều đi qua nút xác nhận.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+AIR-01 | Đề xuất quãng đường hôm nay | Java tính khung km từ trung bình 7 ngày và buổi dài nhất. Người mới chưa có dữ liệu thì dùng khung nhỏ theo mức vận động. Gemini chọn một giá trị trong khung và giải thích. | P1 | TB
+AIR-02 | Nhận xét hằng ngày | So hôm qua với trung bình 7 ngày và mục tiêu. Tạo ở lần mở đầu tiên của ngày. | P1 | TB
+AIR-03 | Nhận xét tuần | Gửi tổng hợp tuần và mục tiêu tuần, yêu cầu nêu một lựa chọn cho tuần sau. | P2 | TB
+AIR-04 | Nhận xét tháng | So tháng này với tháng trước, chỉ nhận xét thay đổi có dữ liệu. | P3 | TB
+AIR-05 | Đầu vào, đầu ra có cấu trúc | Gửi JSON số liệu. Yêu cầu trả JSON gồm nhận xét, gợi ý và mục tiêu đề xuất. | P1 | TB
+AIR-06 | Kiểm tra và giới hạn | Kiểm tra khóa và độ dài, kéo đề xuất về khung an toàn. Nếu số trong lời nhận xét lệch số đã gửi thì dùng mẫu theo luật. | P1 | TB
+AIR-07 | Lưu theo kỳ | Lưu reviews theo khóa ngày, tuần hoặc tháng cùng mã băm đầu vào, không gọi lại khi số liệu không đổi. | P1 | Dễ
+AIR-08 | Khi AI lỗi | Dùng mẫu theo luật và ghi nguồn là “luật” để người dùng biết. | P1 | TB
+AIR-09 | Quyền riêng tư | Công tắc cho phép gửi tóm tắt cho AI. Tắt thì dùng nhận xét theo luật. | P2 | Dễ
+AIR-10 | Làm mới có giới hạn | Cho tạo lại nhưng giới hạn số lần mỗi ngày. | P3 | Dễ
+
+Kiểm tra nhanh. Ngắt mạng, trang chủ vẫn hiện nhận xét theo luật. Giả lập AI đề xuất mục tiêu gấp ba lần hiện tại, ứng dụng kéo về khung an toàn.
+
+09. Lịch sử và thống kê
+
+HistoryActivity dùng chung bộ lọc cho danh sách, biểu đồ và tệp xuất. Phép gom theo kỳ cũng được dùng cho trang chủ, mục tiêu và AI.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+HIS-01 | Danh sách buổi chạy | Đọc runs, sắp mới nhất trước, hiển thị bằng RecyclerView. | P1 | Dễ
+HIS-02 | Chi tiết buổi | Hiện thời gian, km, pace, nhịp bước, tỷ lệ chạy, đi, đứng và đường chạy. | P2 | Dễ
+HIS-03 | Lọc khoảng ngày | Tính từ đầu ngày được chọn đến trước đầu ngày sau ngày cuối để không bỏ sót dữ liệu. | P2 | TB
+HIS-04 | Gom ngày, tuần, tháng | Gom theo mốc đầu kỳ, cùng múi giờ với trang chủ và mục tiêu. | P1 | TB
+HIS-05 | Biểu đồ | Thanh ngang XML theo phút hoặc km. Xử lý trường hợp cả kỳ chưa có dữ liệu. | P2 | TB
+HIS-06 | Sửa, xóa buổi | Xác nhận, rồi tính lại tiến độ, mục tiêu và nhận xét liên quan. | P2 | TB
+HIS-07 | Xuất CSV | Dùng trình chọn nơi lưu, ghi UTF-8, có tên cột và đơn vị. | P3 | TB
+HIS-08 | Chia sẻ thành tích | ACTION_SEND với đoạn tóm tắt, không kèm tọa độ. | P3 | Dễ
+
+Kiểm tra nhanh. Thêm hai buổi chạy, tổng tuần khớp màn hình. Xóa một buổi, tổng và biểu đồ đổi đúng.
+
+10. Thông báo
+
+Mỗi lời nhắc có mã riêng theo người dùng. V1 chấp nhận hệ điều hành có thể giao thông báo muộn.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+NOTI-01 | Nhắc vận động mỗi ngày | Một tác vụ WorkManager lặp theo ngày, hủy khi đăng xuất. | P2 | TB
+NOTI-02 | Nhận xét hôm qua đã sẵn sàng | Nhắc buổi sáng và mở thẳng thẻ nhận xét. | P3 | TB
+NOTI-03 | Đạt mục tiêu | Dùng sự kiện GOAL-06, chỉ báo một lần mỗi kỳ. | P3 | Dễ
+NOTI-04 | Từ chối quyền thông báo | Ứng dụng không thoát, các chức năng còn lại vẫn dùng được. | P2 | Dễ
+
+Kiểm tra nhanh. Từ chối quyền thông báo rồi ghi một buổi chạy trên máy thật. Cần kiểm tra service vẫn chạy và dữ liệu vẫn lưu.
+
+11. Thời tiết và giọng nói
+
+Phần mở rộng, chỉ làm khi các phân hệ trước đã chạy ổn.
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+INT-01 | Thời tiết hiện tại | Retrofit gọi Open-Meteo theo khu vực chọn sẵn, lưu thời điểm cập nhật. | P3 | TB
+INT-02 | Gợi ý giờ chạy | Chọn khung giờ ít khả năng mưa theo dự báo theo giờ. | P3 | TB
+INT-03 | Đọc pace bằng giọng nói | TextToSpeech đọc sau mỗi km, kiểm tra ngôn ngữ và cho tắt. | P3 | TB
+
+Kiểm tra nhanh. Ngắt mạng, thẻ thời tiết hiện thời điểm cập nhật cũ và không làm hỏng trang chủ.
+
+12. Cài đặt và quyền riêng tư
+Mã | Chức năng | Cách thực hiện ở mức cơ bản | Ưu tiên | Độ khó
+SET-01 | Giao diện tối | Khai báo màu trong values và values-night, dùng AppCompatDelegate. | P3 | Dễ
+SET-02 | Km và mile | Luôn lưu theo mét, đổi lúc hiển thị. 1 mile bằng 1.609,344 mét. | P2 | Dễ
+SET-03 | Công tắc thông báo | Mỗi nhóm một công tắc, hủy tác vụ tương ứng khi tắt. | P3 | Dễ
+SET-04 | Xóa dữ liệu cá nhân | Chọn phạm vi và xác nhận. Xóa dữ liệu liên quan, hủy lời nhắc, tính lại tiến độ. Xóa cả tài khoản dùng AUTH-06. | P3 | Khó
+SET-05 | Giới thiệu và lưu ý | Nêu rõ số liệu là ước tính, không thay thế tư vấn y tế, kèm phiên bản và nguồn dữ liệu. | P1 | Dễ
+
+Kiểm tra nhanh. Đổi km sang mile rồi mở lại. Một buổi 5 km vẫn lưu 5.000 m dù hiển thị xấp xỉ 3,11 mile.
+
+Trình tự triển khai và điều kiện nghiệm thu
+
+Chia việc để ít xung đột: người A phụ trách tài khoản, dữ liệu và AI nhận xét, người B phụ trách theo dõi, cảm biến và TensorFlow Lite. Dùng ba loại nhánh Git: main (bản chạy ổn), dev (nơi ghép) và feature/tên-tính-năng. Mỗi mốc ổn định thì merge dev vào main và gắn tag.
+Mốc | Ngày | Việc cần làm | Hoàn thành khi
+Alpha 1 | 19/12 | Cả hai: tạo repo, dự án, Firebase, thử Google và Facebook trên cả hai máy. B bắt đầu huấn luyện mô hình trên Colab song song. | Cả hai máy đăng nhập được, hoặc ghi rõ nhà cung cấp nào chưa chạy.
+Alpha 2 | 20/12 | A: AUTH, PRO, khung trang chủ, GOAL-01 và 02. B: STEP và TRACK-01 đến 08 (chưa cần bản đồ). | Tài khoản mới tạo hồ sơ. Ghi được buổi chạy 5 phút trên máy thật có quãng đường, pace, bước.
+Beta 1 | 21/12 | A: AIR (luật trước, Gemini sau), HIS-01 và 04. B: ACT-01 đến 05, TRACK-10 và 13. | Mô hình TFLite chạy trên máy. Nhận xét hôm qua hiện trên trang chủ, AI lỗi vẫn có nhận xét.
+Beta 2 | 22/12 | Ghép nhánh, làm P2 theo thứ tự (đường chạy, tạm dừng, biểu đồ), chạy ca thử, tạo debug APK. Viết báo cáo và slide song song. | Chạy trọn luồng demo, có kết quả ca thử và APK cài được.
+Phát hành | 23/12 | Khóa mã nguồn bằng tag, nộp slide, report.pdf, code.zip. | Đủ ba tệp trên course. Chuẩn bị báo cáo chiều 25/12.
+
+Lát cắt tối thiểu nếu thiếu thời gian
+
+Cắt từ dưới lên: P3, rồi P2. Nếu vẫn trễ, giữ các mục sau để còn một luồng demo trọn vẹn: AUTH-01, 02, 03, 05; PRO-01, 02, 03; TRACK-01 đến 04, 06, 07, 10, 13; ACT-01 đến 05; GOAL-01, 02, 04; AIR-02, 05, 06, 07, 08; DASH-02 đến 05; HIS-01, 04; SET-05. Các mục chưa chạy được vẫn giữ trong danh sách và ghi rõ trạng thái.
+
+Kiểm thử các luồng dùng chung
+
+Với mỗi lần chạy, ghi thiết bị, phiên bản Android, dữ liệu đầu vào, kết quả thực tế, trạng thái và ảnh minh chứng. Chỉ đánh dấu đạt khi đã chạy trên bản dựng cần nộp.
+Mã thử | Thao tác | Kết quả mong đợi
+TC-01 | Đăng nhập lần lượt bằng Google và Facebook, thử hủy một lần. | Đúng tài khoản sau mỗi lần. Khi hủy vẫn ở màn hình đăng nhập.
+TC-02 | Dùng tài khoản B truy cập nhánh của A trong môi trường thử. | Quy tắc Firebase từ chối đọc và ghi.
+TC-03 | Ghi buổi chạy 10 phút, tắt màn hình 3 phút rồi mở lại. | Thời gian và quãng đường liên tục.
+TC-04 | Từ chối quyền vị trí khi bắt đầu chạy. | Không bắt đầu ghi, chỉ cách bật lại, ứng dụng không thoát.
+TC-05 | Bấm lưu buổi chạy hai lần rồi sửa quãng đường. | Chỉ một bản ghi, tiến độ và pace tính lại đúng.
+TC-06 | Đứng yên 2 phút ngoài trời khi GPS dao động, bật ACT-07. | Quãng đường tăng không đáng kể.
+TC-07 | Đi, chạy, đứng yên mỗi loại 30 giây với người mới. | Ghi nhãn đúng, sai và độ chính xác vào báo cáo.
+TC-08 | Ghi một buổi không có quãng đường (tập trong nhà). | Vẫn tính thời gian, không chia cho 0, không tạo số km giả.
+TC-09 | Tắt mạng hoặc giả lập AI trả JSON sai. | Hiện nhận xét theo luật, không hỏng trang chủ.
+TC-10 | Giả lập AI đề xuất mục tiêu gấp ba lần hiện tại. | Ứng dụng kéo về khung an toàn.
+TC-11 | Khởi động lại máy giữa ngày. | Số bước trong ngày không âm và không mất.
+TC-12 | Đổi km sang mile rồi mở lại. | Buổi 5 km vẫn lưu 5.000 m, hiển thị khoảng 3,11 mile.
+
+Ghi nhận kết quả. Mẫu một dòng gồm mã ca thử, mã chức năng, bản dựng, máy thử, kết quả thực tế, đạt hoặc chưa đạt và tên ảnh. Không điền trước khi chưa chạy thử.
+
+Trình bày và bàn giao theo Lab 6
+
+Theo đề Lab 6, nhóm chuẩn bị 10 đến 12 slide, trình bày 5 phút và hỏi đáp 5 phút. Hạn nộp 23/12/2026. Buổi báo cáo ngày 18/12 đã qua, nên đăng ký buổi chiều 25/12 và nộp slide trước. Cần đối chiếu biểu mẫu trên Drive của giảng viên trước khi nộp.
+
+Kịch bản demo 5 phút
+Thời gian | Thao tác và kết quả cần cho thấy
+0:00–0:40 | Nêu vấn đề, đăng nhập Google hoặc Facebook, mở trang chủ có nhận xét hôm qua và gợi ý hôm nay.
+0:40–1:20 | Cho thấy hồ sơ thể trạng đã nhập và mục tiêu gợi ý tương ứng.
+1:20–2:40 | Bắt đầu ghi, đi bộ tại chỗ rồi lắc mạnh. Trạng thái đổi từ đứng sang đi và chạy nhờ TFLite, hiện pace và nhịp bước.
+2:40–3:30 | Kết thúc, xem tóm tắt. Dùng đường chạy ghi sẵn vì khó đo GPS thật trong lớp.
+3:30–4:20 | Xem thống kê tuần và nhận xét của AI, ngắt mạng để cho thấy nhận xét theo luật.
+4:20–5:00 | Chốt giá trị ứng dụng, kết quả kiểm thử và giới hạn của phiên bản.
+
+Hồ sơ nộp
+
+Một đại diện nhóm nộp ba tệp gồm slide, report.pdf và code.zip. Tạo và thử cài debug APK để minh chứng. Báo cáo cần bìa, mục lục, khái quát và khả năng ứng dụng, công nghệ, giao diện nhiều Activity, kiểm thử và triển khai, kiến thức rút ra, hướng phát triển và tài liệu tham khảo.
+
+Gợi ý 12 slide
+
+Bìa. 2. Vấn đề. 3. Tính năng chính. 4. Kiến trúc và công nghệ. 5. Đăng nhập và Firebase. 6. Theo dõi GPS và cảm biến. 7. TensorFlow Lite. 8. AI nhận xét. 9. Giao diện. 10. Kiểm thử và APK. 11. Kiến thức rút ra. 12. Hướng phát triển.
+
+Giới hạn và hướng phát triển
+
+V1 cho ra số liệu ước tính. GPS phụ thuộc thiết bị và môi trường, mô hình chỉ có ba lớp hoạt động, và ứng dụng không thay thế đánh giá y tế.
+Mốc dự kiến | Chức năng bổ sung
+V1.1 | Hoàn thiện các mục P2 và P3 còn lại: thời tiết, nhắc vận động, chia sẻ thành tích.
+V1.2 | Đồng bộ Health Connect và đồng hồ thông minh, thêm các môn khác ngoài chạy bộ.
+V2.0 | Huấn luyện thêm dữ liệu của chính nhóm để mô hình chính xác hơn, thử thách và kết nối bạn bè.

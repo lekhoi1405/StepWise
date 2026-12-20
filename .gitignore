@@ -1,0 +1,36 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+google-services.json
+/app/facebook.local.properties
+/firebase-tests/node_modules/
+/firebase-debug.log
+/database-debug.log
+# Build output
+**/build/
+
+# Signing keys
+*.jks
+*.keystore
+
+# Local environment
+.env
+.env.local
+
+# IDE
+.idea/
+
+# Node.js
+node_modules/

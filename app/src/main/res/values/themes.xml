@@ -1,0 +1,39 @@
+<resources>
+    <style name="Base.Theme.StepWise" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:windowBackground">@color/stepwise_background</item>
+        <item name="android:colorBackground">@color/stepwise_background</item>
+        <item name="colorPrimary">@color/stepwise_primary</item>
+        <item name="colorOnPrimary">@color/stepwise_on_primary</item>
+        <item name="colorPrimaryContainer">@color/stepwise_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/stepwise_on_primary_container</item>
+        <item name="colorSecondary">@color/stepwise_primary</item>
+        <item name="colorOnSecondary">@color/stepwise_on_primary</item>
+        <item name="colorSecondaryContainer">@color/stepwise_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/stepwise_on_primary_container</item>
+        <item name="colorTertiary">@color/stepwise_accent</item>
+        <item name="colorOnTertiary">@color/stepwise_on_accent</item>
+        <item name="colorSurface">@color/stepwise_surface</item>
+        <item name="colorSurfaceContainer">@color/stepwise_surface_variant</item>
+        <item name="colorOnSurface">@color/stepwise_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/stepwise_on_surface_variant</item>
+        <item name="colorOutline">@color/stepwise_outline</item>
+        <item name="colorOutlineVariant">@color/stepwise_outline_variant</item>
+        <item name="colorError">@color/stepwise_error</item>
+        <item name="colorErrorContainer">@color/stepwise_error_container</item>
+        <item name="colorOnErrorContainer">@color/stepwise_error</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.StepWise.Display</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.StepWise.Title</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.StepWise.Section</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.StepWise.Body</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.StepWise.Label</item>
+        <item name="materialButtonStyle">@style/Widget.StepWise.Button.Primary</item>
+        <item name="textInputStyle">@style/Widget.StepWise.TextInput</item>
+        <item name="materialCardViewStyle">@style/Widget.StepWise.Card</item>
+        <item name="toolbarStyle">@style/Widget.StepWise.Toolbar</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.StepWise.Dialog</item>
+    </style>
+
+    <style name="Theme.StepWise" parent="Base.Theme.StepWise" />
+</resources>

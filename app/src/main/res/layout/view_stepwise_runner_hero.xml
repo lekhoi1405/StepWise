@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.StepWise.Card.Hero"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/runner_hero_height"
+    android:importantForAccessibility="noHideDescendants">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/stepwise_runner_hero" />
+</com.google.android.material.card.MaterialCardView>
