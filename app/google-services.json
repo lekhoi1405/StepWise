@@ -1,0 +1,56 @@
+{
+  "project_info": {
+    "project_number": "28973498672",
+    "firebase_url": "https://stepwise-9340a-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "stepwise-9340a",
+    "storage_bucket": "stepwise-9340a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28973498672:android:f89d65a890886ce27348f5",
+        "android_client_info": {
+          "package_name": "com.example.stepwise"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "28973498672-28dcnvmqi9r1rhm84422799tri6cb41k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.stepwise",
+            "certificate_hash": "d4633b186074d5d0e76e488a32bff8e740454e6b"
+          }
+        },
+        {
+          "client_id": "28973498672-vo97tru3sarlbtf1i6q0u30b1a890k7h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.stepwise",
+            "certificate_hash": "fbc010fc8c73298458d315752fff8907c5420918"
+          }
+        },
+        {
+          "client_id": "28973498672-da13ugm29dcvi51mpptqje1h9re1h5js.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAL07lO8VIlCZIqfdhgTyxPNf2k0sVqhIw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "28973498672-da13ugm29dcvi51mpptqje1h9re1h5js.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
