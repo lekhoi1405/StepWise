@@ -23,6 +23,14 @@
           }
         },
         {
+          "client_id": "28973498672-vo97tru3sarlbtf1i6q0u30b1a890k7h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.stepwise",
+            "certificate_hash": "fbc010fc8c73298458d315752fff8907c5420918"
+          }
+        },
+        {
           "client_id": "28973498672-da13ugm29dcvi51mpptqje1h9re1h5js.apps.googleusercontent.com",
           "client_type": 3
         }
