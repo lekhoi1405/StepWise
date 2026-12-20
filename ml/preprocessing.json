@@ -1,0 +1,38 @@
+{
+  "sampling_hz": 20,
+  "window_samples": 80,
+  "step_samples": 40,
+  "axis_order": [
+    "x",
+    "y",
+    "z"
+  ],
+  "unit": "m/s^2, gồm trọng lực (giống TYPE_ACCELEROMETER của Android)",
+  "normalization": {
+    "mean": [
+      0.8826306462287903,
+      6.514147758483887,
+      0.44165119528770447
+    ],
+    "std": [
+      7.498810768127441,
+      7.160293102264404,
+      5.072445392608643
+    ]
+  },
+  "label_order": [
+    "still",
+    "walk",
+    "run"
+  ],
+  "input_shape": [
+    1,
+    80,
+    3
+  ],
+  "input_dtype": "float32",
+  "output_shape": [
+    1,
+    3
+  ]
+}
