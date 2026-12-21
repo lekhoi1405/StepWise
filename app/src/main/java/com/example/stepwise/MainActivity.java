@@ -73,6 +73,8 @@ public class MainActivity extends AppCompatActivity {
         stepTracker = new StepTracker(this, binding.stepsPanel,
                 () -> activityRecognitionPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION));
         binding.startRun.setOnClickListener(view -> startActivity(new Intent(this, TrackActivity.class)));
+        binding.openGoals.setOnClickListener(view -> startActivity(new Intent(this, GoalActivity.class)));
+        binding.openHistory.setOnClickListener(view -> startActivity(new Intent(this, HistoryActivity.class)));
         binding.statusPanel.retryProfile.setOnClickListener(view -> loadProfile());
         binding.signOut.setOnClickListener(view -> returnToLogin(true));
     }
@@ -149,6 +151,8 @@ public class MainActivity extends AppCompatActivity {
         if (stepTracker != null && isViewing(uid)) {
             stepTracker.start(auth, uid);
             binding.startRun.setVisibility(View.VISIBLE);
+            binding.openGoals.setVisibility(View.VISIBLE);
+            binding.openHistory.setVisibility(View.VISIBLE);
         }
     }
 
@@ -204,6 +208,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void stopViewingSession() {
         binding.startRun.setVisibility(View.GONE);
+        binding.openGoals.setVisibility(View.GONE);
+        binding.openHistory.setVisibility(View.GONE);
         if (stepTracker != null) {
             stepTracker.stop();
         }

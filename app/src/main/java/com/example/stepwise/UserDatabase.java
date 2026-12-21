@@ -60,6 +60,17 @@ final class UserDatabase {
         return database().getReference(".info/connected");
     }
 
+    static DatabaseReference userRoot(FirebaseAuth auth, String uid) {
+        if (!ownsProfile(auth, uid)) {
+            throw new IllegalStateException("No active session");
+        }
+        return database().getReference("users").child(uid);
+    }
+
+    static DatabaseReference serverTimeOffset() {
+        return database().getReference(".info/serverTimeOffset");
+    }
+
     static Task<Void> createProfile(FirebaseAuth auth, String uid, Map<String, Object> fields) {
         if (!ownsProfile(auth, uid)) {
             return Tasks.forException(new IllegalStateException("No active session"));

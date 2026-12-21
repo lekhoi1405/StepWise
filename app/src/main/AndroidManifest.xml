@@ -68,6 +68,8 @@
             </intent-filter>
         </activity>
         <activity android:name=".TrackActivity" android:exported="false" />
+        <activity android:name=".GoalActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".HistoryActivity" android:exported="false" />
         <service
             android:name=".TrackingService"
             android:exported="false"

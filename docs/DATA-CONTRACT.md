@@ -29,8 +29,24 @@ Thiếu cân nặng thì chưa thể ước tính calo theo công thức V1. Thi
 
 ## UID, thời gian và tổng hợp
 
+## Mục tiêu ngày
+
+- Dưới `users/{uid}/goals`, ID ổn định là `daily_steps`, `daily_distance` và `daily_calories`. Mỗi mục có `goalId`, `metric` (`steps`, `distance`, `calories`), `period` (`daily`) và `history/{yyyy-MM-dd}`.
+- Mỗi bản ghi lịch sử có `state` là `active` hoặc `deleted`. Trạng thái `active` có `targetValue` dương theo đơn vị bước, mét hoặc kcal. Tra ngày bằng bản ghi gần nhất có ngày hiệu lực không sau ngày cần tra. Ngày trước mốc đầu tiên chưa có thông tin.
+- Tạo lần đầu hoặc tạo lại sau khi xóa có hiệu lực hôm nay. Sửa hoặc xóa mục tiêu đang áp dụng có hiệu lực ngày mai. Lần sửa cuối cùng trong ngày thay bản chờ cùng ngày hiệu lực. Hủy thay đổi chờ xóa bản ghi ngày mai, không xóa lịch sử trước đó.
+- Bản cũ không có `history` được giữ nguyên và hiển thị thông báo thiếu lịch sử. Ứng dụng chưa hỗ trợ chuyển đổi tự động bản cũ.
+- Firebase `.info/serverTimeOffset` cho thời gian ước lượng, không bảo đảm đồng hồ tuyệt đối. Transaction đang chờ không được bảo đảm khôi phục sau khi tiến trình bị dừng. Rules hiện cho UID chủ ghi toàn nhánh và chưa ngăn client sửa lịch sử cũ.
+
 - Đọc và ghi dưới UID lấy từ phiên đăng nhập hiện tại. Chỉ cho chủ sở hữu truy cập nhánh tương ứng. Khi phiên đổi, gỡ lắng nghe, bỏ dữ liệu tạm theo UID cũ và bỏ qua callback đến trễ.
 - Đề xuất key ngày `yyyy-MM-dd` và lưu thời điểm tuyệt đối dưới dạng epoch milliseconds. Dùng `Asia/Ho_Chi_Minh` khi tạo key và xác định kỳ. Tuần bắt đầu thứ Hai. Mỗi kỳ gồm mốc đầu và loại mốc cuối. Key nhận xét cần nhận biết loại kỳ, chẳng hạn `day_<ngày>`, `week_<thứ-hai>` và `month_<yyyy-MM>` (đề xuất).
 - Sinh `runId` một lần khi bắt đầu, giữ qua vòng đời Activity và dùng cùng đường dẫn đến khi chốt. `draft` là buổi chưa chốt và có thể bỏ. `finished` là buổi đã chốt, đủ điều kiện đưa vào tổng hợp. Lần lưu lặp hoặc thử lại dùng cùng `runId`. Nếu bản ghi đã `finished`, thao tác lưu lại trả về bản ghi đó và giữ nguyên dữ liệu đã chốt.
 - Tính lại tiến độ từ `steps` và các buổi `finished`. Để tránh cộng hai lần, cộng quãng đường GPS với quãng đường ước tính từ bước ngoài buổi chạy. Khi có dữ liệu cùng phạm vi đo, bước ngoài buổi bằng bước cả ngày trừ phần bước đã nằm trong các buổi được tính. Nếu thiếu đầu vào, giữ phần ước tính ở trạng thái chưa đủ dữ liệu.
 - Trường chưa đo hoặc chưa tính được để vắng. Giá trị 0 chỉ dùng khi phép đo hoặc phép tính xác nhận kết quả bằng 0. Pace để vắng khi quãng đường thiếu hoặc bằng 0.
+
+## Tổng hợp lịch sử theo kỳ
+
+- HIS-04 dùng `Asia/Ho_Chi_Minh`, tuần từ thứ Hai đến trước thứ Hai kế tiếp và tháng theo lịch. Mỗi khoảng gồm đầu và loại cuối.
+- Một buổi `finished` được tính một lần theo `runId` vào kỳ chứa ngày bắt đầu, kể cả buổi qua nửa đêm. Dữ liệu hiện tại chưa cho phép chia chính xác số liệu của buổi theo từng ngày.
+- Số bước hiển thị là phần đã quan sát, chưa khẳng định đủ ngày. Khi thiếu số ngày trong kỳ, dữ liệu bước vẫn được đánh dấu chưa đầy đủ.
+- Lớp tổng hợp chỉ cộng bước ngoài buổi khi nguồn gọi xác nhận cùng phạm vi đo, cung cấp chiều dài bước hợp lệ và đủ số bước ngày, số bước cùng quãng đường của các buổi liên quan. Các trường hiện có chưa chứng minh được điều kiện đó, nên màn Lịch sử hiển thị phần GPS đã biết và đánh dấu chưa đầy đủ.
+- Mỗi nguồn bước và buổi chạy được đọc riêng. Nếu một nguồn lỗi, các chỉ số phụ thuộc nguồn đó báo lỗi và chỉ số từ nguồn còn lại được giữ. Thiếu calo không được thay bằng 0.

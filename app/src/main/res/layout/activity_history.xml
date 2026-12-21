@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/history_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/history_toolbar"
+        style="@style/Widget.StepWise.Toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:title="@string/history_title"
+        app:navigationIcon="@drawable/ic_stepwise_back"
+        app:navigationContentDescription="@string/history_back" />
+    <ScrollView
+        android:id="@+id/summary_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <include
+            android:id="@+id/history_summary"
+            layout="@layout/view_stepwise_period_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </ScrollView>
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/history_progress"
+        style="@style/Widget.StepWise.Progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/space_16"
+        android:indeterminate="true" />
+    <TextView
+        android:id="@+id/history_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_16"
+        android:accessibilityLiveRegion="polite"
+        android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary"
+        android:text="@string/history_loading" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/history_retry"
+        style="@style/Widget.StepWise.Button.Secondary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_16"
+        android:text="@string/retry"
+        android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/history_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/space_16"
+        android:paddingBottom="@dimen/space_24" />
+    <ScrollView
+        android:id="@+id/history_detail_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+        <TextView
+            android:id="@+id/history_detail_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/space_24"
+            android:textAppearance="@style/TextAppearance.StepWise.Body" />
+    </ScrollView>
+</LinearLayout>

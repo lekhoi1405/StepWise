@@ -1,0 +1,17 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "profile": { ".read": "auth != null && auth.uid === $uid" },
+        "runs": { ".read": "auth != null && auth.uid === $uid && root.child('testSummaryAccess').child($uid).child('denyRuns').val() !== true" },
+        "steps": { ".read": "auth != null && auth.uid === $uid && root.child('testSummaryAccess').child($uid).child('denySteps').val() !== true" }
+      }
+    },
+    "testSummaryAccess": {
+      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+    }
+  }
+}
