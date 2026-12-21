@@ -89,4 +89,8 @@
     <string name="run_notification_title">StepWise đang ghi buổi chạy</string>
     <string name="run_notification_text">Chạm để quay lại màn hình chạy.</string>
     <string name="run_channel_name">Ghi buổi chạy</string>
+    <string name="run_activity">Hoạt động</string>
+    <string name="run_activity_still">Đứng yên</string>
+    <string name="run_activity_walk">Đi bộ</string>
+    <string name="run_activity_run">Chạy</string>
 </resources>

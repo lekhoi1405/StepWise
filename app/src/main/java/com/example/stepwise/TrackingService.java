@@ -55,10 +55,16 @@ public class TrackingService extends Service implements SensorEventListener {
         final long steps;
         final boolean hasFix;
         final List<double[]> route;
+        final int activity;          // -1 chưa biết, 0 đứng yên, 1 đi bộ, 2 chạy
+        final boolean classified;
+        final long stillSeconds;
+        final long walkingSeconds;
+        final long runningSeconds;
 
         Snapshot(boolean running, String runId, long startedAtMillis, long elapsedSeconds,
                  double distanceMeters, double averagePace, double currentPace,
-                 double cadence, long steps, boolean hasFix, List<double[]> route) {
+                 double cadence, long steps, boolean hasFix, List<double[]> route,
+                 int activity, boolean classified, long[] activitySeconds) {
             this.running = running;
             this.runId = runId;
             this.startedAtMillis = startedAtMillis;
@@ -70,6 +76,11 @@ public class TrackingService extends Service implements SensorEventListener {
             this.steps = steps;
             this.hasFix = hasFix;
             this.route = route;
+            this.activity = activity;
+            this.classified = classified;
+            this.stillSeconds = activitySeconds[0];
+            this.walkingSeconds = activitySeconds[1];
+            this.runningSeconds = activitySeconds[2];
         }
     }
 
@@ -98,6 +109,9 @@ public class TrackingService extends Service implements SensorEventListener {
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
+            if (currentActivity >= 0) {
+                activitySeconds[currentActivity]++;
+            }
             publish();
             handler.postDelayed(this, 1000);
         }
@@ -107,6 +121,10 @@ public class TrackingService extends Service implements SensorEventListener {
     private LocationCallback locationCallback;
     private SensorManager sensorManager;
     private RunMetrics metrics = new RunMetrics();
+    private ActivityClassifier classifier;
+    private final long[] activitySeconds = new long[3];
+    private int currentActivity = -1;
+    private boolean classified;
     private boolean running;
     private boolean hasFix;
     private String runId;
@@ -150,6 +168,12 @@ public class TrackingService extends Service implements SensorEventListener {
             startForeground(NOTIFICATION_ID, notification);
         }
         metrics = new RunMetrics();
+        classifier = ActivityClassifier.create(this);
+        activitySeconds[0] = 0;
+        activitySeconds[1] = 0;
+        activitySeconds[2] = 0;
+        currentActivity = -1;
+        classified = false;
         running = true;
         hasFix = false;
         runId = UUID.randomUUID().toString();
@@ -157,6 +181,7 @@ public class TrackingService extends Service implements SensorEventListener {
         startElapsed = SystemClock.elapsedRealtime();
         startLocation();
         startSteps();
+        startAccelerometer();
         publish();
         handler.postDelayed(ticker, 1000);
     }
@@ -174,8 +199,27 @@ public class TrackingService extends Service implements SensorEventListener {
         if (sensorManager != null) {
             sensorManager.unregisterListener(this);
         }
+        if (classifier != null) {
+            classifier.close();
+            classifier = null;
+        }
         publish();
         stopForeground(Service.STOP_FOREGROUND_REMOVE);
+    }
+
+    private void startAccelerometer() {
+        if (classifier == null || sensorManager == null) {
+            return;
+        }
+        Sensor accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        if (accelerometer == null) {
+            return;
+        }
+        try {
+            sensorManager.registerListener(this, accelerometer, 50_000);
+        } catch (SecurityException ignored) {
+            // Không đăng ký được gia tốc kế: bỏ qua nhận dạng hoạt động
+        }
     }
 
     @SuppressLint("MissingPermission") // Activity đã xin quyền trước khi khởi động service
@@ -220,9 +264,21 @@ public class TrackingService extends Service implements SensorEventListener {
 
     @Override
     public void onSensorChanged(SensorEvent event) {
-        if (event.values != null && event.values.length > 0) {
-            metrics.addSteps((long) event.values[0], SystemClock.elapsedRealtime());
+        if (event.values == null || event.values.length == 0) {
+            return;
         }
+        if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+            if (classifier != null && event.values.length >= 3) {
+                int label = classifier.addSample(event.timestamp,
+                        event.values[0], event.values[1], event.values[2]);
+                if (label >= 0) {
+                    currentActivity = label;
+                    classified = true;
+                }
+            }
+            return;
+        }
+        metrics.addSteps((long) event.values[0], SystemClock.elapsedRealtime());
     }
 
     @Override
@@ -236,7 +292,8 @@ public class TrackingService extends Service implements SensorEventListener {
         Snapshot snapshot = new Snapshot(running, runId, startedAtMillis, elapsed, distance,
                 RunMetrics.paceSecPerKm(distance, elapsed), metrics.currentPace(now),
                 metrics.cadence(now), metrics.stepsDuringRun(), hasFix,
-                running ? null : metrics.route(500));
+                running ? null : metrics.route(500),
+                currentActivity, classified, activitySeconds);
         lastSnapshot = snapshot;
         if (listener != null) {
             listener.onSnapshot(snapshot);
