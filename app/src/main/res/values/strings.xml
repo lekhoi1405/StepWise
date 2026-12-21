@@ -70,4 +70,23 @@
     <string name="steps_read_failed">Chưa đọc được số bước đã lưu. Sẽ thử lại khi có kết nối.</string>
     <string name="retry">Thử lại</string>
     <string name="sign_out">Đăng xuất</string>
+    <string name="run_title">Buổi chạy</string>
+    <string name="run_start">Bắt đầu chạy</string>
+    <string name="run_stop">Kết thúc</string>
+    <string name="run_distance">Quãng đường (km)</string>
+    <string name="run_time">Thời gian</string>
+    <string name="run_pace_avg">Pace trung bình (phút/km)</string>
+    <string name="run_pace_now">Pace hiện tại (phút/km)</string>
+    <string name="run_cadence">Nhịp bước (bước/phút)</string>
+    <string name="run_hint">StepWise cần quyền vị trí để đo quãng đường và quyền thông báo để tiếp tục ghi khi tắt màn hình. Quyền nhận dạng hoạt động giúp tính nhịp bước.</string>
+    <string name="run_permission_denied">Chưa có quyền vị trí chính xác nên không thể bắt đầu. Bạn có thể bật lại trong Cài đặt của ứng dụng.</string>
+    <string name="run_waiting_gps">Đang chờ tín hiệu GPS…</string>
+    <string name="run_finished">Buổi chạy đã kết thúc.</string>
+    <string name="run_saving">Đang lưu buổi chạy…</string>
+    <string name="run_saved">Đã lưu buổi chạy.</string>
+    <string name="run_save_failed">Chưa lưu được buổi chạy. Mở lại màn hình này để thử lại.</string>
+    <string name="run_too_short">Buổi chạy dưới 10 giây nên không được lưu.</string>
+    <string name="run_notification_title">StepWise đang ghi buổi chạy</string>
+    <string name="run_notification_text">Chạm để quay lại màn hình chạy.</string>
+    <string name="run_channel_name">Ghi buổi chạy</string>
 </resources>

@@ -109,6 +109,14 @@ final class UserDatabase {
         return steps(database(), uid, day).updateChildren(fields);
     }
 
+    static Task<Void> writeRun(FirebaseAuth auth, String uid, String runId,
+                               Map<String, Object> fields) {
+        if (!ownsProfile(auth, uid)) {
+            return Tasks.forException(new IllegalStateException("No active session"));
+        }
+        return database().getReference("users").child(uid).child("runs").child(runId).setValue(fields);
+    }
+
     private static DatabaseReference steps(FirebaseDatabase instance, String uid, String day) {
         return instance.getReference("users").child(uid).child("steps").child(day);
     }
