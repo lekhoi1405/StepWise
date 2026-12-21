@@ -42,6 +42,23 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_24" />
 
+            <include
+                android:id="@+id/steps_panel"
+                layout="@layout/view_stepwise_steps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/start_run"
+                style="@style/Widget.StepWise.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/run_start"
+                android:visibility="gone" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sign_out"
                 style="@style/Widget.StepWise.Button.Secondary"

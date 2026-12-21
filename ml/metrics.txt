@@ -1,0 +1,14 @@
+              precision    recall  f1-score   support
+
+       still      0.998     0.998     0.998       429
+        walk      0.972     0.999     0.986      1771
+         run      1.000     0.970     0.985      1650
+
+    accuracy                          0.986      3850
+   macro avg      0.990     0.989     0.989      3850
+weighted avg      0.987     0.986     0.986      3850
+
+Confusion matrix:
+[[ 428    1    0]
+ [   1 1770    0]
+ [   0   50 1600]]

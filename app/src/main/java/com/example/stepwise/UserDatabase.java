@@ -16,6 +16,7 @@ import com.google.firebase.database.MutableData;
 import com.google.firebase.database.Transaction;
 import com.google.firebase.database.ValueEventListener;
 
+import java.util.HashMap;
 import java.util.Map;
 
 final class UserDatabase {
@@ -87,6 +88,37 @@ final class UserDatabase {
             }
         }, false);
         return result.getTask();
+    }
+
+    static Task<DataSnapshot> readSteps(FirebaseAuth auth, String uid, String day) {
+        if (!ownsProfile(auth, uid)) {
+            return Tasks.forException(new IllegalStateException("No active session"));
+        }
+        return steps(database(), uid, day).get();
+    }
+
+    /** Chỉ ghi hai trường của bước, giữ nguyên các trường khác của ngày. */
+    static Task<Void> writeSteps(FirebaseAuth auth, String uid, String day,
+                                 long stepCount, long sensorBaseline) {
+        if (!ownsProfile(auth, uid)) {
+            return Tasks.forException(new IllegalStateException("No active session"));
+        }
+        Map<String, Object> fields = new HashMap<>();
+        fields.put("stepCount", stepCount);
+        fields.put("sensorBaseline", sensorBaseline);
+        return steps(database(), uid, day).updateChildren(fields);
+    }
+
+    static Task<Void> writeRun(FirebaseAuth auth, String uid, String runId,
+                               Map<String, Object> fields) {
+        if (!ownsProfile(auth, uid)) {
+            return Tasks.forException(new IllegalStateException("No active session"));
+        }
+        return database().getReference("users").child(uid).child("runs").child(runId).setValue(fields);
+    }
+
+    private static DatabaseReference steps(FirebaseDatabase instance, String uid, String day) {
+        return instance.getReference("users").child(uid).child("steps").child(day);
     }
 
     private static DatabaseReference profile(FirebaseDatabase instance, String uid) {
