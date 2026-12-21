@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_24">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/run_title"
+            android:textAppearance="@style/TextAppearance.StepWise.Section" />
+
+        <TextView
+            android:id="@+id/track_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:text="@string/run_hint"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24"
+            android:text="@string/run_distance"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
+            android:id="@+id/track_distance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="--"
+            android:textAppearance="@style/TextAppearance.StepWise.Metric" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/run_time"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
+            android:id="@+id/track_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="--"
+            android:textAppearance="@style/TextAppearance.StepWise.Metric" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/run_pace_avg"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
+            android:id="@+id/track_pace_avg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="--"
+            android:textAppearance="@style/TextAppearance.StepWise.Metric" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/run_pace_now"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
+            android:id="@+id/track_pace_now"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="--"
+            android:textAppearance="@style/TextAppearance.StepWise.Metric" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/run_cadence"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
+            android:id="@+id/track_cadence"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="--"
+            android:textAppearance="@style/TextAppearance.StepWise.Metric" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/track_toggle"
+            style="@style/Widget.StepWise.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_32"
+            android:text="@string/run_start" />
+    </LinearLayout>
+</ScrollView>

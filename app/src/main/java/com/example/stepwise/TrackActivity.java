@@ -1,0 +1,186 @@
+package com.example.stepwise;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+
+import com.example.stepwise.databinding.ActivityTrackBinding;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+public class TrackActivity extends AppCompatActivity {
+    private ActivityTrackBinding binding;
+    private static String savedRunId; // chống lưu lặp cùng một buổi
+
+    private final ActivityResultLauncher<String[]> permissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                    startRun();
+                } else {
+                    binding.trackMessage.setText(R.string.run_permission_denied);
+                }
+            });
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityTrackBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        binding.trackToggle.setOnClickListener(view -> onToggle());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        render(TrackingService.lastSnapshot());
+        TrackingService.setListener(this::render);
+    }
+
+    @Override
+    protected void onStop() {
+        TrackingService.setListener(null);
+        super.onStop();
+    }
+
+    private void onToggle() {
+        TrackingService.Snapshot snapshot = TrackingService.lastSnapshot();
+        if (snapshot != null && snapshot.running) {
+            startService(new Intent(this, TrackingService.class).setAction(TrackingService.ACTION_STOP));
+            return;
+        }
+        List<String> missing = new ArrayList<>();
+        addIfMissing(missing, Manifest.permission.ACCESS_FINE_LOCATION);
+        addIfMissing(missing, Manifest.permission.ACCESS_COARSE_LOCATION);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            addIfMissing(missing, Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            addIfMissing(missing, Manifest.permission.ACTIVITY_RECOGNITION);
+        }
+        if (missing.isEmpty()) {
+            startRun();
+        } else {
+            permissionLauncher.launch(missing.toArray(new String[0]));
+        }
+    }
+
+    private void startRun() {
+        TrackingService.clearFinished();
+        ContextCompat.startForegroundService(this,
+                new Intent(this, TrackingService.class).setAction(TrackingService.ACTION_START));
+    }
+
+    private boolean granted(String permission) {
+        return ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void addIfMissing(List<String> list, String permission) {
+        if (!granted(permission)) {
+            list.add(permission);
+        }
+    }
+
+    private void render(TrackingService.Snapshot s) {
+        boolean running = s != null && s.running;
+        binding.trackToggle.setText(running ? R.string.run_stop : R.string.run_start);
+        if (s == null) {
+            binding.trackMessage.setText(R.string.run_hint);
+            binding.trackDistance.setText("--");
+            binding.trackTime.setText("--");
+            binding.trackPaceAvg.setText("--");
+            binding.trackPaceNow.setText("--");
+            binding.trackCadence.setText("--");
+            return;
+        }
+        if (!running) {
+            binding.trackMessage.setText(R.string.run_finished);
+        } else if (!s.hasFix) {
+            binding.trackMessage.setText(R.string.run_waiting_gps);
+        } else {
+            binding.trackMessage.setText("");
+        }
+        binding.trackDistance.setText(String.format(Locale.getDefault(), "%.2f", s.distanceMeters / 1000.0));
+        binding.trackTime.setText(formatTime(s.elapsedSeconds));
+        binding.trackPaceAvg.setText(formatPace(s.averagePace));
+        binding.trackPaceNow.setText(formatPace(s.currentPace));
+        binding.trackCadence.setText(Double.isNaN(s.cadence) ? "--" : String.valueOf(Math.round(s.cadence)));
+        if (!running) {
+            saveIfNeeded(s);
+        }
+    }
+
+    private void saveIfNeeded(TrackingService.Snapshot s) {
+        if (s.runId == null || s.runId.equals(savedRunId)) {
+            return;
+        }
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            return;
+        }
+        savedRunId = s.runId;
+        if (s.elapsedSeconds < 10) {
+            binding.trackMessage.setText(R.string.run_too_short);
+            return;
+        }
+        Map<String, Object> run = new HashMap<>();
+        run.put("startedAt", s.startedAtMillis);
+        run.put("activeSeconds", s.elapsedSeconds);
+        run.put("status", "finished");
+        if (s.hasFix) {
+            run.put("distanceMeters", s.distanceMeters);
+        }
+        if (s.steps > 0) {
+            run.put("stepCount", s.steps);
+            run.put("averageCadence", s.steps * 60.0 / s.elapsedSeconds);
+        }
+        if (s.route != null && !s.route.isEmpty()) {
+            List<Map<String, Object>> route = new ArrayList<>();
+            for (double[] point : s.route) {
+                Map<String, Object> p = new HashMap<>();
+                p.put("lat", point[0]);
+                p.put("lng", point[1]);
+                route.add(p);
+            }
+            run.put("route", route);
+        }
+        String runId = s.runId;
+        binding.trackMessage.setText(R.string.run_saving);
+        UserDatabase.writeRun(auth, user.getUid(), runId, run)
+                .addOnSuccessListener(unused -> binding.trackMessage.setText(R.string.run_saved))
+                .addOnFailureListener(error -> {
+                    savedRunId = null;
+                    binding.trackMessage.setText(R.string.run_save_failed);
+                });
+    }
+
+    private static String formatTime(long seconds) {
+        long h = seconds / 3600;
+        long m = (seconds % 3600) / 60;
+        long s = seconds % 60;
+        return h > 0
+                ? String.format(Locale.US, "%d:%02d:%02d", h, m, s)
+                : String.format(Locale.US, "%02d:%02d", m, s);
+    }
+
+    private static String formatPace(double secondsPerKm) {
+        if (Double.isNaN(secondsPerKm) || secondsPerKm <= 0 || secondsPerKm > 3600) {
+            return "--";
+        }
+        long total = Math.round(secondsPerKm);
+        return String.format(Locale.US, "%d:%02d", total / 60, total % 60);
+    }
+}
