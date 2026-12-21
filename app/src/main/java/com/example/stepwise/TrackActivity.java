@@ -103,6 +103,7 @@ public class TrackActivity extends AppCompatActivity {
             binding.trackPaceAvg.setText("--");
             binding.trackPaceNow.setText("--");
             binding.trackCadence.setText("--");
+            binding.trackActivity.setText("--");
             return;
         }
         if (!running) {
@@ -117,8 +118,23 @@ public class TrackActivity extends AppCompatActivity {
         binding.trackPaceAvg.setText(formatPace(s.averagePace));
         binding.trackPaceNow.setText(formatPace(s.currentPace));
         binding.trackCadence.setText(Double.isNaN(s.cadence) ? "--" : String.valueOf(Math.round(s.cadence)));
+        binding.trackActivity.setText(activityLabel(s));
         if (!running) {
             saveIfNeeded(s);
+        }
+    }
+
+    private String activityLabel(TrackingService.Snapshot s) {
+        if (!s.running || s.activity < 0) {
+            return "--";
+        }
+        switch (s.activity) {
+            case 0:
+                return getString(R.string.run_activity_still);
+            case 1:
+                return getString(R.string.run_activity_walk);
+            default:
+                return getString(R.string.run_activity_run);
         }
     }
 
@@ -146,6 +162,11 @@ public class TrackActivity extends AppCompatActivity {
         if (s.steps > 0) {
             run.put("stepCount", s.steps);
             run.put("averageCadence", s.steps * 60.0 / s.elapsedSeconds);
+        }
+        if (s.classified) {
+            run.put("standingSeconds", s.stillSeconds);
+            run.put("walkingSeconds", s.walkingSeconds);
+            run.put("runningSeconds", s.runningSeconds);
         }
         if (s.route != null && !s.route.isEmpty()) {
             List<Map<String, Object>> route = new ArrayList<>();

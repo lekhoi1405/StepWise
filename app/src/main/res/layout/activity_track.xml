@@ -95,6 +95,20 @@
             android:text="--"
             android:textAppearance="@style/TextAppearance.StepWise.Metric" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/run_activity"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
+            android:id="@+id/track_activity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="--"
+            android:textAppearance="@style/TextAppearance.StepWise.Metric" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/track_toggle"
             style="@style/Widget.StepWise.Button.Primary"
