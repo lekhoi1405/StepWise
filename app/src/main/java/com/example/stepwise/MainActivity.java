@@ -1,5 +1,6 @@
 package com.example.stepwise;
 
+import android.Manifest;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -7,6 +8,8 @@ import android.os.Looper;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -30,6 +33,15 @@ public class MainActivity extends AppCompatActivity {
     private int profileRequest;
     private boolean started;
     private boolean leaving;
+    private StepTracker stepTracker;
+    private final ActivityResultLauncher<String> activityRecognitionPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) {
+                    startSteps(viewedUid);
+                } else if (stepTracker != null) {
+                    stepTracker.denied();
+                }
+            });
 
     private final Handler mainThread = new Handler(Looper.getMainLooper());
     private final Runnable profileTimeout = () -> {
@@ -58,6 +70,8 @@ public class MainActivity extends AppCompatActivity {
         if (!FirebaseApp.getApps(this).isEmpty()) {
             auth = FirebaseAuth.getInstance();
         }
+        stepTracker = new StepTracker(this, binding.stepsPanel,
+                () -> activityRecognitionPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION));
         binding.statusPanel.retryProfile.setOnClickListener(view -> loadProfile());
         binding.signOut.setOnClickListener(view -> returnToLogin(true));
     }
@@ -120,6 +134,7 @@ public class MainActivity extends AppCompatActivity {
                 showProfileStatus(profileReadError(task.getException()), false, true);
             } else if (Boolean.TRUE.equals(task.getResult())) {
                 showProfileStatus(0, false, false);
+                startSteps(uid);
             } else {
                 leaving = true;
                 stopViewingSession();
@@ -127,6 +142,12 @@ public class MainActivity extends AppCompatActivity {
                 finish();
             }
         });
+    }
+
+    private void startSteps(String uid) {
+        if (stepTracker != null && isViewing(uid)) {
+            stepTracker.start(auth, uid);
+        }
     }
 
     private int profileReadError(Exception error) {
@@ -180,6 +201,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void stopViewingSession() {
+        if (stepTracker != null) {
+            stepTracker.stop();
+        }
         mainThread.removeCallbacks(profileTimeout);
         profileRequest++;
         viewedUid = null;
