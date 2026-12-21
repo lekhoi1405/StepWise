@@ -61,6 +61,13 @@
     <string name="profile_save_offline">Firebase chưa kết nối. Hãy kiểm tra mạng rồi thử lại.</string>
     <string name="profile_save_denied">Tài khoản này chưa có quyền lưu hồ sơ.</string>
     <string name="profile_save_failed">Chưa lưu được hồ sơ. Hãy thử lại.</string>
+    <string name="steps_title">Số bước hôm nay</string>
+    <string name="steps_loading">Đang đọc số bước…</string>
+    <string name="steps_note">Tính từ lần đầu StepWise đọc cảm biến trong ngày. Số bước trước thời điểm đó không được ước đoán.</string>
+    <string name="steps_permission_needed">StepWise cần quyền nhận dạng hoạt động để đếm bước từ cảm biến của máy. Các phần khác của ứng dụng vẫn dùng được.</string>
+    <string name="steps_allow">Cho phép</string>
+    <string name="steps_no_sensor">Thiết bị này không có cảm biến đếm bước.</string>
+    <string name="steps_read_failed">Chưa đọc được số bước đã lưu. Sẽ thử lại khi có kết nối.</string>
     <string name="retry">Thử lại</string>
     <string name="sign_out">Đăng xuất</string>
 </resources>
