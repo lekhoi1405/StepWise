@@ -79,7 +79,7 @@
     <string name="run_pace_now">Pace hiện tại</string>
     <string name="run_cadence">Nhịp bước (bước/phút)</string>
     <string name="run_hint">StepWise cần quyền vị trí để đo quãng đường và quyền thông báo để tiếp tục ghi khi tắt màn hình. Quyền nhận dạng hoạt động giúp tính nhịp bước.</string>
-    <string name="run_permission_denied">Chưa có quyền vị trí chính xác nên không thể bắt đầu. Bạn có thể bật lại trong Cài đặt của ứng dụng.</string>
+    <string name="run_permission_denied">Bật lại tại Cài đặt > Ứng dụng > StepWise > Quyền.</string>
     <string name="run_waiting_gps">Đang chờ tín hiệu GPS…</string>
     <string name="run_finished">Buổi chạy đã kết thúc.</string>
     <string name="run_saving">Đang lưu buổi chạy…</string>

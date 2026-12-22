@@ -215,6 +215,7 @@ public final class ProfileActivity extends AppCompatActivity {
         configureNumber(binding.age, InputType.TYPE_CLASS_NUMBER);
         configureNumber(binding.height, InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         configureNumber(binding.weight, InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        configureNumber(binding.stride, InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         Configuration configuration = getResources().getConfiguration();
         if (configuration.screenWidthDp < 360 || configuration.fontScale > 1.2f) {
             stackFields(binding.ageGenderRow);
@@ -259,11 +260,16 @@ public final class ProfileActivity extends AppCompatActivity {
         readGender(fields);
         readNumber(fields, "heightCm", binding.heightLayout, ProfileInput.Measure.HEIGHT, locale);
         readNumber(fields, "weightKg", binding.weightLayout, ProfileInput.Measure.WEIGHT, locale);
+        readNumber(fields, "strideMeters", binding.strideLayout, ProfileInput.Measure.STRIDE, locale);
+        Object stride = fields.get("strideMeters");
+        if (stride != null) {
+            fields.put("strideMeters", ((Number) stride).doubleValue() / 100); // đổi cm sang mét
+        }
 
         String activity = activityLevel();
         binding.activityLevelError.setVisibility(activity == null ? View.VISIBLE : View.GONE);
         for (TextInputLayout field : new TextInputLayout[] { name, binding.ageLayout,
-                binding.genderLayout, binding.heightLayout, binding.weightLayout }) {
+                binding.genderLayout, binding.heightLayout, binding.weightLayout, binding.strideLayout }) {
             if (field.getError() != null) {
                 field.getEditText().requestFocus();
                 return;
@@ -279,7 +285,7 @@ public final class ProfileActivity extends AppCompatActivity {
             insets.hide(WindowInsetsCompat.Type.ime());
         }
         if (editMode) {
-            for (String key : new String[] {"ageYears", "gender", "heightCm", "weightKg"}) {
+            for (String key : new String[] {"ageYears", "gender", "heightCm", "weightKg", "strideMeters"}) {
                 if (!fields.containsKey(key)) {
                     fields.put(key, null); // trường tùy chọn để trống thì xóa giá trị cũ
                 }
@@ -354,6 +360,10 @@ public final class ProfileActivity extends AppCompatActivity {
             setNumber(binding.age, saved.child("ageYears").getValue(), locale);
             setNumber(binding.height, saved.child("heightCm").getValue(), locale);
             setNumber(binding.weight, saved.child("weightKg").getValue(), locale);
+            Object savedStride = saved.child("strideMeters").getValue();
+            if (savedStride instanceof Number) {
+                setNumber(binding.stride, ((Number) savedStride).doubleValue() * 100, locale);
+            }
             String gender = saved.child("gender").getValue(String.class);
             binding.gender.setText("male".equals(gender) ? getString(R.string.profile_gender_male)
                     : "female".equals(gender) ? getString(R.string.profile_gender_female)
@@ -396,6 +406,7 @@ public final class ProfileActivity extends AppCompatActivity {
         binding.genderLayout.setEnabled(!saving);
         binding.heightLayout.setEnabled(!saving);
         binding.weightLayout.setEnabled(!saving);
+        binding.strideLayout.setEnabled(!saving);
         binding.activityLow.setEnabled(!saving);
         binding.activityModerate.setEnabled(!saving);
         binding.activityHigh.setEnabled(!saving);

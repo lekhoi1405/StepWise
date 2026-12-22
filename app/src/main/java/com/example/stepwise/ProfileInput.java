@@ -10,7 +10,8 @@ final class ProfileInput {
     enum Measure {
         AGE(1, 120, false),
         HEIGHT(30, 270, true),
-        WEIGHT(2, 500, true);
+        WEIGHT(2, 500, true),
+        STRIDE(20, 200, true);
 
         final int min;
         final int max;
