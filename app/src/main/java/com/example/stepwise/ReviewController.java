@@ -45,11 +45,12 @@ final class ReviewController {
             }
             DataSnapshot data = task.getResult();
             LocalDate today = LocalDate.now(ZONE);
+            boolean mile = Units.isMile(views.getRoot().getContext());
             publish(userRoot, data, "day_" + today,
-                    ReviewLogic.review(readInput(data, today)), views.reviewText);
+                    ReviewLogic.review(readInput(data, today), mile), views.reviewText);
             LocalDate weekStart = lastWeekStart(today);
             publish(userRoot, data, "week_" + weekStart,
-                    ReviewLogic.reviewWeek(readWeekInput(data, weekStart)), views.reviewWeekText);
+                    ReviewLogic.reviewWeek(readWeekInput(data, weekStart), mile), views.reviewWeekText);
             views.reviewNote.setText(R.string.review_source_rule);
         });
     }

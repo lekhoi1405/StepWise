@@ -102,6 +102,22 @@
                 android:text="@string/history_title"
                 android:visibility="gone" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_profile"
+                style="@style/Widget.StepWise.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/profile_open" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_settings"
+                style="@style/Widget.StepWise.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/settings_title" />
+
             <TextView
                 android:id="@+id/about_text"
                 android:layout_width="match_parent"

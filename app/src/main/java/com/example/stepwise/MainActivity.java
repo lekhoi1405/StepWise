@@ -90,6 +90,13 @@ public class MainActivity extends AppCompatActivity {
         binding.openAiChat.setOnClickListener(view -> startActivity(new Intent(this, AiChatActivity.class)));
         binding.statusPanel.retryProfile.setOnClickListener(view -> loadProfile());
         binding.signOut.setOnClickListener(view -> returnToLogin(true));
+        binding.openProfile.setOnClickListener(view -> {
+            if (viewedUid != null) {
+                startActivity(ProfileActivity.editIntent(this, viewedUid));
+            }
+        });
+        binding.openSettings.setOnClickListener(view ->
+                startActivity(new Intent(this, SettingsActivity.class)));
     }
 
     @Override

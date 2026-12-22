@@ -374,7 +374,7 @@ public final class HistoryActivity extends AppCompatActivity {
             } else if (type == 2) {
                 value = getString(R.string.summary_steps_value, String.format(Locale.getDefault(), "%.0f", n));
             } else if (type == 3) {
-                value = getString(R.string.history_value_km, String.format(Locale.getDefault(), "%.2f", n / 1000));
+                value = Units.distance(n, Units.isMile(this));
             } else if (type == 4) {
                 value = getString(R.string.summary_calories_value, String.format(Locale.getDefault(), "%.2f", n));
             } else {
@@ -519,7 +519,7 @@ public final class HistoryActivity extends AppCompatActivity {
     private String distance(DataSnapshot run) {
         double meters = number(run, "distanceMeters");
         return Double.isNaN(meters) ? getString(R.string.history_unavailable)
-                : getString(R.string.history_value_km, String.format(Locale.getDefault(), "%.2f", meters / 1000));
+                : Units.distance(meters, Units.isMile(this));
     }
 
     private String pace(DataSnapshot run) {
@@ -528,12 +528,13 @@ public final class HistoryActivity extends AppCompatActivity {
         if (Double.isNaN(meters) || Double.isNaN(seconds) || meters <= 0 || seconds <= 0
                 || seconds != Math.floor(seconds))
             return getString(R.string.history_unavailable);
-        double paceSeconds = seconds * 1000 / meters;
+        boolean mile = Units.isMile(this);
+        double paceSeconds = Units.paceSeconds(seconds * 1000 / meters, mile);
         if (!Double.isFinite(paceSeconds) || paceSeconds > Long.MAX_VALUE)
             return getString(R.string.history_unavailable);
         long rounded = Math.round(paceSeconds);
-        return getString(R.string.history_value_pace,
-                String.format(Locale.getDefault(), "%d:%02d", rounded / 60, rounded % 60));
+        return String.format(Locale.getDefault(), "%d:%02d %s", rounded / 60, rounded % 60,
+                Units.paceUnit(mile));
     }
 
     private String cadence(DataSnapshot run) {

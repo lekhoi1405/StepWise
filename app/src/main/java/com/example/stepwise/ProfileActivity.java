@@ -9,6 +9,9 @@ import android.text.method.TextKeyListener;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import java.text.DecimalFormat;
+import android.text.Editable;
+import android.text.TextWatcher;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -35,6 +38,7 @@ import java.util.Map;
 
 public final class ProfileActivity extends AppCompatActivity {
     private static final String OWNER_UID = "profile_owner_uid";
+    private static final String EDIT_MODE = "profile_edit_mode";
 
     private ActivityProfileBinding binding;
     private ProfileViewModel profile;
@@ -44,6 +48,7 @@ public final class ProfileActivity extends AppCompatActivity {
     private boolean connected;
     private boolean active;
     private boolean leaving;
+    private boolean editMode;
 
     private final FirebaseAuth.AuthStateListener sessionListener = ignored -> {
         if (active && !ownsCurrentProfile()) {
@@ -67,6 +72,10 @@ public final class ProfileActivity extends AppCompatActivity {
         return new Intent(context, ProfileActivity.class).putExtra(OWNER_UID, checkedUid);
     }
 
+    static Intent editIntent(Context context, String checkedUid) {
+        return newIntent(context, checkedUid).putExtra(EDIT_MODE, true);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -82,6 +91,7 @@ public final class ProfileActivity extends AppCompatActivity {
         });
 
         uid = getIntent().getStringExtra(OWNER_UID);
+        editMode = getIntent().getBooleanExtra(EDIT_MODE, false);
         auth = FirebaseAuth.getInstance();
         profile = new ViewModelProvider(this).get(ProfileViewModel.class);
         if (!ownsCurrentProfile()) {
@@ -90,6 +100,22 @@ public final class ProfileActivity extends AppCompatActivity {
         }
         connectionStatus = UserDatabase.connectionStatus();
         configureFields();
+        TextWatcher bmiWatcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                updateBmi();
+            }
+        };
+        binding.height.addTextChangedListener(bmiWatcher);
+        binding.weight.addTextChangedListener(bmiWatcher);
         binding.profileToolbar.setNavigationOnClickListener(view -> cancelSetup());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -105,6 +131,12 @@ public final class ProfileActivity extends AppCompatActivity {
             }
         });
         profile.state().observe(this, this::render);
+        if (editMode) {
+            binding.profileToolbar.setTitle(R.string.profile_edit_title);
+            if (savedInstanceState == null) {
+                prefillProfile();
+            }
+        }
     }
 
     @Override
@@ -145,6 +177,27 @@ public final class ProfileActivity extends AppCompatActivity {
         if (ownsCurrentProfile() && uid.equals(state.getString(OWNER_UID))) {
             super.onRestoreInstanceState(state);
         }
+    }
+
+    private void updateBmi() {
+        Locale locale = getResources().getConfiguration().getLocales().get(0);
+        try {
+            Number height = ProfileInput.measurement(
+                    binding.height.getText(), ProfileInput.Measure.HEIGHT, locale);
+            Number weight = ProfileInput.measurement(
+                    binding.weight.getText(), ProfileInput.Measure.WEIGHT, locale);
+            if (height != null && weight != null) {
+                double meters = height.doubleValue() / 100.0;
+                double bmi = weight.doubleValue() / (meters * meters);
+                binding.profileBmi.setText(getString(R.string.profile_bmi,
+                        String.format(locale, "%.1f", bmi)));
+                binding.profileBmi.setVisibility(View.VISIBLE);
+                return;
+            }
+        } catch (ProfileInput.Invalid ignored) {
+            // Nhập chưa hợp lệ: ẩn BMI, lỗi được báo khi bấm Lưu
+        }
+        binding.profileBmi.setVisibility(View.GONE);
     }
 
     private boolean ownsCurrentProfile() {
@@ -225,7 +278,14 @@ public final class ProfileActivity extends AppCompatActivity {
         if (insets != null) {
             insets.hide(WindowInsetsCompat.Type.ime());
         }
-        profile.save(auth, uid, connected, fields);
+        if (editMode) {
+            for (String key : new String[] {"ageYears", "gender", "heightCm", "weightKg"}) {
+                if (!fields.containsKey(key)) {
+                    fields.put(key, null); // trường tùy chọn để trống thì xóa giá trị cũ
+                }
+            }
+        }
+        profile.save(auth, uid, connected, fields, editMode);
     }
 
     private void readNumber(Map<String, Object> fields, String key, TextInputLayout layout,
@@ -283,13 +343,49 @@ public final class ProfileActivity extends AppCompatActivity {
         }
     }
 
+    private void prefillProfile() {
+        UserDatabase.userRoot(auth, uid).child("profile").get().addOnCompleteListener(task -> {
+            if (!task.isSuccessful() || !ownsCurrentProfile()) {
+                return;
+            }
+            DataSnapshot saved = task.getResult();
+            Locale locale = getResources().getConfiguration().getLocales().get(0);
+            binding.displayName.setText(saved.child("displayName").getValue(String.class));
+            setNumber(binding.age, saved.child("ageYears").getValue(), locale);
+            setNumber(binding.height, saved.child("heightCm").getValue(), locale);
+            setNumber(binding.weight, saved.child("weightKg").getValue(), locale);
+            String gender = saved.child("gender").getValue(String.class);
+            binding.gender.setText("male".equals(gender) ? getString(R.string.profile_gender_male)
+                    : "female".equals(gender) ? getString(R.string.profile_gender_female)
+                      : "other".equals(gender) ? getString(R.string.profile_gender_other)
+                        : getString(R.string.profile_gender_unspecified), false);
+            String level = saved.child("activityLevel").getValue(String.class);
+            if ("low".equals(level)) {
+                binding.activityLevel.check(R.id.activity_low);
+            } else if ("moderate".equals(level)) {
+                binding.activityLevel.check(R.id.activity_moderate);
+            } else if ("high".equals(level)) {
+                binding.activityLevel.check(R.id.activity_high);
+            }
+        });
+    }
+
+    private void setNumber(EditText input, Object value, Locale locale) {
+        if (value instanceof Number) {
+            DecimalFormat format = new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(locale));
+            input.setText(format.format(((Number) value).doubleValue()));
+        }
+    }
+
     private void render(ProfileViewModel.State state) {
         if (!active || !ownsCurrentProfile()) {
             return;
         }
         if (state == ProfileViewModel.State.SAVED) {
             leaving = true;
-            startActivity(new Intent(this, MainActivity.class));
+            if (!editMode) {
+                startActivity(new Intent(this, MainActivity.class));
+            }
             finish();
             return;
         }
