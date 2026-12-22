@@ -55,6 +55,15 @@ public class TrackActivity extends AppCompatActivity {
         binding.trackVoice.setChecked(prefs.getBoolean("voice", true));
         binding.trackVoice.setOnCheckedChangeListener((button, checked) ->
                 prefs.edit().putBoolean("voice", checked).apply());
+        binding.trackDriftFilter.setChecked(prefs.getBoolean("drift_filter", true));
+        binding.trackDriftFilter.setOnCheckedChangeListener((button, checked) ->
+                prefs.edit().putBoolean("drift_filter", checked).apply());
+        binding.trackRetrySave.setOnClickListener(v -> {
+            TrackingService.Snapshot latest = TrackingService.lastSnapshot();
+            if (latest != null && !latest.running) {
+                saveIfNeeded(latest);
+            }
+        });
     }
 
     @Override
@@ -137,6 +146,7 @@ public class TrackActivity extends AppCompatActivity {
             savedKcal = 0;
             binding.trackSummary.setVisibility(View.GONE);
             binding.trackRoute.setRoute(new ArrayList<>());
+            binding.trackRetrySave.setVisibility(View.GONE);
         } else {
             showSummary(s);
             binding.trackRoute.setRoute(s.route == null ? new ArrayList<>() : s.route);
@@ -151,6 +161,7 @@ public class TrackActivity extends AppCompatActivity {
             binding.trackPaceNow.setText("--");
             binding.trackCadence.setText("--");
             binding.trackActivity.setText("--");
+            binding.trackActivity.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
             binding.trackPause.setVisibility(View.GONE);
             binding.trackCancel.setVisibility(View.GONE);
             return;
@@ -175,7 +186,7 @@ public class TrackActivity extends AppCompatActivity {
         binding.trackPaceAvg.setText(paceText(s.averagePace, mile));
         binding.trackPaceNow.setText(paceText(s.currentPace, mile));
         binding.trackCadence.setText(Double.isNaN(s.cadence) ? "--" : String.valueOf(Math.round(s.cadence)));
-        binding.trackActivity.setText(activityLabel(s));
+        updateActivityView(s);
         if (!running) {
             saveIfNeeded(s);
         }
@@ -186,18 +197,32 @@ public class TrackActivity extends AppCompatActivity {
         return "--".equals(pace) ? pace : pace + " " + Units.paceUnit(mile);
     }
 
-    private String activityLabel(TrackingService.Snapshot s) {
+    private void updateActivityView(TrackingService.Snapshot s) {
         if (!s.running || s.activity < 0) {
-            return "--";
+            binding.trackActivity.setText("--");
+            binding.trackActivity.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
+            return;
         }
+        int labelRes;
+        int iconRes;
         switch (s.activity) {
             case 0:
-                return getString(R.string.run_activity_still);
+                labelRes = R.string.run_activity_still;
+                iconRes = R.drawable.ic_activity_still;
+                break;
             case 1:
-                return getString(R.string.run_activity_walk);
+                labelRes = R.string.run_activity_walk;
+                iconRes = R.drawable.ic_activity_walk;
+                break;
             default:
-                return getString(R.string.run_activity_run);
+                labelRes = R.string.run_activity_run;
+                iconRes = R.drawable.ic_activity_run;
+                break;
         }
+        binding.trackActivity.setText(labelRes);
+        binding.trackActivity.setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0);
+        binding.trackActivity.setCompoundDrawablePadding(
+                getResources().getDimensionPixelSize(R.dimen.space_8));
     }
 
     private void saveIfNeeded(TrackingService.Snapshot s) {
@@ -256,11 +281,16 @@ public class TrackActivity extends AppCompatActivity {
                             run.put("estimatedCalories", kcal);
                         }
                     }
+                    binding.trackRetrySave.setVisibility(View.GONE);
                     UserDatabase.writeRun(auth, user.getUid(), runId, run)
-                            .addOnSuccessListener(unused -> binding.trackMessage.setText(R.string.run_saved))
+                            .addOnSuccessListener(unused -> {
+                                binding.trackRetrySave.setVisibility(View.GONE);
+                                binding.trackMessage.setText(R.string.run_saved);
+                            })
                             .addOnFailureListener(error -> {
                                 savedRunId = null;
                                 binding.trackMessage.setText(R.string.run_save_failed);
+                                binding.trackRetrySave.setVisibility(View.VISIBLE);
                             });
                 });
     }

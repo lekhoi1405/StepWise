@@ -524,17 +524,21 @@ public final class HistoryActivity extends AppCompatActivity {
 
 // Nút sửa quãng đường
         binding.historyEdit.setOnClickListener(v -> {
+            boolean mile = Units.isMile(this);
             android.widget.EditText input = new android.widget.EditText(this);
             input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
                     | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            input.setHint(Units.label(mile));
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.history_edit)
+                    .setTitle(getString(R.string.history_edit) + " (" + Units.label(mile) + ")")
                     .setView(input)
                     .setPositiveButton(android.R.string.ok, (d, w) -> {
                         try {
-                            double km = Double.parseDouble(input.getText().toString().replace(',', '.'));
-                            if (km > 0 && km < 1000) {
-                                runs.child(id).child("distanceMeters").setValue(km * 1000);
+                            double entered = Double.parseDouble(
+                                    input.getText().toString().trim().replace(',', '.'));
+                            double meters = Units.toMeters(entered, mile);
+                            if (Double.isFinite(meters) && meters > 0 && meters < 1_000_000) {
+                                runs.child(id).child("distanceMeters").setValue(meters);
                             }
                         } catch (NumberFormatException ignored) {
                             // nhập sai thì không sửa

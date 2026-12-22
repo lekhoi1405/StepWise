@@ -112,6 +112,7 @@ public final class ProfileActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 updateBmi();
+                updateStrideHint();
             }
         };
         binding.height.addTextChangedListener(bmiWatcher);
@@ -198,6 +199,22 @@ public final class ProfileActivity extends AppCompatActivity {
             // Nhập chưa hợp lệ: ẩn BMI, lỗi được báo khi bấm Lưu
         }
         binding.profileBmi.setVisibility(View.GONE);
+    }
+
+    private void updateStrideHint() {
+        Locale locale = getResources().getConfiguration().getLocales().get(0);
+        try {
+            Number height = ProfileInput.measurement(
+                    binding.height.getText(), ProfileInput.Measure.HEIGHT, locale);
+            if (height != null) {
+                double estCm = height.doubleValue() * 0.415;
+                binding.strideLayout.setHelperText(
+                        String.format(locale, "Ước tính từ chiều cao: %.1f cm (có thể sửa tay)", estCm));
+                return;
+            }
+        } catch (ProfileInput.Invalid ignored) {
+        }
+        binding.strideLayout.setHelperText(null);
     }
 
     private boolean ownsCurrentProfile() {
