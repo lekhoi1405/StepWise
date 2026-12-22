@@ -64,19 +64,35 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+
+    // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.database)
+    implementation("com.google.firebase:firebase-ai")
+    implementation("com.google.firebase:firebase-appcheck")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    debugImplementation("com.google.firebase:firebase-appcheck-debug")
+
+    // Guava & Reactive Streams (dùng cho FutureCallback, Futures trên Java)
+    implementation("com.google.guava:guava:33.3.1-android")
+    implementation("org.reactivestreams:reactive-streams:1.0.4")
+
+    // Auth & Login
     implementation(libs.credentials.core)
     implementation(libs.credentials.play.services.auth)
     implementation(libs.google.id)
     implementation(libs.facebook.login)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.espresso.core)
-    androidTestImplementation(libs.ext.junit)
+
+    // TensorFlow Lite & Location
     implementation("org.tensorflow:tensorflow-lite:2.16.1")
     implementation("org.tensorflow:tensorflow-lite-support:0.4.4") {
         exclude(group = "org.tensorflow", module = "tensorflow-lite-support-api")
     }
     implementation("com.google.android.gms:play-services-location:21.4.0")
+
+    // Testing
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.ext.junit)
 }

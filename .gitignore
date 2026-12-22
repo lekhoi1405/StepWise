@@ -33,3 +33,4 @@ local.properties
 
 # Node.js
 node_modules/
+/docs/ui-reference/implemented/

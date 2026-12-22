@@ -87,6 +87,7 @@ public class MainActivity extends AppCompatActivity {
         binding.startRun.setOnClickListener(view -> startActivity(new Intent(this, TrackActivity.class)));
         binding.openGoals.setOnClickListener(view -> startActivity(new Intent(this, GoalActivity.class)));
         binding.openHistory.setOnClickListener(view -> startActivity(new Intent(this, HistoryActivity.class)));
+        binding.openAiChat.setOnClickListener(view -> startActivity(new Intent(this, AiChatActivity.class)));
         binding.statusPanel.retryProfile.setOnClickListener(view -> loadProfile());
         binding.signOut.setOnClickListener(view -> returnToLogin(true));
     }
@@ -114,6 +115,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showSession(FirebaseAuth session) {
+        AiChatSession.bind(session);
         if (!started || leaving) {
             return;
         }
@@ -165,6 +167,7 @@ public class MainActivity extends AppCompatActivity {
             binding.startRun.setVisibility(View.VISIBLE);
             binding.openGoals.setVisibility(View.VISIBLE);
             binding.openHistory.setVisibility(View.VISIBLE);
+            binding.openAiChat.setVisibility(View.VISIBLE);
             reviewController.start(auth, uid);
             dashboardController.start(auth, uid);
         }
@@ -231,6 +234,7 @@ public class MainActivity extends AppCompatActivity {
         binding.startRun.setVisibility(View.GONE);
         binding.openGoals.setVisibility(View.GONE);
         binding.openHistory.setVisibility(View.GONE);
+        binding.openAiChat.setVisibility(View.GONE);
         if (stepTracker != null) {
             stepTracker.stop();
         }
@@ -250,6 +254,7 @@ public class MainActivity extends AppCompatActivity {
         if (auth != null) {
             auth.removeAuthStateListener(authStateListener);
             if (signOut) {
+                AiChatSession.clear();
                 auth.signOut();
                 LoginViewModel.clearCredentials(this);
             }

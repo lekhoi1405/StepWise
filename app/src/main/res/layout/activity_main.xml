@@ -67,6 +67,15 @@
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_ai_chat"
+                style="@style/Widget.StepWise.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/chat_title"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/start_run"
                 style="@style/Widget.StepWise.Button.Primary"
                 android:layout_width="match_parent"

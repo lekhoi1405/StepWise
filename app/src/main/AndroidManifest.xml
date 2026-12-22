@@ -70,6 +70,7 @@
         <activity android:name=".TrackActivity" android:exported="false" />
         <activity android:name=".GoalActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".HistoryActivity" android:exported="false" />
+        <activity android:name=".AiChatActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <service
             android:name=".TrackingService"
             android:exported="false"
