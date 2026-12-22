@@ -51,6 +51,10 @@ public class TrackActivity extends AppCompatActivity {
         binding.trackToggle.setOnClickListener(view -> onToggle());
         binding.trackPause.setOnClickListener(view -> onPauseToggle());
         binding.trackCancel.setOnClickListener(view -> confirmCancel());
+        android.content.SharedPreferences prefs = getSharedPreferences("run", MODE_PRIVATE);
+        binding.trackVoice.setChecked(prefs.getBoolean("voice", true));
+        binding.trackVoice.setOnCheckedChangeListener((button, checked) ->
+                prefs.edit().putBoolean("voice", checked).apply());
     }
 
     @Override

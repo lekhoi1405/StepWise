@@ -238,4 +238,9 @@
     <string name="settings_unit_text">Áp dụng cho quãng đường, pace, mục tiêu và nhận xét. Dữ liệu vẫn lưu theo mét.</string>
     <string name="unit_km_label">Kilômét</string>
     <string name="unit_mile_label">Mile</string>
+    <string name="history_share">Chia sẻ thành tích</string>
+    <string name="run_voice">Đọc pace sau mỗi km</string>
+    <string name="history_export">Xuất CSV</string>
+    <string name="history_export_done">Đã lưu file CSV</string>
+    <string name="history_export_failed">Không lưu được file</string>
 </resources>

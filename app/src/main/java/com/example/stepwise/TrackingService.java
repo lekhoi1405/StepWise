@@ -123,6 +123,10 @@ public class TrackingService extends Service implements SensorEventListener {
                 activitySeconds[currentActivity]++;
             }
             stillStreak = currentActivity == 0 && !paused ? stillStreak + 1 : 0;
+            if (stillStreak >= 15) {
+                autoPaused = true;
+                pauseRun();
+            }
             publish();
             handler.postDelayed(this, 1000);
         }
@@ -141,6 +145,10 @@ public class TrackingService extends Service implements SensorEventListener {
     private boolean paused;
     private int stillStreak;
     private double runningMeters;
+    private boolean autoPaused;
+    private android.speech.tts.TextToSpeech tts;
+    private boolean ttsReady;
+    private int lastSpokenKm;
     private long pausedTotalMillis;
     private long pauseStartedElapsed;
     private long lastFixElapsed;
@@ -179,6 +187,10 @@ public class TrackingService extends Service implements SensorEventListener {
     public void onDestroy() {
         finishRun();
         handler.removeCallbacksAndMessages(null);
+        if (tts != null) {
+            tts.shutdown();
+            tts = null;
+        }
         super.onDestroy();
     }
 
@@ -204,6 +216,16 @@ public class TrackingService extends Service implements SensorEventListener {
         hasFix = false;
         stillStreak = 0;
         runningMeters = 0;
+        autoPaused = false;
+        lastSpokenKm = 0;
+        if (tts == null) {
+            tts = new android.speech.tts.TextToSpeech(this, status -> {
+                if (status == android.speech.tts.TextToSpeech.SUCCESS && tts != null) {
+                    int result = tts.setLanguage(new java.util.Locale("vi", "VN"));
+                    ttsReady = result >= android.speech.tts.TextToSpeech.LANG_AVAILABLE;
+                }
+            });
+        }
         runId = UUID.randomUUID().toString();
         startedAtMillis = System.currentTimeMillis();
         startElapsed = SystemClock.elapsedRealtime();
@@ -243,6 +265,7 @@ public class TrackingService extends Service implements SensorEventListener {
         pausedTotalMillis += SystemClock.elapsedRealtime() - pauseStartedElapsed;
         paused = false;
         metrics.resume();
+        autoPaused = false;
         lastFixElapsed = SystemClock.elapsedRealtime();
         startLocation();
         publish();
@@ -371,12 +394,15 @@ public class TrackingService extends Service implements SensorEventListener {
             return;
         }
         if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
-            if (classifier != null && !paused && event.values.length >= 3) {
+            if (classifier != null && (!paused || autoPaused) && event.values.length >= 3) {
                 int label = classifier.addSample(event.timestamp,
                         event.values[0], event.values[1], event.values[2]);
                 if (label >= 0) {
                     currentActivity = label;
                     classified = true;
+                    if (autoPaused && label != 0) {
+                        resumeRun();
+                    }
                 }
             }
             return;
@@ -402,6 +428,17 @@ public class TrackingService extends Service implements SensorEventListener {
                 currentActivity, classified, activitySeconds, paused, gpsLost);
         snapshot.runningMeters = runningMeters;
         lastSnapshot = snapshot;
+        int km = (int) (distance / 1000);
+        if (running && !paused && km > lastSpokenKm) {
+            lastSpokenKm = km;
+            boolean voiceOn = getSharedPreferences("run", MODE_PRIVATE).getBoolean("voice", true);
+            if (voiceOn && ttsReady) {
+                long pace = elapsed / km; // số giây cho mỗi km
+                tts.speak("Đã chạy " + km + " ki lô mét. Pace trung bình "
+                                + (pace / 60) + " phút " + (pace % 60) + " giây",
+                        android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "km" + km);
+            }
+        }
         if (listener != null) {
             listener.onSnapshot(snapshot);
         }

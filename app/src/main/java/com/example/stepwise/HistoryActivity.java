@@ -49,6 +49,12 @@ public final class HistoryActivity extends AppCompatActivity {
     private DatabaseReference steps;
     private ValueEventListener stepsListener;
     private LocalDate from, to;
+
+    private String pendingCsv;
+    private final androidx.activity.result.ActivityResultLauncher<String> exportLauncher =
+            registerForActivityResult(
+                    new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv"),
+                    this::writeCsv);
     private final Runnable stepsTimeout = () -> {
         if (valid() && this.stepSource == PeriodSummary.Source.LOADING) {
             detachSteps();
@@ -129,6 +135,19 @@ public final class HistoryActivity extends AppCompatActivity {
             @Override public void handleOnBackPressed() {
                 back();
             }
+        });
+        binding.historySummary.summaryExport.setOnClickListener(v -> {
+            StringBuilder csv = new StringBuilder(
+                    "ngay_gio,thoi_gian_giay,quang_duong_met,so_buoc,calo_kcal\n");
+            for (DataSnapshot run : items) {
+                csv.append(date(run)).append(',')
+                        .append(csvNumber(run, "activeSeconds")).append(',')
+                        .append(csvNumber(run, "distanceMeters")).append(',')
+                        .append(csvNumber(run, "stepCount")).append(',')
+                        .append(csvNumber(run, "estimatedCalories")).append('\n');
+            }
+            pendingCsv = csv.toString(); // giữ lại vì danh sách bị xóa khi mở màn chọn nơi lưu
+            exportLauncher.launch("stepwise.csv");
         });
         binding.historySummary.summaryFilter.setOnClickListener(v -> {
             com.google.android.material.datepicker.MaterialDatePicker<androidx.core.util.Pair<Long, Long>> picker =
@@ -478,6 +497,18 @@ public final class HistoryActivity extends AppCompatActivity {
         append(text, R.string.history_walk, duration(run, "walkingSeconds"));
         append(text, R.string.history_run, duration(run, "runningSeconds"));
         binding.historyDetailText.setText(text.toString().trim());
+        // Nút chia sẻ, không gửi tọa độ hay đường chạy
+        binding.historyShare.setOnClickListener(v -> {
+            String shareText = "Buổi chạy với StepWise\n"
+                    + "Ngày: " + date(run) + "\n"
+                    + "Thời gian: " + duration(run, "activeSeconds") + "\n"
+                    + "Quãng đường: " + distance(run) + "\n"
+                    + "Pace: " + pace(run, "distanceMeters", "activeSeconds");
+            android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(android.content.Intent.EXTRA_TEXT, shareText);
+            startActivity(android.content.Intent.createChooser(send, getString(R.string.history_share)));
+        });
         String id = run.getKey();
 
 // Nút xóa buổi chạy
@@ -516,6 +547,24 @@ public final class HistoryActivity extends AppCompatActivity {
 
     private void append(StringBuilder text, int label, String value) {
         text.append(getString(R.string.history_metric, getString(label), value)).append("\n\n");
+    }
+
+    private static String csvNumber(DataSnapshot run, String key) {
+        double value = number(run, key);
+        return Double.isNaN(value) ? "" : String.valueOf(value); // thiếu dữ liệu thì để trống
+    }
+
+    private void writeCsv(android.net.Uri uri) {
+        if (uri == null || pendingCsv == null) return;
+        try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
+            out.write(("\uFEFF" + pendingCsv).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            android.widget.Toast.makeText(this, R.string.history_export_done,
+                    android.widget.Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            android.widget.Toast.makeText(this, R.string.history_export_failed,
+                    android.widget.Toast.LENGTH_SHORT).show();
+        }
+        pendingCsv = null;
     }
 
     private void back() {

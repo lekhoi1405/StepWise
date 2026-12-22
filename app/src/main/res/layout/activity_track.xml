@@ -116,6 +116,13 @@
         <com.example.stepwise.RouteView android:id="@+id/track_route"
             android:layout_width="match_parent" android:layout_height="200dp" />
 
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/track_voice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/run_voice" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/track_toggle"
             style="@style/Widget.StepWise.Button.Primary"
