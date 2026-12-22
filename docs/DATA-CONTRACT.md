@@ -29,6 +29,13 @@ Thiếu cân nặng thì chưa thể ước tính calo theo công thức V1. Thi
 
 ## UID, thời gian và tổng hợp
 
+## Nhận xét AI cũ và chat trong phiên
+
+- Nhận xét luật cũ vẫn ở `reviews/day_<yyyy-MM-dd>` và `reviews/week_<yyyy-MM-dd>`; không chuyển đổi hay xóa bản cũ.
+- Nhận xét Gemini ngày được lưu riêng tại `reviews/ai_day_<yyyy-MM-dd>`, gồm `text`, `source: ai`, `createdAt` và `inputHash`. Ngày theo Asia/Ho_Chi_Minh. Chỉ hiển thị bản có nguồn AI đúng.
+- Giao diện hiện chuyển sang chat AI theo yêu cầu mới. Chat không đọc, ghi hoặc xóa các nhận xét AI cũ; dữ liệu cũ vẫn được giữ. Hội thoại chỉ lưu trong bộ nhớ tiến trình, tách theo UID và bị xóa khi phiên đăng nhập thay đổi.
+- Mỗi lần gửi chat cần người dùng đồng ý. Chỉ gửi câu hỏi hiện tại và số liệu tổng hợp; không gửi lịch sử chat, UID, email hoặc đường chạy. Mục tiêu do AI đề xuất không tự ghi dữ liệu; người dùng tự thao tác tại màn Mục tiêu.
+
 ## Mục tiêu ngày
 
 - Dưới `users/{uid}/goals`, ID ổn định là `daily_steps`, `daily_distance` và `daily_calories`. Mỗi mục có `goalId`, `metric` (`steps`, `distance`, `calories`), `period` (`daily`) và `history/{yyyy-MM-dd}`.

@@ -1,5 +1,9 @@
 # Sơ đồ màn hình StepWise V1.0
 
+## Cập nhật phạm vi chat AI
+
+Theo yêu cầu mới, trang chủ có lối vào Trò chuyện với AI. Chat trong bộ nhớ tiến trình, không lưu Firebase; mỗi lần gửi cần đồng ý và chỉ gửi câu hỏi hiện tại cùng số liệu tổng hợp. Đề xuất mục tiêu dẫn sang màn Mục tiêu hiện có để người dùng tự nhập, chỉnh và xác nhận. Nhận xét theo luật vẫn giữ nguyên; nhận xét AI cũ lưu trong Firebase không bị xóa nhưng không còn hiển thị. Phạm vi chatbot này là thay đổi theo yêu cầu mới, không suy ra từ thiết kế V1 ban đầu.
+
 APK hiện có Login, Main và biểu mẫu hồ sơ lần đầu. Các khung dưới mục tham chiếu hướng dẫn cách trình bày tính năng ở các chương sau. Mã, mức ưu tiên, luồng xác thực và hợp đồng dữ liệu được lấy từ đặc tả V1.
 
 ## Điều hướng đã chốt
