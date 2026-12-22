@@ -180,12 +180,41 @@ public class TrackActivity extends AppCompatActivity {
         }
         String runId = s.runId;
         binding.trackMessage.setText(R.string.run_saving);
-        UserDatabase.writeRun(auth, user.getUid(), runId, run)
-                .addOnSuccessListener(unused -> binding.trackMessage.setText(R.string.run_saved))
-                .addOnFailureListener(error -> {
-                    savedRunId = null;
-                    binding.trackMessage.setText(R.string.run_save_failed);
+        UserDatabase.userRoot(auth, user.getUid()).child("profile").child("weightKg").get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful() && task.getResult().getValue() instanceof Number) {
+                        double weightKg = ((Number) task.getResult().getValue()).doubleValue();
+                        double kcal = estimateCalories(s, weightKg);
+                        if (kcal > 0) {
+                            run.put("estimatedCalories", kcal);
+                        }
+                    }
+                    UserDatabase.writeRun(auth, user.getUid(), runId, run)
+                            .addOnSuccessListener(unused -> binding.trackMessage.setText(R.string.run_saved))
+                            .addOnFailureListener(error -> {
+                                savedRunId = null;
+                                binding.trackMessage.setText(R.string.run_save_failed);
+                            });
                 });
+    }
+
+    /** Calo ước tính = MET x cân nặng (kg) x giờ. MET mặc định: đi bộ 3,5 và chạy 9,0. */
+    private static double estimateCalories(TrackingService.Snapshot s, double weightKg) {
+        if (weightKg <= 0 || s.elapsedSeconds <= 0) {
+            return 0;
+        }
+        double hours;
+        double met;
+        if (s.classified) {
+            // Dùng thời gian từng loại hoạt động, bỏ qua thời gian đứng yên
+            double walkHours = s.walkingSeconds / 3600.0;
+            double runHours = s.runningSeconds / 3600.0;
+            return weightKg * (3.5 * walkHours + 9.0 * runHours);
+        }
+        hours = s.elapsedSeconds / 3600.0;
+        // Không có nhận dạng: nhanh hơn 7:00/km coi là chạy, còn lại coi là đi bộ
+        met = !Double.isNaN(s.averagePace) && s.averagePace < 420 ? 9.0 : 3.5;
+        return weightKg * met * hours;
     }
 
     private static String formatTime(long seconds) {

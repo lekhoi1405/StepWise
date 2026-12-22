@@ -154,4 +154,5 @@
     <string name="summary_steps_value">%1$s bước</string>
     <string name="summary_calories_value">%1$s kcal</string>
     <string name="summary_between">%1$s – %2$s</string>
+    <string name="goal_calories_partial">Chỉ gồm calo ước tính của các buổi chạy đã lưu.</string>
 </resources>

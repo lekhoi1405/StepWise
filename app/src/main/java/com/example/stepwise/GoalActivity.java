@@ -270,7 +270,26 @@ public final class GoalActivity extends AppCompatActivity {
             return value == null || value.longValue() < 0 ? getString(R.string.goal_missing)
                     : format(index, value.doubleValue()) + "\n" + getString(R.string.goal_steps_partial);
         }
-        if (index == 2) return getString(R.string.goal_missing);
+        if (index == 2) {
+            double kcal = 0;
+            boolean foundCalories = false;
+            for (DataSnapshot run : data.child("runs").getChildren()) {
+                Number start = number(run.child("startedAt").getValue());
+                Number calories = number(run.child("estimatedCalories").getValue());
+                if (!"finished".equals(run.child("status").getValue(String.class))
+                        || start == null || calories == null) continue;
+                LocalDate runDay = Instant.ofEpochMilli(start.longValue())
+                        .atZone(GoalHistory.ZONE).toLocalDate();
+                double value = calories.doubleValue();
+                if (day.equals(runDay) && Double.isFinite(value) && value >= 0) {
+                    kcal += value;
+                    foundCalories = true;
+                }
+            }
+            return foundCalories
+                    ? format(index, kcal) + "\n" + getString(R.string.goal_calories_partial)
+                    : getString(R.string.goal_missing);
+        }
         double sum = 0;
         boolean found = false;
         for (DataSnapshot run : data.child("runs").getChildren()) {
