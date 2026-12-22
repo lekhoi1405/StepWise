@@ -66,6 +66,7 @@ public class TrackingService extends Service implements SensorEventListener {
         final long runningSeconds;
         final boolean paused;
         final boolean gpsLost;
+        double runningMeters;
 
         Snapshot(boolean running, String runId, long startedAtMillis, long elapsedSeconds,
                  double distanceMeters, double averagePace, double currentPace,
@@ -121,6 +122,7 @@ public class TrackingService extends Service implements SensorEventListener {
             if (currentActivity >= 0 && !paused) {
                 activitySeconds[currentActivity]++;
             }
+            stillStreak = currentActivity == 0 && !paused ? stillStreak + 1 : 0;
             publish();
             handler.postDelayed(this, 1000);
         }
@@ -137,6 +139,8 @@ public class TrackingService extends Service implements SensorEventListener {
     private boolean running;
     private boolean hasFix;
     private boolean paused;
+    private int stillStreak;
+    private double runningMeters;
     private long pausedTotalMillis;
     private long pauseStartedElapsed;
     private long lastFixElapsed;
@@ -198,6 +202,8 @@ public class TrackingService extends Service implements SensorEventListener {
         paused = false;
         pausedTotalMillis = 0;
         hasFix = false;
+        stillStreak = 0;
+        runningMeters = 0;
         runId = UUID.randomUUID().toString();
         startedAtMillis = System.currentTimeMillis();
         startElapsed = SystemClock.elapsedRealtime();
@@ -324,8 +330,15 @@ public class TrackingService extends Service implements SensorEventListener {
                     if (accuracy <= 30f) {
                         lastFixElapsed = SystemClock.elapsedRealtime(); // còn nhận được vị trí đủ chính xác
                     }
+                    if (hasFix && stillStreak >= 5) {
+                        continue; // đứng yên từ 5 giây trở lên thì bỏ qua điểm GPS
+                    }
+                    double before = metrics.distanceMeters();
                     if (metrics.addPoint(location.getLatitude(), location.getLongitude(), accuracy, time)) {
                         hasFix = true;
+                        if (currentActivity == 2) { // 2 = đang chạy
+                            runningMeters += metrics.distanceMeters() - before;
+                        }
                     }
                 }
                 publish();
@@ -387,6 +400,7 @@ public class TrackingService extends Service implements SensorEventListener {
                 metrics.cadence(now), metrics.stepsDuringRun(), hasFix,
                 running ? null : metrics.route(500),
                 currentActivity, classified, activitySeconds, paused, gpsLost);
+        snapshot.runningMeters = runningMeters;
         lastSnapshot = snapshot;
         if (listener != null) {
             listener.onSnapshot(snapshot);

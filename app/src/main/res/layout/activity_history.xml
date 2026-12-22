@@ -84,6 +84,12 @@
                 android:layout_height="wrap_content"
                 android:padding="@dimen/space_24"
                 android:textAppearance="@style/TextAppearance.StepWise.Body" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/history_edit"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/history_edit" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/history_delete"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/history_delete" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

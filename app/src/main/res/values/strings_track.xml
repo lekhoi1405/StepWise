@@ -1,0 +1,11 @@
+<resources>
+    <string name="run_summary">Số bước: %1$d\nCalo ước tính: %2$s</string>
+    <string name="run_permission_reason">StepWise cần vị trí để đo quãng đường, quyền hoạt động để đếm bước và quyền thông báo để ghi khi tắt màn hình.</string>
+    <string name="profile_stride">Chiều dài bước (cm)</string>
+    <string name="profile_stride_helper">Để trống sẽ ước tính từ chiều cao</string>
+    <string name="history_run_pace">Pace đoạn chạy</string>
+    <string name="history_filter">Lọc khoảng ngày</string>
+    <string name="history_edit">Sửa quãng đường (km)</string>
+    <string name="history_delete">Xóa buổi</string>
+    <string name="history_delete_confirm">Xóa buổi chạy này?</string>
+</resources>

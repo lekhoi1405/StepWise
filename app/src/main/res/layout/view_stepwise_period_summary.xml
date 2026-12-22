@@ -40,6 +40,9 @@
             android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:gravity="center"
             android:textAppearance="@style/TextAppearance.StepWise.Label" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/summary_filter"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/history_filter" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/summary_next"
             style="@style/Widget.StepWise.Button.Secondary"

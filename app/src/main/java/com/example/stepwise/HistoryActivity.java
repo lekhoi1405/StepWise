@@ -48,6 +48,7 @@ public final class HistoryActivity extends AppCompatActivity {
     private ValueEventListener listener;
     private DatabaseReference steps;
     private ValueEventListener stepsListener;
+    private LocalDate from, to;
     private final Runnable stepsTimeout = () -> {
         if (valid() && this.stepSource == PeriodSummary.Source.LOADING) {
             detachSteps();
@@ -113,6 +114,7 @@ public final class HistoryActivity extends AppCompatActivity {
                 ? R.id.summary_month : R.id.summary_day);
         binding.historySummary.summaryPeriod.addOnButtonCheckedListener((group, id, checked) -> {
             if (!checked) return;
+            from = null;
             period = id == R.id.summary_week ? PeriodSummary.Period.WEEK
                     : id == R.id.summary_month ? PeriodSummary.Period.MONTH : PeriodSummary.Period.DAY;
             renderPeriod();
@@ -127,6 +129,16 @@ public final class HistoryActivity extends AppCompatActivity {
             @Override public void handleOnBackPressed() {
                 back();
             }
+        });
+        binding.historySummary.summaryFilter.setOnClickListener(v -> {
+            com.google.android.material.datepicker.MaterialDatePicker<androidx.core.util.Pair<Long, Long>> picker =
+                    com.google.android.material.datepicker.MaterialDatePicker.Builder.dateRangePicker().build();
+            picker.addOnPositiveButtonClickListener(range -> {
+                from = Instant.ofEpochMilli(range.first).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+                to = Instant.ofEpochMilli(range.second).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+                renderPeriod();
+            });
+            picker.show(getSupportFragmentManager(), "range");
         });
     }
 
@@ -263,6 +275,7 @@ public final class HistoryActivity extends AppCompatActivity {
     }
 
     private void movePeriod(int direction) {
+        from = null;
         if (period == PeriodSummary.Period.WEEK) selectedDay = selectedDay.plusWeeks(direction);
         else if (period == PeriodSummary.Period.MONTH) selectedDay = selectedDay.plusMonths(direction);
         else selectedDay = selectedDay.plusDays(direction);
@@ -282,7 +295,8 @@ public final class HistoryActivity extends AppCompatActivity {
             }
             try {
                 LocalDate day = Instant.ofEpochMilli(start).atZone(ZONE).toLocalDate();
-                if (range.contains(day)) items.add(run);
+                if (from == null ? range.contains(day)
+                        : !day.isBefore(from) && !day.isAfter(to)) items.add(run);
             } catch (RuntimeException ignored) {
                 items.add(run);
             }
@@ -457,12 +471,47 @@ public final class HistoryActivity extends AppCompatActivity {
         append(text, R.string.history_time, date(run));
         append(text, R.string.history_duration, duration(run, "activeSeconds"));
         append(text, R.string.history_distance, distance(run));
-        append(text, R.string.history_pace, pace(run));
+        append(text, R.string.history_pace, pace(run, "distanceMeters", "activeSeconds"));
+        append(text, R.string.history_run_pace, pace(run, "runningMeters", "runningSeconds"));
         append(text, R.string.history_cadence, cadence(run));
         append(text, R.string.history_still, duration(run, "standingSeconds"));
         append(text, R.string.history_walk, duration(run, "walkingSeconds"));
         append(text, R.string.history_run, duration(run, "runningSeconds"));
         binding.historyDetailText.setText(text.toString().trim());
+        String id = run.getKey();
+
+// Nút xóa buổi chạy
+        binding.historyDelete.setOnClickListener(v ->
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                        .setMessage(R.string.history_delete_confirm)
+                        .setPositiveButton(android.R.string.ok, (d, w) -> {
+                            back();
+                            runs.child(id).removeValue();
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show());
+
+// Nút sửa quãng đường
+        binding.historyEdit.setOnClickListener(v -> {
+            android.widget.EditText input = new android.widget.EditText(this);
+            input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                    | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.history_edit)
+                    .setView(input)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        try {
+                            double km = Double.parseDouble(input.getText().toString().replace(',', '.'));
+                            if (km > 0 && km < 1000) {
+                                runs.child(id).child("distanceMeters").setValue(km * 1000);
+                            }
+                        } catch (NumberFormatException ignored) {
+                            // nhập sai thì không sửa
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        });
     }
 
     private void append(StringBuilder text, int label, String value) {
@@ -522,9 +571,9 @@ public final class HistoryActivity extends AppCompatActivity {
                 : Units.distance(meters, Units.isMile(this));
     }
 
-    private String pace(DataSnapshot run) {
-        double meters = number(run, "distanceMeters");
-        double seconds = number(run, "activeSeconds");
+    private String pace(DataSnapshot run, String metersKey, String secondsKey) {
+        double meters = number(run, metersKey);
+        double seconds = number(run, secondsKey);
         if (Double.isNaN(meters) || Double.isNaN(seconds) || meters <= 0 || seconds <= 0
                 || seconds != Math.floor(seconds))
             return getString(R.string.history_unavailable);

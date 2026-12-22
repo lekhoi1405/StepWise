@@ -109,6 +109,13 @@
             android:text="--"
             android:textAppearance="@style/TextAppearance.StepWise.Metric" />
 
+        <TextView android:id="@+id/track_summary"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16" android:visibility="gone"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+        <com.example.stepwise.RouteView android:id="@+id/track_route"
+            android:layout_width="match_parent" android:layout_height="200dp" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/track_toggle"
             style="@style/Widget.StepWise.Button.Primary"

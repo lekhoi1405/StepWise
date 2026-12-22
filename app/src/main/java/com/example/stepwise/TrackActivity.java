@@ -26,6 +26,7 @@ import java.util.Locale;
 public class TrackActivity extends AppCompatActivity {
     private ActivityTrackBinding binding;
     private static String savedRunId; // chống lưu lặp cùng một buổi
+    private static double savedKcal;
 
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -35,6 +36,12 @@ public class TrackActivity extends AppCompatActivity {
                     binding.trackMessage.setText(R.string.run_permission_denied);
                 }
             });
+
+    private void showSummary(TrackingService.Snapshot s) {
+        binding.trackSummary.setText(getString(R.string.run_summary, s.steps,
+                savedKcal > 0 ? String.valueOf(Math.round(savedKcal)) : "--"));
+        binding.trackSummary.setVisibility(View.VISIBLE);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,7 +84,12 @@ public class TrackActivity extends AppCompatActivity {
         if (missing.isEmpty()) {
             startRun();
         } else {
-            permissionLauncher.launch(missing.toArray(new String[0]));
+            new MaterialAlertDialogBuilder(this)
+                    .setMessage(R.string.run_permission_reason)
+                    .setPositiveButton(android.R.string.ok, (d, w) ->
+                            permissionLauncher.launch(missing.toArray(new String[0])))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
         }
     }
 
@@ -117,6 +129,14 @@ public class TrackActivity extends AppCompatActivity {
     }
 
     private void render(TrackingService.Snapshot s) {
+        if (s == null || s.running) {
+            savedKcal = 0;
+            binding.trackSummary.setVisibility(View.GONE);
+            binding.trackRoute.setRoute(new ArrayList<>());
+        } else {
+            showSummary(s);
+            binding.trackRoute.setRoute(s.route == null ? new ArrayList<>() : s.route);
+        }
         boolean running = s != null && s.running;
         binding.trackToggle.setText(running ? R.string.run_stop : R.string.run_start);
         if (s == null) {
@@ -205,6 +225,9 @@ public class TrackActivity extends AppCompatActivity {
             run.put("standingSeconds", s.stillSeconds);
             run.put("walkingSeconds", s.walkingSeconds);
             run.put("runningSeconds", s.runningSeconds);
+            if (s.runningMeters > 0) {
+                run.put("runningMeters", s.runningMeters);
+            }
         }
         if (s.route != null && !s.route.isEmpty()) {
             List<Map<String, Object>> route = new ArrayList<>();
@@ -223,6 +246,8 @@ public class TrackActivity extends AppCompatActivity {
                     if (task.isSuccessful() && task.getResult().getValue() instanceof Number) {
                         double weightKg = ((Number) task.getResult().getValue()).doubleValue();
                         double kcal = estimateCalories(s, weightKg);
+                        savedKcal = kcal;
+                        if (TrackingService.lastSnapshot() == s) showSummary(s);
                         if (kcal > 0) {
                             run.put("estimatedCalories", kcal);
                         }
