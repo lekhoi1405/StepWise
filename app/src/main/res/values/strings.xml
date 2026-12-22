@@ -185,4 +185,6 @@
     <string name="run_cancel_message">Hủy buổi chạy này? Dữ liệu của buổi sẽ bị bỏ và không được lưu.</string>
     <string name="run_cancel_confirm">Hủy buổi</string>
     <string name="run_cancel_keep">Tiếp tục chạy</string>
+    <string name="profile_edit_title">Sửa hồ sơ</string>
+    <string name="profile_open">Hồ sơ của tôi</string>
 </resources>

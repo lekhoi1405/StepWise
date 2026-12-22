@@ -22,7 +22,8 @@ public final class ProfileViewModel extends ViewModel {
         return state.getValue() == State.SAVING;
     }
 
-    void save(FirebaseAuth auth, String uid, boolean connected, Map<String, Object> fields) {
+    void save(FirebaseAuth auth, String uid, boolean connected, Map<String, Object> fields,
+              boolean edit) {
         if (saving() || state.getValue() == State.SAVED || !UserDatabase.ownsProfile(auth, uid)) {
             return;
         }
@@ -31,7 +32,8 @@ public final class ProfileViewModel extends ViewModel {
             return;
         }
         state.setValue(State.SAVING);
-        UserDatabase.createProfile(auth, uid, fields).addOnCompleteListener(task -> {
+        (edit ? UserDatabase.updateProfile(auth, uid, fields)
+                : UserDatabase.createProfile(auth, uid, fields)).addOnCompleteListener(task -> {
             if (!UserDatabase.ownsProfile(auth, uid)) {
                 return;
             }

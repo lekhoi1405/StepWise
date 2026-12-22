@@ -101,6 +101,21 @@ final class UserDatabase {
         return result.getTask();
     }
 
+    static Task<Void> updateProfile(FirebaseAuth auth, String uid, Map<String, Object> fields) {
+        if (!ownsProfile(auth, uid)) {
+            return Tasks.forException(new IllegalStateException("No active session"));
+        }
+        TaskCompletionSource<Void> result = new TaskCompletionSource<>();
+        profile(database(), uid).updateChildren(fields, (error, reference) -> {
+            if (error != null) {
+                result.setException(new DatabaseFailure(error.getCode()));
+            } else {
+                result.setResult(null);
+            }
+        });
+        return result.getTask();
+    }
+
     static Task<DataSnapshot> readSteps(FirebaseAuth auth, String uid, String day) {
         if (!ownsProfile(auth, uid)) {
             return Tasks.forException(new IllegalStateException("No active session"));

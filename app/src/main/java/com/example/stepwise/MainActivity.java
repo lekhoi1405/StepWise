@@ -89,6 +89,11 @@ public class MainActivity extends AppCompatActivity {
         binding.openHistory.setOnClickListener(view -> startActivity(new Intent(this, HistoryActivity.class)));
         binding.statusPanel.retryProfile.setOnClickListener(view -> loadProfile());
         binding.signOut.setOnClickListener(view -> returnToLogin(true));
+        binding.openProfile.setOnClickListener(view -> {
+            if (viewedUid != null) {
+                startActivity(ProfileActivity.editIntent(this, viewedUid));
+            }
+        });
     }
 
     @Override
