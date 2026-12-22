@@ -24,6 +24,10 @@
             android:accessibilityLiveRegion="polite"
             android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary"
             android:text="@string/goals_loading" />
+        <TextView android:id="@+id/goal_proposal_info"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8" android:visibility="gone"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/goals_retry"
             style="@style/Widget.StepWise.Button.Secondary"
@@ -34,11 +38,22 @@
         <TextView android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_16"
-            android:text="@string/goals_suggestion"
+            android:text="@string/goal_suggestion_evidence"
             android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
         <LinearLayout android:id="@+id/goals_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24" android:text="@string/weekly_goal_title"
+            android:textAppearance="@style/TextAppearance.StepWise.Section" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8" android:text="@string/weekly_goal_explanation"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8" android:text="@string/goal_observation_notice"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+        <LinearLayout android:id="@+id/weekly_goals_container" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
     </LinearLayout>
 </ScrollView>

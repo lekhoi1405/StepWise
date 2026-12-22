@@ -117,6 +117,7 @@ public final class ProfileActivity extends AppCompatActivity {
         };
         binding.height.addTextChangedListener(bmiWatcher);
         binding.weight.addTextChangedListener(bmiWatcher);
+        binding.strideEstimateButton.setOnClickListener(view -> estimateStride());
         binding.profileToolbar.setNavigationOnClickListener(view -> cancelSetup());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -207,9 +208,9 @@ public final class ProfileActivity extends AppCompatActivity {
             Number height = ProfileInput.measurement(
                     binding.height.getText(), ProfileInput.Measure.HEIGHT, locale);
             if (height != null) {
-                double estCm = height.doubleValue() * 0.415;
+                double estimate = StrideInput.estimateMeters(height.doubleValue());
                 binding.strideLayout.setHelperText(
-                        String.format(locale, "Ước tính từ chiều cao: %.1f cm (có thể sửa tay)", estCm));
+                        String.format(locale, "Ước tính từ chiều cao: %.3f m (có thể sửa tay)", estimate));
                 return;
             }
         } catch (ProfileInput.Invalid ignored) {
@@ -277,10 +278,12 @@ public final class ProfileActivity extends AppCompatActivity {
         readGender(fields);
         readNumber(fields, "heightCm", binding.heightLayout, ProfileInput.Measure.HEIGHT, locale);
         readNumber(fields, "weightKg", binding.weightLayout, ProfileInput.Measure.WEIGHT, locale);
-        readNumber(fields, "strideMeters", binding.strideLayout, ProfileInput.Measure.STRIDE, locale);
-        Object stride = fields.get("strideMeters");
-        if (stride != null) {
-            fields.put("strideMeters", ((Number) stride).doubleValue() / 100); // đổi cm sang mét
+        binding.strideLayout.setError(null);
+        try {
+            Double stride = StrideInput.parse(binding.stride.getText(), locale);
+            if (stride != null) fields.put("strideMeters", stride);
+        } catch (IllegalArgumentException error) {
+            binding.strideLayout.setError(getString(R.string.stride_invalid));
         }
 
         String activity = activityLevel();
@@ -302,13 +305,28 @@ public final class ProfileActivity extends AppCompatActivity {
             insets.hide(WindowInsetsCompat.Type.ime());
         }
         if (editMode) {
-            for (String key : new String[] {"ageYears", "gender", "heightCm", "weightKg", "strideMeters"}) {
+            for (String key : new String[] {"ageYears", "gender", "heightCm", "weightKg"}) {
                 if (!fields.containsKey(key)) {
                     fields.put(key, null); // trường tùy chọn để trống thì xóa giá trị cũ
                 }
             }
         }
         profile.save(auth, uid, connected, fields, editMode);
+    }
+
+    private void estimateStride() {
+        Locale locale = getResources().getConfiguration().getLocales().get(0);
+        try {
+            Number height = ProfileInput.measurement(binding.height.getText(), ProfileInput.Measure.HEIGHT, locale);
+            if (height == null) throw new IllegalArgumentException("Height absent");
+            double value = StrideInput.estimateMeters(height.doubleValue());
+            DecimalFormat format = new DecimalFormat("0.####", DecimalFormatSymbols.getInstance(locale));
+            binding.stride.setText(format.format(value));
+            binding.strideLayout.setError(null);
+            android.widget.Toast.makeText(this, R.string.stride_estimate_note, android.widget.Toast.LENGTH_LONG).show();
+        } catch (ProfileInput.Invalid | IllegalArgumentException error) {
+            binding.heightLayout.setError(getString(R.string.stride_height_missing));
+        }
     }
 
     private void readNumber(Map<String, Object> fields, String key, TextInputLayout layout,
@@ -377,9 +395,12 @@ public final class ProfileActivity extends AppCompatActivity {
             setNumber(binding.age, saved.child("ageYears").getValue(), locale);
             setNumber(binding.height, saved.child("heightCm").getValue(), locale);
             setNumber(binding.weight, saved.child("weightKg").getValue(), locale);
-            Object savedStride = saved.child("strideMeters").getValue();
-            if (savedStride instanceof Number) {
-                setNumber(binding.stride, ((Number) savedStride).doubleValue() * 100, locale);
+            Object stride = saved.child("strideMeters").getValue();
+            if (stride instanceof Number && Double.isFinite(((Number) stride).doubleValue())
+                    && ((Number) stride).doubleValue() > 0) {
+                DecimalFormat format = new DecimalFormat("0.################", DecimalFormatSymbols.getInstance(locale));
+                binding.strideCurrent.setText(getString(R.string.stride_current, format.format(((Number) stride).doubleValue())));
+                binding.strideCurrent.setVisibility(View.VISIBLE);
             }
             String gender = saved.child("gender").getValue(String.class);
             binding.gender.setText("male".equals(gender) ? getString(R.string.profile_gender_male)
@@ -424,6 +445,7 @@ public final class ProfileActivity extends AppCompatActivity {
         binding.heightLayout.setEnabled(!saving);
         binding.weightLayout.setEnabled(!saving);
         binding.strideLayout.setEnabled(!saving);
+        binding.strideEstimateButton.setEnabled(!saving);
         binding.activityLow.setEnabled(!saving);
         binding.activityModerate.setEnabled(!saving);
         binding.activityHigh.setEnabled(!saving);

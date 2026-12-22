@@ -2,7 +2,11 @@
 
 ## Cập nhật phạm vi chat AI
 
-Theo yêu cầu mới, trang chủ có lối vào Trò chuyện với AI. Chat trong bộ nhớ tiến trình, không lưu Firebase; mỗi lần gửi cần đồng ý và chỉ gửi câu hỏi hiện tại cùng số liệu tổng hợp. Đề xuất mục tiêu dẫn sang màn Mục tiêu hiện có để người dùng tự nhập, chỉnh và xác nhận. Nhận xét theo luật vẫn giữ nguyên; nhận xét AI cũ lưu trong Firebase không bị xóa nhưng không còn hiển thị. Phạm vi chatbot này là thay đổi theo yêu cầu mới, không suy ra từ thiết kế V1 ban đầu.
+Theo yêu cầu mới, trang chủ có lối vào Trò chuyện với AI và hiển thị lại nhận xét AI riêng. Chat trong bộ nhớ tiến trình, không lưu Firebase; mỗi lần gửi cần đồng ý và chỉ gửi câu hỏi hiện tại cùng số liệu tổng hợp. Chat có thể hiển thị đề xuất mục tiêu có cấu trúc hợp lệ; người dùng mở Mục tiêu để xem, chỉnh và xác nhận, không tự lưu. Dữ liệu vận động có thể chưa đầy đủ và đề xuất không phải tư vấn y tế cá nhân. Nhận xét theo luật vẫn giữ nguyên, nhận xét AI cũ được giữ và đọc lại. Phạm vi chatbot là thay đổi theo yêu cầu mới, không suy ra từ thiết kế V1 ban đầu.
+
+Trang chủ bổ sung biểu đồ ngang bảy ngày gồm hôm nay; dấu thiếu khác 0 và số bước có thể chưa đủ ngày. Cài đặt có tùy chọn chủ động bật nhắc vận động và chọn giờ Việt Nam; WorkManager không bảo đảm đúng phút.
+
+Hồ sơ cho phép tự nhập chiều dài bước theo mét hoặc điền ước tính từ chiều cao; ô trống khi sửa giữ giá trị đã lưu. Trang chủ hiển thị ước tính riêng từ bước đã quan sát, không cộng vào GPS. Màn Mục tiêu hỗ trợ điền trước đề xuất AI có cấu trúc và đơn vị hợp lệ và yêu cầu người dùng tự lưu; ứng dụng chưa xác minh được tính phù hợp y tế của giá trị đề xuất.
 
 APK hiện có Login, Main và biểu mẫu hồ sơ lần đầu. Các khung dưới mục tham chiếu hướng dẫn cách trình bày tính năng ở các chương sau. Mã, mức ưu tiên, luồng xác thực và hợp đồng dữ liệu được lấy từ đặc tả V1.
 

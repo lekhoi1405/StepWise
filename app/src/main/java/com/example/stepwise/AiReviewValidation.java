@@ -11,6 +11,6 @@ final class AiReviewValidation {
 
     static boolean validText(String text) {
         return text != null && !text.trim().isEmpty() && text.trim().length() <= 400
-                && !text.matches("(?s).*\\d.*");
+                && !text.matches("(?s).*\\d.*") && !AiGoalSafety.unsafeGoal(false, text);
     }
 }

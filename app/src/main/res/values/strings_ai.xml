@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_context_consent">Gửi câu hỏi cùng hồ sơ hiện có (tuổi, giới tính, chiều cao, cân nặng, chiều dài bước, mức vận động), mục tiêu ngày/tuần và dữ liệu bước, buổi chạy hoàn thành trong hôm nay và 6 ngày trước tới Gemini? Danh sách tối đa 20 buổi gần nhất; có thể thiếu dữ liệu. Không gửi UID, email, tuyến GPS hay các tin nhắn trước. Đừng đưa thông tin cá nhân vào câu hỏi.</string>
+    <string name="weekly_goal_title">Mục tiêu tuần</string>
+    <string name="weekly_goal_explanation">Tuần tính từ thứ Hai đến hết Chủ nhật theo giờ Việt Nam. Đặt, sửa hoặc xóa có hiệu lực ngay; lịch sử ngày trước được giữ.</string>
+    <string name="weekly_goal_current">Đang áp dụng: %1$s</string>
+    <string name="weekly_goal_not_set">Chưa có mục tiêu tuần đang áp dụng.</string>
+    <string name="weekly_goal_known_progress">Đã ghi nhận trong tuần: %1$s · Chưa đủ dữ liệu để kết luận đạt mục tiêu.</string>
+    <string name="weekly_goal_missing">Chưa đủ dữ liệu tiến độ tuần.</string>
+    <string name="weekly_goal_bad_data">Không thể xác nhận dữ liệu mục tiêu tuần; dữ liệu cũ được giữ nguyên.</string>
+    <string name="weekly_goal_delete_confirm">Xóa mục tiêu tuần có hiệu lực ngay. Lịch sử và dữ liệu vận động được giữ nguyên.</string>
+    <string name="weekly_goal_delete">Xóa mục tiêu tuần</string>
+    <string name="goal_observation_notice">Chuỗi ngày và thông báo đạt mục tiêu chưa khả dụng vì chưa xác nhận được dữ liệu đầy đủ.</string>
+    <string name="dashboard_streak_unavailable">Chuỗi ngày: chưa đủ dữ liệu đầy đủ để xác định.</string>
+    <string name="dashboard_threshold_partial">Đã ghi nhận đến ngưỡng; chưa xác nhận dữ liệu đủ ngày.</string>
+    <string name="goal_suggestion_evidence">Gợi ý ban đầu theo mức vận động chỉ mang tính tham khảo. Gợi ý từ 7 ngày chưa khả dụng vì chưa xác nhận dữ liệu đủ ngày và trần chưa được nhóm chốt; bạn có thể tự nhập mục tiêu.</string>
+    <string name="goal_prefill_info">Giá trị đề xuất đã được điền. Hãy xem, chỉnh nếu cần và bấm Lưu để xác nhận.</string>
+    <string name="goal_prefill_daily_today">Dự kiến hiệu lực hôm nay: %1$s.</string>
+    <string name="goal_prefill_daily_tomorrow">Dự kiến hiệu lực ngày mai: %1$s.</string>
+    <string name="goal_prefill_week_today">Mục tiêu tuần có hiệu lực ngay hôm nay: %1$s.</string>
+    <string name="goal_prefill_unknown">Chưa xác định được ngày hiệu lực; hãy kiểm tra dữ liệu mục tiêu.</string>
+    <string name="chat_response_invalid">Phản hồi AI không đúng định dạng hoặc mục tiêu không hợp lệ. Hãy thử lại.</string>
+    <string name="chat_proposal_value">Đề xuất tham khảo: %1$s %2$s</string>
+    <string name="chat_proposal_today">Dự kiến hiệu lực hôm nay: %1$s. Kiểm tra lại trên màn Mục tiêu.</string>
+    <string name="chat_proposal_tomorrow">Dự kiến hiệu lực ngày mai: %1$s. Kiểm tra lại trên màn Mục tiêu.</string>
+    <string name="chat_proposal_week_timing">Mục tiêu tuần dự kiến có hiệu lực ngay; kiểm tra lại trên màn Mục tiêu.</string>
+    <string name="chat_proposal_unknown_timing">Chưa xác định được ngày hiệu lực; kiểm tra trên màn Mục tiêu.</string>
+</resources>

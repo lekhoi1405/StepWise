@@ -97,5 +97,20 @@
                 android:gravity="end"
                 android:textAppearance="@style/TextAppearance.StepWise.Section" />
         </LinearLayout>
+        <TextView android:id="@+id/dash_step_distance" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8"
+            android:text="@string/stride_distance_missing"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16" android:text="@string/dashboard_streak_unavailable"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24" android:text="@string/dash_week_chart"
+            android:textAppearance="@style/TextAppearance.StepWise.Section" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/dash_week_note"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+        <LinearLayout android:id="@+id/dash_week_rows" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

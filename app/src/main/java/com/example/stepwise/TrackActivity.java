@@ -27,6 +27,18 @@ public class TrackActivity extends AppCompatActivity {
     private ActivityTrackBinding binding;
     private static String savedRunId; // chống lưu lặp cùng một buổi
     private static double savedKcal;
+    private static String confirmedRunId;
+
+    static boolean hasUnconfirmedResult(TrackingService.Snapshot snapshot) {
+        return LogoutGuard.pending(snapshot != null, snapshot != null && snapshot.running,
+                snapshot == null ? null : snapshot.runId, confirmedRunId);
+    }
+
+    static void clearSessionState() {
+        savedRunId = null;
+        savedKcal = 0;
+        confirmedRunId = null;
+    }
 
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -118,9 +130,16 @@ public class TrackActivity extends AppCompatActivity {
     private void confirmCancel() {
         new MaterialAlertDialogBuilder(this)
                 .setMessage(R.string.run_cancel_message)
-                .setPositiveButton(R.string.run_cancel_confirm, (dialog, which) ->
+                .setPositiveButton(R.string.run_cancel_confirm, (dialog, which) -> {
+                    TrackingService.Snapshot snapshot = TrackingService.lastSnapshot();
+                    if (snapshot != null && !snapshot.running && snapshot.elapsedSeconds < 10) {
+                        TrackingService.clearFinished();
+                        render(null);
+                    } else {
                         startService(new Intent(this, TrackingService.class)
-                                .setAction(TrackingService.ACTION_CANCEL)))
+                                .setAction(TrackingService.ACTION_CANCEL));
+                    }
+                })
                 .setNegativeButton(R.string.run_cancel_keep, null)
                 .show();
     }
@@ -179,7 +198,7 @@ public class TrackActivity extends AppCompatActivity {
         }
         binding.trackPause.setVisibility(running ? View.VISIBLE : View.GONE);
         binding.trackPause.setText(s.paused ? R.string.run_resume : R.string.run_pause);
-        binding.trackCancel.setVisibility(running ? View.VISIBLE : View.GONE);
+        binding.trackCancel.setVisibility(running || (!running && s.elapsedSeconds < 10) ? View.VISIBLE : View.GONE);
         boolean mile = Units.isMile(this);
         binding.trackDistance.setText(Units.distance(s.distanceMeters, mile));
         binding.trackTime.setText(formatTime(s.elapsedSeconds));
@@ -285,6 +304,7 @@ public class TrackActivity extends AppCompatActivity {
                     UserDatabase.writeRun(auth, user.getUid(), runId, run)
                             .addOnSuccessListener(unused -> {
                                 binding.trackRetrySave.setVisibility(View.GONE);
+                                confirmedRunId = runId;
                                 binding.trackMessage.setText(R.string.run_saved);
                             })
                             .addOnFailureListener(error -> {

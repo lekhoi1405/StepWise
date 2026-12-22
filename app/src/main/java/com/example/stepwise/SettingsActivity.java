@@ -2,6 +2,17 @@ package com.example.stepwise;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.Manifest;
+import android.os.Build;
+import android.content.pm.PackageManager;
+import android.app.TimePickerDialog;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
+import com.google.common.util.concurrent.FutureCallback;
+import com.google.common.util.concurrent.Futures;
+import androidx.annotation.Nullable;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,6 +31,19 @@ public class SettingsActivity extends AppCompatActivity {
     private ActivitySettingsBinding binding;
     private FirebaseAuth auth;
     private String uid;
+    private int pendingHour;
+    private int pendingMinute;
+    private boolean syncingReminder;
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (!UserDatabase.ownsProfile(auth, uid)) return;
+                if (granted) saveReminder();
+                else {
+                    ReminderManager.cancel(this);
+                    renderReminder();
+                    binding.settingsReminderStatus.setText(R.string.reminder_permission_denied);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,6 +57,13 @@ public class SettingsActivity extends AppCompatActivity {
             return;
         }
         uid = user.getUid();
+        renderReminder();
+        binding.settingsReminder.setOnCheckedChangeListener((button, checked) -> {
+            if (syncingReminder) return;
+            if (checked) chooseReminderTime();
+            else { ReminderManager.cancel(this); renderReminder(); }
+        });
+        binding.settingsReminderTime.setOnClickListener(view -> chooseReminderTime());
         binding.settingsUnit.check(Units.isMile(this) ? R.id.unit_mile : R.id.unit_km);
         binding.settingsUnit.addOnButtonCheckedListener((group, id, checked) -> {
             if (!checked) {
@@ -45,6 +76,63 @@ public class SettingsActivity extends AppCompatActivity {
         binding.settingsDelete.setOnClickListener(view -> chooseData());
         binding.settingsDeleteAccount.setOnClickListener(view -> confirmDeleteAccount());
         binding.settingsBack.setOnClickListener(view -> finish());
+    }
+
+    private void renderReminder() {
+        boolean enabled = ReminderManager.enabled(this, uid);
+        syncingReminder = true;
+        binding.settingsReminder.setChecked(enabled);
+        syncingReminder = false;
+        binding.settingsReminderTime.setEnabled(enabled);
+        if (enabled) {
+            String time = String.format(java.util.Locale.ROOT, "%02d:%02d",
+                    ReminderManager.hour(this), ReminderManager.minute(this));
+            binding.settingsReminderStatus.setText(getString(R.string.reminder_selected, time));
+            if (!NotificationManagerCompat.from(this).areNotificationsEnabled())
+                binding.settingsReminderStatus.setText(R.string.reminder_permission_denied);
+        } else binding.settingsReminderStatus.setText(R.string.reminder_description);
+    }
+
+    private void chooseReminderTime() {
+        if (!UserDatabase.ownsProfile(auth, uid)) { finish(); return; }
+        TimePickerDialog picker = new TimePickerDialog(this, (view, hour, minute) -> {
+            pendingHour = hour;
+            pendingMinute = minute;
+            if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+            } else saveReminder();
+        }, ReminderManager.hour(this), ReminderManager.minute(this), true);
+        picker.setOnCancelListener(dialog -> renderReminder());
+        picker.show();
+    }
+
+    private void saveReminder() {
+        if (!UserDatabase.ownsProfile(auth, uid)) return;
+        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+            ReminderManager.cancel(this);
+            renderReminder();
+            binding.settingsReminderStatus.setText(R.string.reminder_permission_denied);
+            return;
+        }
+        binding.settingsReminder.setEnabled(false);
+        binding.settingsReminderTime.setEnabled(false);
+        binding.settingsReminderStatus.setText(R.string.reminder_saving);
+        Futures.addCallback(ReminderManager.schedule(this, uid, pendingHour, pendingMinute).getResult(),
+                new FutureCallback<androidx.work.Operation.State.SUCCESS>() {
+                    @Override public void onSuccess(@Nullable androidx.work.Operation.State.SUCCESS result) {
+                        if (!UserDatabase.ownsProfile(auth, uid)) return;
+                        binding.settingsReminder.setEnabled(true);
+                        renderReminder();
+                    }
+                    @Override public void onFailure(Throwable error) {
+                        if (!UserDatabase.ownsProfile(auth, uid)) return;
+                        ReminderManager.cancel(SettingsActivity.this);
+                        binding.settingsReminder.setEnabled(true);
+                        renderReminder();
+                        binding.settingsReminderStatus.setText(R.string.reminder_failed);
+                    }
+                }, ContextCompat.getMainExecutor(this));
     }
 
     private void chooseData() {
@@ -113,7 +201,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
     private void confirmDeleteAccount() {
         TrackingService.Snapshot snapshot = TrackingService.lastSnapshot();
-        if (snapshot != null && snapshot.running) {
+        if (TrackActivity.hasUnconfirmedResult(snapshot)) {
             binding.settingsStatus.setText(R.string.settings_delete_busy);
             return;
         }

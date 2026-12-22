@@ -6,6 +6,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 
 import com.example.stepwise.databinding.ViewStepwiseDashboardBinding;
+import com.example.stepwise.databinding.ViewStepwiseDashboardDayBinding;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -47,6 +48,8 @@ final class DashboardController {
         views.dashRing.setVisibility(View.GONE);
         views.dashDistance.setText(R.string.history_loading);
         views.dashCalories.setText(R.string.history_loading);
+        views.dashStepDistance.setText(R.string.stride_distance_missing);
+        views.dashWeekRows.removeAllViews();
         root = UserDatabase.userRoot(auth, uid);
         listener = new ValueEventListener() {
             @Override
@@ -74,6 +77,7 @@ final class DashboardController {
         }
         root = null;
         listener = null;
+        views.dashWeekRows.removeAllViews();
         views.getRoot().setVisibility(View.GONE);
     }
 
@@ -95,6 +99,9 @@ final class DashboardController {
                     number(run.child("estimatedCalories")), number(run.child("stepCount"))));
         }
         Double todaySteps = number(data.child("steps").child(today.toString()).child("stepCount"));
+        Double estimate = StepDistance.estimate(todaySteps, number(data.child("profile").child("strideMeters")));
+        views.dashStepDistance.setText(estimate == null ? context.getString(R.string.stride_distance_missing)
+                : context.getString(R.string.stride_distance_observed, Units.distance(estimate, Units.isMile(context))));
         Map<LocalDate, Double> steps = new HashMap<>();
         if (todaySteps != null) {
             steps.put(today, todaySteps);
@@ -105,6 +112,36 @@ final class DashboardController {
         views.dashDistance.setText(metricText(summary.distance, false));
         views.dashCalories.setText(metricText(summary.calories, true));
         renderGoal(todaySteps, ReviewController.stepGoal(data, today));
+        renderWeek(data, today);
+    }
+
+    private void renderWeek(DataSnapshot data, LocalDate today) {
+        Map<LocalDate, Double> observed = new HashMap<>();
+        for (int i = 0; i < 7; i++) {
+            LocalDate day = today.minusDays(6 - i);
+            observed.put(day, number(data.child("steps").child(day.toString()).child("stepCount")));
+        }
+        Double[] counts = StepChartData.recent(today, observed);
+        double maximum = 0;
+        for (int i = 0; i < counts.length; i++) {
+            if (counts[i] != null) maximum = Math.max(maximum, counts[i]);
+        }
+        views.dashWeekRows.removeAllViews();
+        NumberFormat format = NumberFormat.getIntegerInstance(new Locale("vi", "VN"));
+        java.time.format.DateTimeFormatter dates = java.time.format.DateTimeFormatter.ofPattern("dd/MM");
+        for (int i = 0; i < counts.length; i++) {
+            ViewStepwiseDashboardDayBinding row = ViewStepwiseDashboardDayBinding.inflate(
+                    android.view.LayoutInflater.from(context), views.dashWeekRows, true);
+            row.dayLabel.setText(today.minusDays(6 - i).format(dates));
+            if (counts[i] == null) {
+                row.dayValue.setText(R.string.dash_week_missing);
+                row.dayBar.setVisibility(View.INVISIBLE);
+            } else {
+                row.dayValue.setText(context.getString(R.string.dash_week_value, format.format(counts[i])));
+                row.dayBar.setVisibility(View.VISIBLE);
+                row.dayBar.setProgress(StepChartData.percent(counts[i], maximum));
+            }
+        }
     }
 
     private void renderGoal(Double steps, Double target) {
@@ -125,7 +162,7 @@ final class DashboardController {
         }
         long percent = Math.round(steps / target * 100);
         views.dashRing.setProgressCompat((int) Math.min(100, percent), true); // vòng tối đa 100%, chữ giữ số thật
-        views.dashProgressNote.setText(percent >= 100 ? R.string.dash_goal_reached : R.string.steps_note);
+        views.dashProgressNote.setText(percent >= 100 ? R.string.dashboard_threshold_partial : R.string.steps_note);
         views.dashProgressText.setText(context.getString(R.string.dash_goal_progress,
                 nf.format(Math.round(steps)), nf.format(Math.round(target)), percent));
     }

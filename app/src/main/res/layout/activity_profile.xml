@@ -171,16 +171,6 @@
                                 android:maxLines="1" />
                         </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/stride_layout"
-                        android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:hint="@string/profile_stride"
-                        app:helperText="@string/profile_stride_helper">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/stride"
-                            android:layout_width="match_parent" android:layout_height="wrap_content" />
-                    </com.google.android.material.textfield.TextInputLayout>
                     <TextView
                         android:id="@+id/profile_bmi"
                         android:layout_width="match_parent"
@@ -188,6 +178,27 @@
                         android:layout_marginTop="@dimen/space_12"
                         android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary"
                         android:visibility="gone" />
+                    <TextView android:id="@+id/stride_current"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_12"
+                        android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary"
+                        android:visibility="gone" />
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/stride_layout" style="@style/Widget.StepWise.TextInput"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_12" android:hint="@string/stride_label">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/stride" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:inputType="numberDecimal"
+                            android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4" android:text="@string/stride_help"
+                        android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/stride_estimate_button"
+                        style="@style/Widget.StepWise.Button.Secondary" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8"
+                        android:text="@string/stride_estimate" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

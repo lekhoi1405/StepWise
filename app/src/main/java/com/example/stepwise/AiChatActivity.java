@@ -43,7 +43,7 @@ public final class AiChatActivity extends AppCompatActivity {
                 binding.chatStatus.setText(R.string.chat_empty);
                 return;
             }
-            new MaterialAlertDialogBuilder(this).setMessage(R.string.chat_consent)
+            new MaterialAlertDialogBuilder(this).setMessage(R.string.chat_context_consent)
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.chat_consent_yes, (dialog, which) -> {
                         if (!UserDatabase.ownsProfile(auth, uid)) return;
@@ -82,13 +82,19 @@ public final class AiChatActivity extends AppCompatActivity {
                 binding.chatMessages.addView(note);
                 MaterialButton open = new MaterialButton(this);
                 open.setText(R.string.chat_goal_action);
-                open.setOnClickListener(v -> startActivity(new Intent(this, GoalActivity.class)));
+                open.setOnClickListener(v -> {
+                    if (!UserDatabase.ownsProfile(auth, uid)) return;
+                    Intent target = message.proposal == null ? new Intent(this, GoalActivity.class)
+                            : GoalActivity.proposalIntent(this, uid, message.proposal);
+                    startActivity(target);
+                });
                 binding.chatMessages.addView(open);
             }
         }
         binding.chatSend.setEnabled(!AiChatSession.pending);
         if (AiChatSession.pending) binding.chatStatus.setText(R.string.chat_loading);
-        else if (AiChatSession.error) binding.chatStatus.setText(R.string.chat_error);
+        else if (AiChatSession.error) binding.chatStatus.setText(AiChatSession.invalidResponse
+                ? R.string.chat_response_invalid : R.string.chat_error);
         else binding.chatStatus.setText("");
         binding.chatScroll.post(() -> binding.chatScroll.fullScroll(View.FOCUS_DOWN));
     }

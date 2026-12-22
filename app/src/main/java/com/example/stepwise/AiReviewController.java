@@ -237,6 +237,7 @@ final class AiReviewController {
     private void sendVerified(long steps, Object expected) {
         String prompt = "Trả về JSON duy nhất với khóa text là chuỗi tiếng Việt không quá 400 ký tự. "
                 + "Nhận xét tích cực ngắn về số bước đã quan sát hôm qua, có thể thiếu cả ngày. "
+                + "Chưa có căn cứ về dữ liệu đầy đủ bảy ngày và mục tiêu, không suy đoán hay so sánh các số liệu đó. "
                 + "Không nêu con số, không chẩn đoán, không tư vấn y tế, không đề xuất mục tiêu. "
                 + "Dữ liệu: số bước quan sát=" + steps;
         try {

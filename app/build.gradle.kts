@@ -64,6 +64,7 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    implementation("androidx.work:work-runtime:2.12.0")
 
     // Firebase
     implementation(platform(libs.firebase.bom))

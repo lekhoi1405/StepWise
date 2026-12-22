@@ -22,6 +22,7 @@ final class ReviewController {
 
     private final ViewStepwiseReviewBinding views;
     private int generation;
+    private AiReviewController ai;
 
     ReviewController(ViewStepwiseReviewBinding views) {
         this.views = views;
@@ -29,6 +30,8 @@ final class ReviewController {
 
     void start(FirebaseAuth auth, String uid) {
         stop();
+        ai = new AiReviewController(views, auth, uid);
+        ai.start();
         int requestGeneration = generation;
         views.getRoot().setVisibility(View.VISIBLE);
         views.reviewText.setText(R.string.review_loading);
@@ -57,6 +60,10 @@ final class ReviewController {
 
     void stop() {
         generation++;
+        if (ai != null) {
+            ai.stop();
+            ai = null;
+        }
         views.getRoot().setVisibility(View.GONE);
     }
 
