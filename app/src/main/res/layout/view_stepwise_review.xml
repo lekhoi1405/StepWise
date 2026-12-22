@@ -24,6 +24,13 @@
             android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
 
         <TextView
+            android:id="@+id/review_week_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
             android:id="@+id/review_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

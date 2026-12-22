@@ -61,11 +61,29 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:visibility="gone">
-        <TextView
-            android:id="@+id/history_detail_text"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="@dimen/space_24"
-            android:textAppearance="@style/TextAppearance.StepWise.Body" />
+            android:orientation="vertical">
+            <com.example.stepwise.RouteView
+                android:id="@+id/history_route"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:layout_marginHorizontal="@dimen/space_24"
+                android:layout_marginTop="@dimen/space_24" />
+            <TextView
+                android:id="@+id/history_route_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_24"
+                android:layout_marginTop="@dimen/space_8"
+                android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+            <TextView
+                android:id="@+id/history_detail_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="@dimen/space_24"
+                android:textAppearance="@style/TextAppearance.StepWise.Body" />
+        </LinearLayout>
     </ScrollView>
 </LinearLayout>

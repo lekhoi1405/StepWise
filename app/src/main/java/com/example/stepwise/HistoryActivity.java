@@ -324,6 +324,32 @@ public final class HistoryActivity extends AppCompatActivity {
         binding.historySummary.summaryRetry.setVisibility(
                 runSource == PeriodSummary.Source.ERROR || stepSource == PeriodSummary.Source.ERROR
                         ? View.VISIBLE : View.GONE);
+        renderChart();
+    }
+
+    private void renderChart() {
+        if (period == PeriodSummary.Period.DAY || stepSource != PeriodSummary.Source.READY) {
+            binding.historySummary.summaryChartCard.setVisibility(View.GONE);
+            return;
+        }
+        PeriodSummary.Range range = new PeriodSummary.Range(selectedDay, period);
+        List<Double> values = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        double max = -1;
+        for (LocalDate day = range.start; day.isBefore(range.end); day = day.plusDays(1)) {
+            Double value = daySteps.get(day);
+            values.add(value);
+            labels.add(String.valueOf(day.getDayOfMonth()));
+            if (value != null && value > max) {
+                max = value;
+            }
+        }
+        binding.historySummary.summaryChart.setData(
+                values.toArray(new Double[0]), labels.toArray(new String[0]));
+        binding.historySummary.summaryChartCaption.setText(max < 0
+                ? getString(R.string.chart_empty)
+                : getString(R.string.chart_max, String.format(Locale.getDefault(), "%.0f", max)));
+        binding.historySummary.summaryChartCard.setVisibility(View.VISIBLE);
     }
 
     private static Double optionalNumber(DataSnapshot snapshot, String key) {
@@ -417,6 +443,16 @@ public final class HistoryActivity extends AppCompatActivity {
         binding.summaryScroll.setVisibility(View.GONE);
         binding.historyStatus.setVisibility(View.GONE);
         binding.historyDetailScroll.setVisibility(View.VISIBLE);
+        List<double[]> route = new ArrayList<>();
+        for (DataSnapshot point : run.child("route").getChildren()) {
+            Object lat = point.child("lat").getValue();
+            Object lng = point.child("lng").getValue();
+            if (lat instanceof Number && lng instanceof Number) {
+                route.add(new double[]{((Number) lat).doubleValue(), ((Number) lng).doubleValue()});
+            }
+        }
+        binding.historyRoute.setRoute(route);
+        binding.historyRouteNote.setText(route.size() >= 2 ? "" : getString(R.string.history_no_route));
         StringBuilder text = new StringBuilder();
         append(text, R.string.history_time, date(run));
         append(text, R.string.history_duration, duration(run, "activeSeconds"));
