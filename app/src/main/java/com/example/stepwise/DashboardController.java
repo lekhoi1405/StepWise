@@ -79,6 +79,10 @@ final class DashboardController {
 
     private void render(DataSnapshot data) {
         LocalDate today = LocalDate.now(ZONE);
+        String savedUnit = data.child("profile").child("displayUnit").getValue(String.class);
+        if (savedUnit != null) {
+            Units.save(context, savedUnit);
+        }
         views.dashGreeting.setText(greeting(data.child("profile").child("displayName").getValue(String.class)));
 
         List<PeriodSummary.Run> runs = new ArrayList<>();
@@ -139,8 +143,7 @@ final class DashboardController {
         String value = calories
                 ? context.getString(R.string.summary_calories_value,
                 String.format(Locale.getDefault(), "%.2f", metric.value))
-                : context.getString(R.string.history_value_km,
-                String.format(Locale.getDefault(), "%.2f", metric.value / 1000));
+                : Units.distance(metric.value, Units.isMile(context));
         return metric.quality == PeriodSummary.Quality.PARTIAL
                 ? context.getString(R.string.summary_partial, value) : value;
     }

@@ -33,6 +33,15 @@ public class SettingsActivity extends AppCompatActivity {
             return;
         }
         uid = user.getUid();
+        binding.settingsUnit.check(Units.isMile(this) ? R.id.unit_mile : R.id.unit_km);
+        binding.settingsUnit.addOnButtonCheckedListener((group, id, checked) -> {
+            if (!checked) {
+                return;
+            }
+            String unit = id == R.id.unit_mile ? "mile" : "km";
+            Units.save(this, unit);
+            UserDatabase.setDisplayUnit(auth, uid, unit);
+        });
         binding.settingsDelete.setOnClickListener(view -> chooseData());
         binding.settingsBack.setOnClickListener(view -> finish());
     }

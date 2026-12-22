@@ -145,15 +145,21 @@ public class TrackActivity extends AppCompatActivity {
         binding.trackPause.setVisibility(running ? View.VISIBLE : View.GONE);
         binding.trackPause.setText(s.paused ? R.string.run_resume : R.string.run_pause);
         binding.trackCancel.setVisibility(running ? View.VISIBLE : View.GONE);
-        binding.trackDistance.setText(String.format(Locale.getDefault(), "%.2f", s.distanceMeters / 1000.0));
+        boolean mile = Units.isMile(this);
+        binding.trackDistance.setText(Units.distance(s.distanceMeters, mile));
         binding.trackTime.setText(formatTime(s.elapsedSeconds));
-        binding.trackPaceAvg.setText(formatPace(s.averagePace));
-        binding.trackPaceNow.setText(formatPace(s.currentPace));
+        binding.trackPaceAvg.setText(paceText(s.averagePace, mile));
+        binding.trackPaceNow.setText(paceText(s.currentPace, mile));
         binding.trackCadence.setText(Double.isNaN(s.cadence) ? "--" : String.valueOf(Math.round(s.cadence)));
         binding.trackActivity.setText(activityLabel(s));
         if (!running) {
             saveIfNeeded(s);
         }
+    }
+
+    private static String paceText(double secondsPerKm, boolean mile) {
+        String pace = formatPace(Units.paceSeconds(secondsPerKm, mile));
+        return "--".equals(pace) ? pace : pace + " " + Units.paceUnit(mile);
     }
 
     private String activityLabel(TrackingService.Snapshot s) {

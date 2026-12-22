@@ -96,7 +96,9 @@ public final class GoalActivity extends AppCompatActivity {
         for (int i = 0; i < cards.length; i++) {
             final int index = i;
             cards[i] = ViewStepwiseGoalBinding.inflate(getLayoutInflater(), binding.goalsContainer, true);
-            cards[i].goalName.setText(LABELS[i]);
+            cards[i].goalName.setText(i == 1
+                    ? getString(R.string.goal_distance, Units.label(Units.isMile(this)))
+                    : getString(LABELS[i]));
             cards[i].goalSave.setOnClickListener(v -> save(index));
             cards[i].goalDelete.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
                     .setMessage(R.string.goal_delete_confirm)
@@ -309,8 +311,10 @@ public final class GoalActivity extends AppCompatActivity {
     }
 
     private String format(int index, double value) {
-        return String.format(Locale.getDefault(), index == 0 ? "%.0f bước" : index == 1 ? "%.2f km" : "%.2f kcal",
-                index == 1 ? value / 1000 : value);
+        if (index == 1) {
+            return Units.distance(value, Units.isMile(this));
+        }
+        return String.format(Locale.getDefault(), index == 0 ? "%.0f bước" : "%.2f kcal", value);
     }
 
     private static Number number(Object value) {
@@ -327,7 +331,7 @@ public final class GoalActivity extends AppCompatActivity {
         }
         try {
             double value = Double.parseDouble(raw.replace(decimal, '.'));
-            if (index == 1) value *= 1000;
+            if (index == 1) value = Units.toMeters(value, Units.isMile(this));
             if (!Double.isFinite(value) || value <= 0) throw new NumberFormatException();
             cards[index].goalInputLayout.setError(null);
             mutate(index, "set", value);

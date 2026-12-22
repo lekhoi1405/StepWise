@@ -179,6 +179,27 @@ public final class ProfileActivity extends AppCompatActivity {
         }
     }
 
+    private void updateBmi() {
+        Locale locale = getResources().getConfiguration().getLocales().get(0);
+        try {
+            Number height = ProfileInput.measurement(
+                    binding.height.getText(), ProfileInput.Measure.HEIGHT, locale);
+            Number weight = ProfileInput.measurement(
+                    binding.weight.getText(), ProfileInput.Measure.WEIGHT, locale);
+            if (height != null && weight != null) {
+                double meters = height.doubleValue() / 100.0;
+                double bmi = weight.doubleValue() / (meters * meters);
+                binding.profileBmi.setText(getString(R.string.profile_bmi,
+                        String.format(locale, "%.1f", bmi)));
+                binding.profileBmi.setVisibility(View.VISIBLE);
+                return;
+            }
+        } catch (ProfileInput.Invalid ignored) {
+            // Nhập chưa hợp lệ: ẩn BMI, lỗi được báo khi bấm Lưu
+        }
+        binding.profileBmi.setVisibility(View.GONE);
+    }
+
     private boolean ownsCurrentProfile() {
         return !leaving && UserDatabase.ownsProfile(auth, uid);
     }

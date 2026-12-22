@@ -67,21 +67,21 @@ final class ReviewLogic {
         }
     }
 
-    static Result review(Input in) {
+    static Result review(Input in, boolean mile) {
         String key = VERSION + "|" + in.today + "|" + in.yesterdaySteps + "|" + in.averageSteps
                 + "|" + in.daysWithSteps + "|" + in.yesterdayGoal + "|" + in.longestRunMeters
-                + "|" + in.runCount + "|" + in.activityLevel;
-        return new Result(buildText(in), Integer.toHexString(key.hashCode()));
+                + "|" + in.runCount + "|" + in.activityLevel + "|" + mile;
+        return new Result(buildText(in, mile), Integer.toHexString(key.hashCode()));
     }
 
-    static Result reviewWeek(WeekInput in) {
+    static Result reviewWeek(WeekInput in, boolean mile) {
         String key = VERSION + "|week|" + in.weekStart + "|" + in.averageSteps + "|" + in.daysWithSteps
                 + "|" + in.previousAverage + "|" + in.runCount + "|" + in.runsWithDistance
-                + "|" + in.totalRunMeters;
-        return new Result(buildWeekText(in), Integer.toHexString(key.hashCode()));
+                + "|" + in.totalRunMeters + "|" + mile;
+        return new Result(buildWeekText(in, mile), Integer.toHexString(key.hashCode()));
     }
 
-    private static String buildText(Input in) {
+    private static String buildText(Input in, boolean mile) {
         boolean noData = in.yesterdaySteps == null && in.averageSteps == null && in.runCount == 0;
         if (noData) {
             return "low".equals(in.activityLevel)
@@ -118,8 +118,7 @@ final class ReviewLogic {
         if (in.runCount > 0) {
             if (in.longestRunMeters != null) {
                 sb.append(" Buổi chạy dài nhất trong 7 ngày qua là ")
-                        .append(String.format(Locale.getDefault(), "%.2f", in.longestRunMeters / 1000.0))
-                        .append(" km.");
+                        .append(Units.distance(in.longestRunMeters, mile)).append(".");
             } else {
                 sb.append(" Bạn có ").append(in.runCount).append(" buổi chạy trong 7 ngày qua.");
             }
@@ -135,7 +134,7 @@ final class ReviewLogic {
         return sb.toString();
     }
 
-    private static String buildWeekText(WeekInput in) {
+    private static String buildWeekText(WeekInput in, boolean mile) {
         DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM");
         String range = in.weekStart.format(format) + " đến " + in.weekStart.plusDays(6).format(format);
         if (in.averageSteps == null && in.runCount == 0) {
@@ -165,9 +164,7 @@ final class ReviewLogic {
         if (in.runCount > 0) {
             sb.append(" Bạn có ").append(in.runCount).append(" buổi chạy");
             if (in.totalRunMeters != null) {
-                sb.append(", tổng khoảng ")
-                        .append(String.format(Locale.getDefault(), "%.2f", in.totalRunMeters / 1000.0))
-                        .append(" km");
+                sb.append(", tổng khoảng ").append(Units.distance(in.totalRunMeters, mile));
                 if (in.runsWithDistance < in.runCount) {
                     sb.append(" (chỉ tính các buổi có quãng đường)");
                 }

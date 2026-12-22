@@ -134,6 +134,29 @@ final class UserDatabase {
         return database().getReference("users").child(uid).updateChildren(updates);
     }
 
+    /** Ghi đơn vị hiển thị vào hồ sơ, chỉ khi hồ sơ đã tồn tại (không tạo hồ sơ rỗng). */
+    static void setDisplayUnit(FirebaseAuth auth, String uid, String unit) {
+        if (!ownsProfile(auth, uid)) {
+            return;
+        }
+        profile(database(), uid).runTransaction(new Transaction.Handler() {
+            @NonNull
+            @Override
+            public Transaction.Result doTransaction(@NonNull MutableData current) {
+                if (current.getValue() == null) {
+                    return Transaction.abort();
+                }
+                current.child("displayUnit").setValue(unit);
+                return Transaction.success(current);
+            }
+
+            @Override
+            public void onComplete(DatabaseError error, boolean committed, DataSnapshot snapshot) {
+                // Lựa chọn đã lưu ở máy, lỗi ghi lên hồ sơ không làm mất lựa chọn
+            }
+        }, false);
+    }
+
     static Task<DataSnapshot> readSteps(FirebaseAuth auth, String uid, String day) {
         if (!ownsProfile(auth, uid)) {
             return Tasks.forException(new IllegalStateException("No active session"));
