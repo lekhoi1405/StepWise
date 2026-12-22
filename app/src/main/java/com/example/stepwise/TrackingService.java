@@ -36,6 +36,10 @@ import java.util.List;
 public class TrackingService extends Service implements SensorEventListener {
     static final String ACTION_START = "com.example.stepwise.action.START_RUN";
     static final String ACTION_STOP = "com.example.stepwise.action.STOP_RUN";
+    static final String ACTION_PAUSE = "com.example.stepwise.action.PAUSE_RUN";
+    static final String ACTION_RESUME = "com.example.stepwise.action.RESUME_RUN";
+    static final String ACTION_CANCEL = "com.example.stepwise.action.CANCEL_RUN";
+    private static final long GPS_LOST_MILLIS = 10_000;
     private static final String CHANNEL_ID = "run_tracking";
     private static final int NOTIFICATION_ID = 1001;
 
@@ -55,16 +59,19 @@ public class TrackingService extends Service implements SensorEventListener {
         final long steps;
         final boolean hasFix;
         final List<double[]> route;
-        final int activity;          // -1 chưa biết, 0 đứng yên, 1 đi bộ, 2 chạy
+        final int activity;
         final boolean classified;
         final long stillSeconds;
         final long walkingSeconds;
         final long runningSeconds;
+        final boolean paused;
+        final boolean gpsLost;
 
         Snapshot(boolean running, String runId, long startedAtMillis, long elapsedSeconds,
                  double distanceMeters, double averagePace, double currentPace,
                  double cadence, long steps, boolean hasFix, List<double[]> route,
-                 int activity, boolean classified, long[] activitySeconds) {
+                 int activity, boolean classified, long[] activitySeconds,
+                 boolean paused, boolean gpsLost) {
             this.running = running;
             this.runId = runId;
             this.startedAtMillis = startedAtMillis;
@@ -81,6 +88,8 @@ public class TrackingService extends Service implements SensorEventListener {
             this.stillSeconds = activitySeconds[0];
             this.walkingSeconds = activitySeconds[1];
             this.runningSeconds = activitySeconds[2];
+            this.paused = paused;
+            this.gpsLost = gpsLost;
         }
     }
 
@@ -109,7 +118,7 @@ public class TrackingService extends Service implements SensorEventListener {
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
-            if (currentActivity >= 0) {
+            if (currentActivity >= 0 && !paused) {
                 activitySeconds[currentActivity]++;
             }
             publish();
@@ -127,6 +136,10 @@ public class TrackingService extends Service implements SensorEventListener {
     private boolean classified;
     private boolean running;
     private boolean hasFix;
+    private boolean paused;
+    private long pausedTotalMillis;
+    private long pauseStartedElapsed;
+    private long lastFixElapsed;
     private String runId;
     private long startedAtMillis;
     private long startElapsed;
@@ -139,6 +152,13 @@ public class TrackingService extends Service implements SensorEventListener {
             if (!running) {
                 beginRun();
             }
+        } else if (ACTION_PAUSE.equals(action)) {
+            pauseRun();
+        } else if (ACTION_RESUME.equals(action)) {
+            resumeRun();
+        } else if (ACTION_CANCEL.equals(action)) {
+            cancelRun();
+            stopSelf();
         } else {
             finishRun();
             stopSelf();
@@ -175,15 +195,75 @@ public class TrackingService extends Service implements SensorEventListener {
         currentActivity = -1;
         classified = false;
         running = true;
+        paused = false;
+        pausedTotalMillis = 0;
         hasFix = false;
         runId = UUID.randomUUID().toString();
         startedAtMillis = System.currentTimeMillis();
         startElapsed = SystemClock.elapsedRealtime();
+        lastFixElapsed = startElapsed;
         startLocation();
         startSteps();
         startAccelerometer();
         publish();
         handler.postDelayed(ticker, 1000);
+    }
+
+    private void pauseRun() {
+        if (!running) {
+            stopSelf();
+            return;
+        }
+        if (paused) {
+            return;
+        }
+        paused = true;
+        pauseStartedElapsed = SystemClock.elapsedRealtime();
+        metrics.pause();
+        if (locationClient != null && locationCallback != null) {
+            locationClient.removeLocationUpdates(locationCallback); // tắt GPS khi dừng để tiết kiệm pin
+        }
+        publish();
+    }
+
+    private void resumeRun() {
+        if (!running) {
+            stopSelf();
+            return;
+        }
+        if (!paused) {
+            return;
+        }
+        pausedTotalMillis += SystemClock.elapsedRealtime() - pauseStartedElapsed;
+        paused = false;
+        metrics.resume();
+        lastFixElapsed = SystemClock.elapsedRealtime();
+        startLocation();
+        publish();
+    }
+
+    private void cancelRun() {
+        if (!running) {
+            return;
+        }
+        running = false;
+        paused = false;
+        handler.removeCallbacks(ticker);
+        if (locationClient != null && locationCallback != null) {
+            locationClient.removeLocationUpdates(locationCallback);
+        }
+        if (sensorManager != null) {
+            sensorManager.unregisterListener(this);
+        }
+        if (classifier != null) {
+            classifier.close();
+            classifier = null;
+        }
+        lastSnapshot = null; // buổi bị hủy không được lưu
+        if (listener != null) {
+            listener.onSnapshot(null);
+        }
+        stopForeground(Service.STOP_FOREGROUND_REMOVE);
     }
 
     private void finishRun() {
@@ -192,6 +272,10 @@ public class TrackingService extends Service implements SensorEventListener {
         }
         running = false;
         endElapsed = SystemClock.elapsedRealtime();
+        if (paused) {
+            pausedTotalMillis += endElapsed - pauseStartedElapsed;
+            paused = false;
+        }
         handler.removeCallbacks(ticker);
         if (locationClient != null && locationCallback != null) {
             locationClient.removeLocationUpdates(locationCallback);
@@ -231,9 +315,15 @@ public class TrackingService extends Service implements SensorEventListener {
         locationCallback = new LocationCallback() {
             @Override
             public void onLocationResult(@NonNull LocationResult result) {
+                if (paused) {
+                    return;
+                }
                 for (Location location : result.getLocations()) {
                     long time = location.getElapsedRealtimeNanos() / 1_000_000L;
                     float accuracy = location.hasAccuracy() ? location.getAccuracy() : Float.MAX_VALUE;
+                    if (accuracy <= 30f) {
+                        lastFixElapsed = SystemClock.elapsedRealtime(); // còn nhận được vị trí đủ chính xác
+                    }
                     if (metrics.addPoint(location.getLatitude(), location.getLongitude(), accuracy, time)) {
                         hasFix = true;
                     }
@@ -268,7 +358,7 @@ public class TrackingService extends Service implements SensorEventListener {
             return;
         }
         if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
-            if (classifier != null && event.values.length >= 3) {
+            if (classifier != null && !paused && event.values.length >= 3) {
                 int label = classifier.addSample(event.timestamp,
                         event.values[0], event.values[1], event.values[2]);
                 if (label >= 0) {
@@ -287,13 +377,16 @@ public class TrackingService extends Service implements SensorEventListener {
 
     private void publish() {
         long now = SystemClock.elapsedRealtime();
-        long elapsed = ((running ? now : endElapsed) - startElapsed) / 1000;
+        long end = running ? now : endElapsed;
+        long currentPause = paused ? end - pauseStartedElapsed : 0;
+        long elapsed = Math.max(0, (end - startElapsed - pausedTotalMillis - currentPause) / 1000);
         double distance = metrics.distanceMeters();
+        boolean gpsLost = running && !paused && hasFix && now - lastFixElapsed > GPS_LOST_MILLIS;
         Snapshot snapshot = new Snapshot(running, runId, startedAtMillis, elapsed, distance,
                 RunMetrics.paceSecPerKm(distance, elapsed), metrics.currentPace(now),
                 metrics.cadence(now), metrics.stepsDuringRun(), hasFix,
                 running ? null : metrics.route(500),
-                currentActivity, classified, activitySeconds);
+                currentActivity, classified, activitySeconds, paused, gpsLost);
         lastSnapshot = snapshot;
         if (listener != null) {
             listener.onSnapshot(snapshot);

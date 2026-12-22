@@ -11,6 +11,7 @@ final class RunMetrics {
     private static final double MIN_SEGMENT_METERS = 2.0;
     private static final long WINDOW_MILLIS = 30_000;
     private static final long MIN_SPAN_MILLIS = 10_000;
+    private static final long GAP_MILLIS = 15_000;
 
     private double distanceMeters;
     private boolean hasLast;
@@ -19,14 +20,24 @@ final class RunMetrics {
     private long lastTime;
     private long firstSteps = -1;
     private long latestSteps;
+    private boolean paused;
+    private long pausedAtSteps = -1;
+    private long skippedSteps;
     private final ArrayDeque<double[]> distanceWindow = new ArrayDeque<>();
     private final ArrayDeque<double[]> stepWindow = new ArrayDeque<>();
     private final ArrayList<double[]> route = new ArrayList<>();
 
     /** Trả về true nếu điểm hợp lệ và được dùng. */
     boolean addPoint(double lat, double lon, float accuracy, long timeMs) {
+        if (paused) {
+            return false;
+        }
         if (accuracy > MAX_ACCURACY_METERS) {
             return false;
+        }
+        if (hasLast && timeMs - lastTime > GAP_MILLIS) {
+            hasLast = false; // mất GPS một lúc: không cộng đoạn không có tín hiệu
+            distanceWindow.clear();
         }
         if (!hasLast) {
             setLast(lat, lon, timeMs);
@@ -54,16 +65,40 @@ final class RunMetrics {
             firstSteps = cumulative;
         }
         latestSteps = cumulative;
-        stepWindow.addLast(new double[]{timeMs, cumulative});
+        if (!paused) {
+            stepWindow.addLast(new double[]{timeMs, cumulative});
+        }
     }
+
+    long stepsDuringRun() {
+        if (firstSteps < 0) {
+            return 0;
+        }
+        long inPause = paused && pausedAtSteps >= 0 ? latestSteps - pausedAtSteps : 0;
+        return Math.max(0, latestSteps - firstSteps - skippedSteps - inPause);
+    }
+
+    void pause() {
+        paused = true;
+        pausedAtSteps = firstSteps < 0 ? -1 : latestSteps;
+    }
+
+    void resume() {
+        paused = false;
+        if (pausedAtSteps >= 0) {
+            skippedSteps += latestSteps - pausedAtSteps; // bước đi trong lúc dừng không được tính
+        }
+        pausedAtSteps = -1;
+        hasLast = false; // điểm GPS kế tiếp bắt đầu đoạn mới
+        distanceWindow.clear();
+        stepWindow.clear();
+    }
+
 
     double distanceMeters() {
         return distanceMeters;
     }
 
-    long stepsDuringRun() {
-        return firstSteps < 0 ? 0 : latestSteps - firstSteps;
-    }
 
     /** Pace trong 30 giây gần nhất (giây/km), NaN nếu chưa đủ dữ liệu. */
     double currentPace(long nowMs) {

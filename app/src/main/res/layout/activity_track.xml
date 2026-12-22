@@ -116,5 +116,23 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_32"
             android:text="@string/run_start" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/track_pause"
+            style="@style/Widget.StepWise.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:text="@string/run_pause"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/track_cancel"
+            style="@style/Widget.StepWise.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:text="@string/run_cancel"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

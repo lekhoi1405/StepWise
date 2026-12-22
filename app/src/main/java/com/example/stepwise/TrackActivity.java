@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -14,6 +15,7 @@ import androidx.core.content.ContextCompat;
 import com.example.stepwise.databinding.ActivityTrackBinding;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,6 +42,8 @@ public class TrackActivity extends AppCompatActivity {
         binding = ActivityTrackBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         binding.trackToggle.setOnClickListener(view -> onToggle());
+        binding.trackPause.setOnClickListener(view -> onPauseToggle());
+        binding.trackCancel.setOnClickListener(view -> confirmCancel());
     }
 
     @Override
@@ -77,6 +81,25 @@ public class TrackActivity extends AppCompatActivity {
         }
     }
 
+    private void onPauseToggle() {
+        TrackingService.Snapshot snapshot = TrackingService.lastSnapshot();
+        if (snapshot == null || !snapshot.running) {
+            return;
+        }
+        startService(new Intent(this, TrackingService.class).setAction(
+                snapshot.paused ? TrackingService.ACTION_RESUME : TrackingService.ACTION_PAUSE));
+    }
+
+    private void confirmCancel() {
+        new MaterialAlertDialogBuilder(this)
+                .setMessage(R.string.run_cancel_message)
+                .setPositiveButton(R.string.run_cancel_confirm, (dialog, which) ->
+                        startService(new Intent(this, TrackingService.class)
+                                .setAction(TrackingService.ACTION_CANCEL)))
+                .setNegativeButton(R.string.run_cancel_keep, null)
+                .show();
+    }
+
     private void startRun() {
         TrackingService.clearFinished();
         ContextCompat.startForegroundService(this,
@@ -104,15 +127,24 @@ public class TrackActivity extends AppCompatActivity {
             binding.trackPaceNow.setText("--");
             binding.trackCadence.setText("--");
             binding.trackActivity.setText("--");
+            binding.trackPause.setVisibility(View.GONE);
+            binding.trackCancel.setVisibility(View.GONE);
             return;
         }
         if (!running) {
             binding.trackMessage.setText(R.string.run_finished);
+        } else if (s.paused) {
+            binding.trackMessage.setText(R.string.run_paused);
+        } else if (s.gpsLost) {
+            binding.trackMessage.setText(R.string.run_gps_lost);
         } else if (!s.hasFix) {
             binding.trackMessage.setText(R.string.run_waiting_gps);
         } else {
             binding.trackMessage.setText("");
         }
+        binding.trackPause.setVisibility(running ? View.VISIBLE : View.GONE);
+        binding.trackPause.setText(s.paused ? R.string.run_resume : R.string.run_pause);
+        binding.trackCancel.setVisibility(running ? View.VISIBLE : View.GONE);
         binding.trackDistance.setText(String.format(Locale.getDefault(), "%.2f", s.distanceMeters / 1000.0));
         binding.trackTime.setText(formatTime(s.elapsedSeconds));
         binding.trackPaceAvg.setText(formatPace(s.averagePace));

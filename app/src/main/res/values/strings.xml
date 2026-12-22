@@ -177,4 +177,12 @@
     <string name="chart_empty">Chưa có số bước trong kỳ này.</string>
     <string name="chart_note">Chấm nhỏ là ngày chưa có dữ liệu bước, không phải 0 bước.</string>
     <string name="chart_description">Biểu đồ số bước gồm %1$d ngày.</string>
+    <string name="run_pause">Tạm dừng</string>
+    <string name="run_resume">Tiếp tục</string>
+    <string name="run_cancel">Hủy buổi</string>
+    <string name="run_paused">Đang tạm dừng. Thời gian và quãng đường không được tính.</string>
+    <string name="run_gps_lost">Mất tín hiệu GPS. Đoạn không có tín hiệu sẽ không được cộng vào quãng đường.</string>
+    <string name="run_cancel_message">Hủy buổi chạy này? Dữ liệu của buổi sẽ bị bỏ và không được lưu.</string>
+    <string name="run_cancel_confirm">Hủy buổi</string>
+    <string name="run_cancel_keep">Tiếp tục chạy</string>
 </resources>
