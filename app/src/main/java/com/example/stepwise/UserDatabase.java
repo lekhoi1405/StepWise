@@ -116,6 +116,24 @@ final class UserDatabase {
         return result.getTask();
     }
 
+    /** Xóa các nhánh dữ liệu của chính người dùng bằng một thao tác duy nhất. */
+    static Task<Void> deleteBranches(FirebaseAuth auth, String uid, java.util.List<String> branches) {
+        if (!ownsProfile(auth, uid)) {
+            return Tasks.forException(new IllegalStateException("No active session"));
+        }
+        Map<String, Object> updates = new HashMap<>();
+        for (String branch : branches) {
+            if ("runs".equals(branch) || "steps".equals(branch) || "goals".equals(branch)
+                    || "reviews".equals(branch) || "profile".equals(branch)) {
+                updates.put(branch, null);
+            }
+        }
+        if (updates.isEmpty()) {
+            return Tasks.forException(new IllegalArgumentException("Nothing to delete"));
+        }
+        return database().getReference("users").child(uid).updateChildren(updates);
+    }
+
     static Task<DataSnapshot> readSteps(FirebaseAuth auth, String uid, String day) {
         if (!ownsProfile(auth, uid)) {
             return Tasks.forException(new IllegalStateException("No active session"));

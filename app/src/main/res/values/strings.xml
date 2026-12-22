@@ -189,4 +189,23 @@
     <string name="profile_open">Hồ sơ của tôi</string>
     <string name="profile_bmi">BMI tham khảo: %1$s. Chỉ để tham khảo, không dùng để kết luận về sức khỏe.</string>
     <string name="dash_goal_reached">Bạn đã đạt mục tiêu bước hôm nay.</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_data_title">Dữ liệu cá nhân</string>
+    <string name="settings_data_text">Bạn có thể xóa từng nhóm dữ liệu của mình. Việc xóa không thể hoàn tác.</string>
+    <string name="settings_delete">Xóa dữ liệu…</string>
+    <string name="settings_delete_title">Chọn dữ liệu cần xóa</string>
+    <string name="delete_runs">Buổi chạy</string>
+    <string name="delete_steps">Số bước</string>
+    <string name="delete_goals">Mục tiêu</string>
+    <string name="delete_reviews">Nhận xét</string>
+    <string name="delete_profile">Hồ sơ (phải nhập lại khi dùng tiếp)</string>
+    <string name="settings_delete_next">Tiếp tục</string>
+    <string name="settings_delete_none">Chưa chọn dữ liệu nào.</string>
+    <string name="settings_delete_confirm">Xóa vĩnh viễn: %1$s. Việc này không thể hoàn tác.</string>
+    <string name="settings_delete_go">Xóa vĩnh viễn</string>
+    <string name="settings_deleting">Đang xóa…</string>
+    <string name="settings_deleted">Đã xóa dữ liệu đã chọn.</string>
+    <string name="settings_delete_failed">Chưa xóa được. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="settings_delete_busy">Đang ghi buổi chạy. Hãy kết thúc buổi chạy trước khi xóa dữ liệu.</string>
+    <string name="settings_back">Quay lại</string>
 </resources>

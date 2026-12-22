@@ -94,6 +94,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(ProfileActivity.editIntent(this, viewedUid));
             }
         });
+        binding.openSettings.setOnClickListener(view ->
+                startActivity(new Intent(this, SettingsActivity.class)));
     }
 
     @Override
