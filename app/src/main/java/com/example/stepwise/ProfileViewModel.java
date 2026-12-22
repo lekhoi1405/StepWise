@@ -22,7 +22,8 @@ public final class ProfileViewModel extends ViewModel {
         return state.getValue() == State.SAVING;
     }
 
-    void save(FirebaseAuth auth, String uid, boolean connected, Map<String, Object> fields) {
+    void save(FirebaseAuth auth, String uid, boolean connected, Map<String, Object> fields,
+              boolean edit) {
         if (saving() || state.getValue() == State.SAVED || !UserDatabase.ownsProfile(auth, uid)) {
             return;
         }
@@ -31,11 +32,18 @@ public final class ProfileViewModel extends ViewModel {
             return;
         }
         state.setValue(State.SAVING);
-        UserDatabase.createProfile(auth, uid, fields).addOnCompleteListener(task -> {
+        (edit ? UserDatabase.updateProfile(auth, uid, fields)
+                : UserDatabase.createProfile(auth, uid, fields)).addOnCompleteListener(task -> {
             if (!UserDatabase.ownsProfile(auth, uid)) {
                 return;
             }
             if (task.isSuccessful()) {
+                Object weight = fields.get("weightKg");
+                if (weight instanceof Number) {
+                    String today = java.time.LocalDate.now(GoalHistory.ZONE).toString();
+                    UserDatabase.userRoot(auth, uid)
+                            .child("weightHistory").child(today).setValue(weight);
+                }
                 state.setValue(State.SAVED);
             } else if (task.getException() instanceof UserDatabase.DatabaseFailure) {
                 int code = ((UserDatabase.DatabaseFailure) task.getException()).code;

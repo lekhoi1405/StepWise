@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.content.pm.PackageManager;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -34,6 +35,8 @@ public class MainActivity extends AppCompatActivity {
     private boolean started;
     private boolean leaving;
     private StepTracker stepTracker;
+    private ReviewController reviewController;
+    private DashboardController dashboardController;
     private final ActivityResultLauncher<String> activityRecognitionPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) {
@@ -72,9 +75,30 @@ public class MainActivity extends AppCompatActivity {
         }
         stepTracker = new StepTracker(this, binding.stepsPanel,
                 () -> activityRecognitionPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION));
+        reviewController = new ReviewController(binding.reviewPanel);
+        dashboardController = new DashboardController(this, binding.dashboardPanel);
+        String version = "1.0";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException ignored) {
+            // giữ phiên bản mặc định
+        }
+        binding.aboutText.setText(getString(R.string.about_text, version));
         binding.startRun.setOnClickListener(view -> startActivity(new Intent(this, TrackActivity.class)));
+        binding.openGoals.setOnClickListener(view -> startActivity(new Intent(this, GoalActivity.class)));
+        binding.openHistory.setOnClickListener(view -> startActivity(new Intent(this, HistoryActivity.class)));
+        binding.openAiChat.setOnClickListener(view -> startActivity(new Intent(this, AiChatActivity.class)));
         binding.statusPanel.retryProfile.setOnClickListener(view -> loadProfile());
         binding.signOut.setOnClickListener(view -> returnToLogin(true));
+        binding.openProfile.setOnClickListener(view -> {
+            if (viewedUid != null) {
+                startActivity(ProfileActivity.editIntent(this, viewedUid));
+            }
+        });
+        binding.openSettings.setOnClickListener(view ->
+                startActivity(new Intent(this, SettingsActivity.class)));
+        binding.openWeather.setOnClickListener(view ->
+                startActivity(new Intent(this, WeatherActivity.class)));
     }
 
     @Override
@@ -100,6 +124,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showSession(FirebaseAuth session) {
+        AiChatSession.bind(session);
         if (!started || leaving) {
             return;
         }
@@ -149,6 +174,11 @@ public class MainActivity extends AppCompatActivity {
         if (stepTracker != null && isViewing(uid)) {
             stepTracker.start(auth, uid);
             binding.startRun.setVisibility(View.VISIBLE);
+            binding.openGoals.setVisibility(View.VISIBLE);
+            binding.openHistory.setVisibility(View.VISIBLE);
+            binding.openAiChat.setVisibility(View.VISIBLE);
+            reviewController.start(auth, uid);
+            dashboardController.start(auth, uid);
         }
     }
 
@@ -199,11 +229,21 @@ public class MainActivity extends AppCompatActivity {
         }
         panel.profileProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
         panel.retryProfile.setVisibility(canRetry ? View.VISIBLE : View.GONE);
+        panel.getRoot().setVisibility(message == 0 ? View.GONE : View.VISIBLE);
         binding.getRoot().setVisibility(View.VISIBLE);
     }
 
     private void stopViewingSession() {
+        if (reviewController != null) {
+            reviewController.stop();
+            if (dashboardController != null) {
+                dashboardController.stop();
+            }
+        }
         binding.startRun.setVisibility(View.GONE);
+        binding.openGoals.setVisibility(View.GONE);
+        binding.openHistory.setVisibility(View.GONE);
+        binding.openAiChat.setVisibility(View.GONE);
         if (stepTracker != null) {
             stepTracker.stop();
         }
@@ -223,6 +263,7 @@ public class MainActivity extends AppCompatActivity {
         if (auth != null) {
             auth.removeAuthStateListener(authStateListener);
             if (signOut) {
+                AiChatSession.clear();
                 auth.signOut();
                 LoginViewModel.clearCredentials(this);
             }

@@ -17,6 +17,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -68,10 +73,15 @@
             </intent-filter>
         </activity>
         <activity android:name=".TrackActivity" android:exported="false" />
+        <activity android:name=".GoalActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".HistoryActivity" android:exported="false" />
+        <activity android:name=".AiChatActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <service
             android:name=".TrackingService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".WeatherActivity" android:exported="false" />
     </application>
 
 </manifest>

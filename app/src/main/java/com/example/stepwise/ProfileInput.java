@@ -10,7 +10,8 @@ final class ProfileInput {
     enum Measure {
         AGE(1, 120, false),
         HEIGHT(30, 270, true),
-        WEIGHT(2, 500, true);
+        WEIGHT(2, 500, true),
+        STRIDE(20, 200, true);
 
         final int min;
         final int max;
@@ -95,5 +96,20 @@ final class ProfileInput {
 
     private static boolean isSpace(char character) {
         return Character.isWhitespace(character) || Character.isSpaceChar(character);
+    }
+
+    static Double effectiveStrideMeters(com.google.firebase.database.DataSnapshot profile) {
+        if (profile == null) return null;
+        Object stride = profile.child("strideMeters").getValue();
+        if (stride instanceof Number) {
+            double value = ((Number) stride).doubleValue();
+            if (Double.isFinite(value) && value > 0) return value;
+        }
+        Object height = profile.child("heightCm").getValue();
+        if (height instanceof Number) {
+            double cm = ((Number) height).doubleValue();
+            if (Double.isFinite(cm) && cm > 0) return (cm / 100.0) * 0.415;
+        }
+        return null;
     }
 }

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.StepWise.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_24">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/review_title"
+            android:textAppearance="@style/TextAppearance.StepWise.Section" />
+
+        <TextView
+            android:id="@+id/review_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
+            android:id="@+id/review_week_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <TextView
+            android:id="@+id/review_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
+        <!-- Các ID cũ được giữ để tương thích source chưa commit; không còn được sử dụng. -->
+        <TextView android:id="@+id/review_ai_text" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone" />
+        <TextView android:id="@+id/review_ai_status" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/review_ai_button"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

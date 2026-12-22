@@ -43,11 +43,36 @@
                 android:layout_marginTop="@dimen/space_24" />
 
             <include
+                android:id="@+id/dashboard_panel"
+                layout="@layout/view_stepwise_dashboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:visibility="gone" />
+
+            <include
                 android:id="@+id/steps_panel"
                 layout="@layout/view_stepwise_steps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/review_panel"
+                layout="@layout/view_stepwise_review"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_ai_chat"
+                style="@style/Widget.StepWise.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/chat_title"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
@@ -58,6 +83,54 @@
                 android:layout_marginTop="@dimen/space_16"
                 android:text="@string/run_start"
                 android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_goals"
+                style="@style/Widget.StepWise.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/goals_title"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_history"
+                style="@style/Widget.StepWise.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/history_title"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_profile"
+                style="@style/Widget.StepWise.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/profile_open" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_settings"
+                style="@style/Widget.StepWise.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/settings_title" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_weather"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Thời tiết &amp; Giờ chạy" />
+
+            <TextView
+                android:id="@+id/about_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_24"
+                android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sign_out"

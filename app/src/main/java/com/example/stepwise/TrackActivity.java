@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -14,6 +15,7 @@ import androidx.core.content.ContextCompat;
 import com.example.stepwise.databinding.ActivityTrackBinding;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -24,6 +26,7 @@ import java.util.Locale;
 public class TrackActivity extends AppCompatActivity {
     private ActivityTrackBinding binding;
     private static String savedRunId; // chống lưu lặp cùng một buổi
+    private static double savedKcal;
 
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -34,12 +37,33 @@ public class TrackActivity extends AppCompatActivity {
                 }
             });
 
+    private void showSummary(TrackingService.Snapshot s) {
+        binding.trackSummary.setText(getString(R.string.run_summary, s.steps,
+                savedKcal > 0 ? String.valueOf(Math.round(savedKcal)) : "--"));
+        binding.trackSummary.setVisibility(View.VISIBLE);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityTrackBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         binding.trackToggle.setOnClickListener(view -> onToggle());
+        binding.trackPause.setOnClickListener(view -> onPauseToggle());
+        binding.trackCancel.setOnClickListener(view -> confirmCancel());
+        android.content.SharedPreferences prefs = getSharedPreferences("run", MODE_PRIVATE);
+        binding.trackVoice.setChecked(prefs.getBoolean("voice", true));
+        binding.trackVoice.setOnCheckedChangeListener((button, checked) ->
+                prefs.edit().putBoolean("voice", checked).apply());
+        binding.trackDriftFilter.setChecked(prefs.getBoolean("drift_filter", true));
+        binding.trackDriftFilter.setOnCheckedChangeListener((button, checked) ->
+                prefs.edit().putBoolean("drift_filter", checked).apply());
+        binding.trackRetrySave.setOnClickListener(v -> {
+            TrackingService.Snapshot latest = TrackingService.lastSnapshot();
+            if (latest != null && !latest.running) {
+                saveIfNeeded(latest);
+            }
+        });
     }
 
     @Override
@@ -73,8 +97,32 @@ public class TrackActivity extends AppCompatActivity {
         if (missing.isEmpty()) {
             startRun();
         } else {
-            permissionLauncher.launch(missing.toArray(new String[0]));
+            new MaterialAlertDialogBuilder(this)
+                    .setMessage(R.string.run_permission_reason)
+                    .setPositiveButton(android.R.string.ok, (d, w) ->
+                            permissionLauncher.launch(missing.toArray(new String[0])))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
         }
+    }
+
+    private void onPauseToggle() {
+        TrackingService.Snapshot snapshot = TrackingService.lastSnapshot();
+        if (snapshot == null || !snapshot.running) {
+            return;
+        }
+        startService(new Intent(this, TrackingService.class).setAction(
+                snapshot.paused ? TrackingService.ACTION_RESUME : TrackingService.ACTION_PAUSE));
+    }
+
+    private void confirmCancel() {
+        new MaterialAlertDialogBuilder(this)
+                .setMessage(R.string.run_cancel_message)
+                .setPositiveButton(R.string.run_cancel_confirm, (dialog, which) ->
+                        startService(new Intent(this, TrackingService.class)
+                                .setAction(TrackingService.ACTION_CANCEL)))
+                .setNegativeButton(R.string.run_cancel_keep, null)
+                .show();
     }
 
     private void startRun() {
@@ -94,6 +142,15 @@ public class TrackActivity extends AppCompatActivity {
     }
 
     private void render(TrackingService.Snapshot s) {
+        if (s == null || s.running) {
+            savedKcal = 0;
+            binding.trackSummary.setVisibility(View.GONE);
+            binding.trackRoute.setRoute(new ArrayList<>());
+            binding.trackRetrySave.setVisibility(View.GONE);
+        } else {
+            showSummary(s);
+            binding.trackRoute.setRoute(s.route == null ? new ArrayList<>() : s.route);
+        }
         boolean running = s != null && s.running;
         binding.trackToggle.setText(running ? R.string.run_stop : R.string.run_start);
         if (s == null) {
@@ -103,23 +160,69 @@ public class TrackActivity extends AppCompatActivity {
             binding.trackPaceAvg.setText("--");
             binding.trackPaceNow.setText("--");
             binding.trackCadence.setText("--");
+            binding.trackActivity.setText("--");
+            binding.trackActivity.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
+            binding.trackPause.setVisibility(View.GONE);
+            binding.trackCancel.setVisibility(View.GONE);
             return;
         }
         if (!running) {
             binding.trackMessage.setText(R.string.run_finished);
+        } else if (s.paused) {
+            binding.trackMessage.setText(R.string.run_paused);
+        } else if (s.gpsLost) {
+            binding.trackMessage.setText(R.string.run_gps_lost);
         } else if (!s.hasFix) {
             binding.trackMessage.setText(R.string.run_waiting_gps);
         } else {
             binding.trackMessage.setText("");
         }
-        binding.trackDistance.setText(String.format(Locale.getDefault(), "%.2f", s.distanceMeters / 1000.0));
+        binding.trackPause.setVisibility(running ? View.VISIBLE : View.GONE);
+        binding.trackPause.setText(s.paused ? R.string.run_resume : R.string.run_pause);
+        binding.trackCancel.setVisibility(running ? View.VISIBLE : View.GONE);
+        boolean mile = Units.isMile(this);
+        binding.trackDistance.setText(Units.distance(s.distanceMeters, mile));
         binding.trackTime.setText(formatTime(s.elapsedSeconds));
-        binding.trackPaceAvg.setText(formatPace(s.averagePace));
-        binding.trackPaceNow.setText(formatPace(s.currentPace));
+        binding.trackPaceAvg.setText(paceText(s.averagePace, mile));
+        binding.trackPaceNow.setText(paceText(s.currentPace, mile));
         binding.trackCadence.setText(Double.isNaN(s.cadence) ? "--" : String.valueOf(Math.round(s.cadence)));
+        updateActivityView(s);
         if (!running) {
             saveIfNeeded(s);
         }
+    }
+
+    private static String paceText(double secondsPerKm, boolean mile) {
+        String pace = formatPace(Units.paceSeconds(secondsPerKm, mile));
+        return "--".equals(pace) ? pace : pace + " " + Units.paceUnit(mile);
+    }
+
+    private void updateActivityView(TrackingService.Snapshot s) {
+        if (!s.running || s.activity < 0) {
+            binding.trackActivity.setText("--");
+            binding.trackActivity.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
+            return;
+        }
+        int labelRes;
+        int iconRes;
+        switch (s.activity) {
+            case 0:
+                labelRes = R.string.run_activity_still;
+                iconRes = R.drawable.ic_activity_still;
+                break;
+            case 1:
+                labelRes = R.string.run_activity_walk;
+                iconRes = R.drawable.ic_activity_walk;
+                break;
+            default:
+                labelRes = R.string.run_activity_run;
+                iconRes = R.drawable.ic_activity_run;
+                break;
+        }
+        binding.trackActivity.setText(labelRes);
+        binding.trackActivity.setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0);
+        binding.trackActivity.setCompoundDrawablePadding(
+                getResources().getDimensionPixelSize(R.dimen.space_8));
     }
 
     private void saveIfNeeded(TrackingService.Snapshot s) {
@@ -147,6 +250,14 @@ public class TrackActivity extends AppCompatActivity {
             run.put("stepCount", s.steps);
             run.put("averageCadence", s.steps * 60.0 / s.elapsedSeconds);
         }
+        if (s.classified) {
+            run.put("standingSeconds", s.stillSeconds);
+            run.put("walkingSeconds", s.walkingSeconds);
+            run.put("runningSeconds", s.runningSeconds);
+            if (s.runningMeters > 0) {
+                run.put("runningMeters", s.runningMeters);
+            }
+        }
         if (s.route != null && !s.route.isEmpty()) {
             List<Map<String, Object>> route = new ArrayList<>();
             for (double[] point : s.route) {
@@ -159,12 +270,48 @@ public class TrackActivity extends AppCompatActivity {
         }
         String runId = s.runId;
         binding.trackMessage.setText(R.string.run_saving);
-        UserDatabase.writeRun(auth, user.getUid(), runId, run)
-                .addOnSuccessListener(unused -> binding.trackMessage.setText(R.string.run_saved))
-                .addOnFailureListener(error -> {
-                    savedRunId = null;
-                    binding.trackMessage.setText(R.string.run_save_failed);
+        UserDatabase.userRoot(auth, user.getUid()).child("profile").child("weightKg").get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful() && task.getResult().getValue() instanceof Number) {
+                        double weightKg = ((Number) task.getResult().getValue()).doubleValue();
+                        double kcal = estimateCalories(s, weightKg);
+                        savedKcal = kcal;
+                        if (TrackingService.lastSnapshot() == s) showSummary(s);
+                        if (kcal > 0) {
+                            run.put("estimatedCalories", kcal);
+                        }
+                    }
+                    binding.trackRetrySave.setVisibility(View.GONE);
+                    UserDatabase.writeRun(auth, user.getUid(), runId, run)
+                            .addOnSuccessListener(unused -> {
+                                binding.trackRetrySave.setVisibility(View.GONE);
+                                binding.trackMessage.setText(R.string.run_saved);
+                            })
+                            .addOnFailureListener(error -> {
+                                savedRunId = null;
+                                binding.trackMessage.setText(R.string.run_save_failed);
+                                binding.trackRetrySave.setVisibility(View.VISIBLE);
+                            });
                 });
+    }
+
+    /** Calo ước tính = MET x cân nặng (kg) x giờ. MET mặc định: đi bộ 3,5 và chạy 9,0. */
+    private static double estimateCalories(TrackingService.Snapshot s, double weightKg) {
+        if (weightKg <= 0 || s.elapsedSeconds <= 0) {
+            return 0;
+        }
+        double hours;
+        double met;
+        if (s.classified) {
+            // Dùng thời gian từng loại hoạt động, bỏ qua thời gian đứng yên
+            double walkHours = s.walkingSeconds / 3600.0;
+            double runHours = s.runningSeconds / 3600.0;
+            return weightKg * (3.5 * walkHours + 9.0 * runHours);
+        }
+        hours = s.elapsedSeconds / 3600.0;
+        // Không có nhận dạng: nhanh hơn 7:00/km coi là chạy, còn lại coi là đi bộ
+        met = !Double.isNaN(s.averagePace) && s.averagePace < 420 ? 9.0 : 3.5;
+        return weightKg * met * hours;
     }
 
     private static String formatTime(long seconds) {

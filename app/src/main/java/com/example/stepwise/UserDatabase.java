@@ -60,6 +60,17 @@ final class UserDatabase {
         return database().getReference(".info/connected");
     }
 
+    static DatabaseReference userRoot(FirebaseAuth auth, String uid) {
+        if (!ownsProfile(auth, uid)) {
+            throw new IllegalStateException("No active session");
+        }
+        return database().getReference("users").child(uid);
+    }
+
+    static DatabaseReference serverTimeOffset() {
+        return database().getReference(".info/serverTimeOffset");
+    }
+
     static Task<Void> createProfile(FirebaseAuth auth, String uid, Map<String, Object> fields) {
         if (!ownsProfile(auth, uid)) {
             return Tasks.forException(new IllegalStateException("No active session"));
@@ -88,6 +99,62 @@ final class UserDatabase {
             }
         }, false);
         return result.getTask();
+    }
+
+    static Task<Void> updateProfile(FirebaseAuth auth, String uid, Map<String, Object> fields) {
+        if (!ownsProfile(auth, uid)) {
+            return Tasks.forException(new IllegalStateException("No active session"));
+        }
+        TaskCompletionSource<Void> result = new TaskCompletionSource<>();
+        profile(database(), uid).updateChildren(fields, (error, reference) -> {
+            if (error != null) {
+                result.setException(new DatabaseFailure(error.getCode()));
+            } else {
+                result.setResult(null);
+            }
+        });
+        return result.getTask();
+    }
+
+    /** Xóa các nhánh dữ liệu của chính người dùng bằng một thao tác duy nhất. */
+    static Task<Void> deleteBranches(FirebaseAuth auth, String uid, java.util.List<String> branches) {
+        if (!ownsProfile(auth, uid)) {
+            return Tasks.forException(new IllegalStateException("No active session"));
+        }
+        Map<String, Object> updates = new HashMap<>();
+        for (String branch : branches) {
+            if ("runs".equals(branch) || "steps".equals(branch) || "goals".equals(branch)
+                    || "reviews".equals(branch) || "profile".equals(branch)) {
+                updates.put(branch, null);
+            }
+        }
+        if (updates.isEmpty()) {
+            return Tasks.forException(new IllegalArgumentException("Nothing to delete"));
+        }
+        return database().getReference("users").child(uid).updateChildren(updates);
+    }
+
+    /** Ghi đơn vị hiển thị vào hồ sơ, chỉ khi hồ sơ đã tồn tại (không tạo hồ sơ rỗng). */
+    static void setDisplayUnit(FirebaseAuth auth, String uid, String unit) {
+        if (!ownsProfile(auth, uid)) {
+            return;
+        }
+        profile(database(), uid).runTransaction(new Transaction.Handler() {
+            @NonNull
+            @Override
+            public Transaction.Result doTransaction(@NonNull MutableData current) {
+                if (current.getValue() == null) {
+                    return Transaction.abort();
+                }
+                current.child("displayUnit").setValue(unit);
+                return Transaction.success(current);
+            }
+
+            @Override
+            public void onComplete(DatabaseError error, boolean committed, DataSnapshot snapshot) {
+                // Lựa chọn đã lưu ở máy, lỗi ghi lên hồ sơ không làm mất lựa chọn
+            }
+        }, false);
     }
 
     static Task<DataSnapshot> readSteps(FirebaseAuth auth, String uid, String day) {

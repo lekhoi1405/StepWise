@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/summary_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_16">
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/summary_period"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:singleSelection="true"
+        app:selectionRequired="true"
+        app:checkedButton="@id/summary_day">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/summary_day"
+            style="@style/Widget.StepWise.Button.Secondary"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="@string/summary_day" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/summary_week"
+            style="@style/Widget.StepWise.Button.Secondary"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="@string/summary_week" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/summary_month"
+            style="@style/Widget.StepWise.Button.Secondary"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="@string/summary_month" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/summary_previous"
+            style="@style/Widget.StepWise.Button.Secondary"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/summary_previous" />
+        <TextView android:id="@+id/summary_range"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:gravity="center"
+            android:textAppearance="@style/TextAppearance.StepWise.Label" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/summary_filter"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/history_filter" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/summary_export"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/history_export" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/summary_next"
+            style="@style/Widget.StepWise.Button.Secondary"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/summary_next" />
+    </LinearLayout>
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.StepWise.Card"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="@dimen/space_16">
+            <TextView android:id="@+id/summary_metrics" android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.StepWise.Body" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8" android:text="@string/summary_note"
+                android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/summary_chart_card"
+        style="@style/Widget.StepWise.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_16">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/chart_title"
+                android:textAppearance="@style/TextAppearance.StepWise.Label" />
+            <TextView
+                android:id="@+id/summary_chart_caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+            <com.example.stepwise.BarChartView
+                android:id="@+id/summary_chart"
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:layout_marginTop="@dimen/space_8" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/chart_note"
+                android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/summary_retry"
+        style="@style/Widget.StepWise.Button.Secondary"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/retry" android:visibility="gone" />
+</LinearLayout>

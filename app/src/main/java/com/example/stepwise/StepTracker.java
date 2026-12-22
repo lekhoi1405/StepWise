@@ -53,6 +53,7 @@ final class StepTracker implements SensorEventListener {
     private long latestSensor = -1;
     private long detectorSteps;
     private long readBlockedUntil;
+    private Double strideMeters;
 
     StepTracker(Context context, ViewStepwiseStepsBinding views, Runnable onAllowClicked) {
         this.context = context;
@@ -72,6 +73,13 @@ final class StepTracker implements SensorEventListener {
         stop();
         this.auth = auth;
         this.uid = uid;
+        int reqGen = generation;
+        UserDatabase.userRoot(auth, uid).child("profile").get().addOnSuccessListener(snap -> {
+            if (reqGen == generation) {
+                strideMeters = ProfileInput.effectiveStrideMeters(snap);
+                if (record != null) showCount();
+            }
+        });
         views.getRoot().setVisibility(View.VISIBLE);
         if (!hasPermission(context)) {
             showMessage(R.string.steps_permission_needed, true);
@@ -125,6 +133,7 @@ final class StepTracker implements SensorEventListener {
         dirty = false;
         latestSensor = -1;
         detectorSteps = 0;
+        strideMeters = null;
         views.stepsValue.setText(null);
         views.getRoot().setVisibility(View.GONE);
     }
@@ -233,9 +242,16 @@ final class StepTracker implements SensorEventListener {
         views.stepsProgress.setVisibility(View.GONE);
         views.stepsAllow.setVisibility(View.GONE);
         views.stepsValue.setVisibility(View.VISIBLE);
-        views.stepsValue.setText(
-                NumberFormat.getIntegerInstance().format(record.stepCount + detectorSteps));
-        views.stepsNote.setText(R.string.steps_note);
+        long totalSteps = record.stepCount + detectorSteps;
+        views.stepsValue.setText(NumberFormat.getIntegerInstance().format(totalSteps));
+        if (strideMeters != null) {
+            double estMeters = totalSteps * strideMeters;
+            String estDist = Units.distance(estMeters, Units.isMile(context));
+            views.stepsNote.setText(context.getString(R.string.steps_note)
+                    + "\nQuãng đường ước tính từ bước: ~" + estDist);
+        } else {
+            views.stepsNote.setText(R.string.steps_note);
+        }
     }
 
     private void showMessage(int message, boolean allowButton) {
