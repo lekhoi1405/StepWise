@@ -187,4 +187,6 @@
     <string name="run_cancel_keep">Tiếp tục chạy</string>
     <string name="profile_edit_title">Sửa hồ sơ</string>
     <string name="profile_open">Hồ sơ của tôi</string>
+    <string name="profile_bmi">BMI tham khảo: %1$s. Chỉ để tham khảo, không dùng để kết luận về sức khỏe.</string>
+    <string name="dash_goal_reached">Bạn đã đạt mục tiêu bước hôm nay.</string>
 </resources>

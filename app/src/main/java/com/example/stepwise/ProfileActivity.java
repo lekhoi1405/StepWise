@@ -10,6 +10,8 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import java.text.DecimalFormat;
+import android.text.Editable;
+import android.text.TextWatcher;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -98,6 +100,22 @@ public final class ProfileActivity extends AppCompatActivity {
         }
         connectionStatus = UserDatabase.connectionStatus();
         configureFields();
+        TextWatcher bmiWatcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                updateBmi();
+            }
+        };
+        binding.height.addTextChangedListener(bmiWatcher);
+        binding.weight.addTextChangedListener(bmiWatcher);
         binding.profileToolbar.setNavigationOnClickListener(view -> cancelSetup());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

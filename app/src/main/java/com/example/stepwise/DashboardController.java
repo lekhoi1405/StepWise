@@ -121,6 +121,7 @@ final class DashboardController {
         }
         long percent = Math.round(steps / target * 100);
         views.dashRing.setProgressCompat((int) Math.min(100, percent), true); // vòng tối đa 100%, chữ giữ số thật
+        views.dashProgressNote.setText(percent >= 100 ? R.string.dash_goal_reached : R.string.steps_note);
         views.dashProgressText.setText(context.getString(R.string.dash_goal_progress,
                 nf.format(Math.round(steps)), nf.format(Math.round(target)), percent));
     }
