@@ -103,6 +103,15 @@
                     android:layout_marginTop="@dimen/space_16"
                     android:text="@string/settings_delete" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings_delete_account"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Xóa vĩnh viễn tài khoản"
+                    android:textColor="?attr/colorError" />
+
                 <TextView
                     android:id="@+id/settings_status"
                     android:layout_width="match_parent"

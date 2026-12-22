@@ -91,6 +91,10 @@ dependencies {
     }
     implementation("com.google.android.gms:play-services-location:21.4.0")
 
+    // Thời tiết (INT-01, INT-02)
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)

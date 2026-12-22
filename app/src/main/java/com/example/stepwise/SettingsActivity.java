@@ -43,6 +43,7 @@ public class SettingsActivity extends AppCompatActivity {
             UserDatabase.setDisplayUnit(auth, uid, unit);
         });
         binding.settingsDelete.setOnClickListener(view -> chooseData());
+        binding.settingsDeleteAccount.setOnClickListener(view -> confirmDeleteAccount());
         binding.settingsBack.setOnClickListener(view -> finish());
     }
 
@@ -108,6 +109,75 @@ public class SettingsActivity extends AppCompatActivity {
                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK));
                 finish();
             }
+        });
+    }
+    private void confirmDeleteAccount() {
+        TrackingService.Snapshot snapshot = TrackingService.lastSnapshot();
+        if (snapshot != null && snapshot.running) {
+            binding.settingsStatus.setText(R.string.settings_delete_busy);
+            return;
+        }
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null || !uid.equals(user.getUid())) {
+            return;
+        }
+        // Kiểm tra phiên đăng nhập có mới không (trong 5 phút) để tránh lỗi đòi xác thực lại sau khi đã xóa DB
+        long lastSignIn = user.getMetadata() == null ? 0 : user.getMetadata().getLastSignInTimestamp();
+        if (System.currentTimeMillis() - lastSignIn > 5 * 60 * 1000L) {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle("Cần xác thực lại")
+                    .setMessage("Để bảo mật, vui lòng đăng xuất rồi đăng nhập lại trước khi xóa tài khoản.")
+                    .setPositiveButton("Đăng xuất ngay", (d, w) -> {
+                        AiChatSession.clear();
+                        auth.signOut();
+                        LoginViewModel.clearCredentials(this);
+                        startActivity(LoginActivity.newTask(this));
+                        finish();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Xóa vĩnh viễn tài khoản")
+                .setMessage("Toàn bộ dữ liệu buổi chạy, bước chân, mục tiêu và tài khoản sẽ bị xóa vĩnh viễn. Bạn có chắc không?")
+                .setPositiveButton("Xóa tài khoản", (d, w) -> performDeleteAccount(user))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void performDeleteAccount(FirebaseUser user) {
+        binding.settingsDelete.setEnabled(false);
+        binding.settingsDeleteAccount.setEnabled(false);
+        binding.settingsStatus.setText("Đang xóa dữ liệu và tài khoản...");
+        // 1. Xóa nhánh dữ liệu users/{uid} trước
+        UserDatabase.userRoot(auth, uid).removeValue().addOnCompleteListener(dbTask -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (!dbTask.isSuccessful()) {
+                binding.settingsDelete.setEnabled(true);
+                binding.settingsDeleteAccount.setEnabled(true);
+                binding.settingsStatus.setText("Không xóa được dữ liệu, vui lòng thử lại.");
+                return;
+            }
+            // 2. Xóa tài khoản trên Firebase Auth
+            user.delete().addOnCompleteListener(authTask -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (authTask.isSuccessful()) {
+                    AiChatSession.clear();
+                    LoginViewModel.clearCredentials(this);
+                    Toast.makeText(this, "Đã xóa tài khoản thành công.", Toast.LENGTH_SHORT).show();
+                    startActivity(LoginActivity.newTask(this));
+                    finish();
+                } else {
+                    binding.settingsDelete.setEnabled(true);
+                    binding.settingsDeleteAccount.setEnabled(true);
+                    if (authTask.getException() instanceof com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException) {
+                        binding.settingsStatus.setText("Phiên đăng nhập đã cũ. Hãy đăng xuất và đăng nhập lại để hoàn tất xóa tài khoản.");
+                    } else {
+                        binding.settingsStatus.setText("Không xóa được tài khoản Auth, vui lòng thử lại.");
+                    }
+                }
+            });
         });
     }
 }

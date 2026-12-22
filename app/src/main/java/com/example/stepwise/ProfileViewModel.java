@@ -38,6 +38,12 @@ public final class ProfileViewModel extends ViewModel {
                 return;
             }
             if (task.isSuccessful()) {
+                Object weight = fields.get("weightKg");
+                if (weight instanceof Number) {
+                    String today = java.time.LocalDate.now(GoalHistory.ZONE).toString();
+                    UserDatabase.userRoot(auth, uid)
+                            .child("weightHistory").child(today).setValue(weight);
+                }
                 state.setValue(State.SAVED);
             } else if (task.getException() instanceof UserDatabase.DatabaseFailure) {
                 int code = ((UserDatabase.DatabaseFailure) task.getException()).code;

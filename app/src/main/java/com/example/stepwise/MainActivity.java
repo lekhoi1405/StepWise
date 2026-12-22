@@ -97,6 +97,8 @@ public class MainActivity extends AppCompatActivity {
         });
         binding.openSettings.setOnClickListener(view ->
                 startActivity(new Intent(this, SettingsActivity.class)));
+        binding.openWeather.setOnClickListener(view ->
+                startActivity(new Intent(this, WeatherActivity.class)));
     }
 
     @Override

@@ -118,6 +118,13 @@
                 android:layout_marginTop="@dimen/space_8"
                 android:text="@string/settings_title" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_weather"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Thời tiết &amp; Giờ chạy" />
+
             <TextView
                 android:id="@+id/about_text"
                 android:layout_width="match_parent"
