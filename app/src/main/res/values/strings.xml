@@ -155,4 +155,19 @@
     <string name="summary_calories_value">%1$s kcal</string>
     <string name="summary_between">%1$s – %2$s</string>
     <string name="goal_calories_partial">Chỉ gồm calo ước tính của các buổi chạy đã lưu.</string>
+    <string name="review_title">Nhận xét hôm nay</string>
+    <string name="review_loading">Đang tạo nhận xét…</string>
+    <string name="review_failed">Chưa tạo được nhận xét.</string>
+    <string name="review_source_rule">Nguồn: luật. Nhận xét tự động theo quy tắc, chỉ mang tính gợi ý và không thay thế tư vấn y tế.</string>
+    <string name="dash_greeting_morning">Chào buổi sáng</string>
+    <string name="dash_greeting_afternoon">Chào buổi chiều</string>
+    <string name="dash_greeting_evening">Chào buổi tối</string>
+    <string name="dash_loading">Đang tải số liệu hôm nay…</string>
+    <string name="dash_error">Chưa đọc được số liệu hôm nay.</string>
+    <string name="dash_goal_none">Chưa đặt mục tiêu bước. Mở Mục tiêu để đặt.</string>
+    <string name="dash_goal_nodata">Mục tiêu %1$s bước. Chưa có số bước hôm nay.</string>
+    <string name="dash_goal_progress">%1$s / %2$s bước (%3$d%%)</string>
+    <string name="dash_label_distance">Quãng đường hôm nay</string>
+    <string name="dash_label_calories">Calo hôm nay</string>
+    <string name="about_text">StepWise %1$s. Số liệu lấy từ cảm biến bước, GPS và thông tin bạn nhập. Mọi con số đều là ước tính và không thay thế tư vấn y tế.</string>
 </resources>

@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.content.pm.PackageManager;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -34,6 +35,8 @@ public class MainActivity extends AppCompatActivity {
     private boolean started;
     private boolean leaving;
     private StepTracker stepTracker;
+    private ReviewController reviewController;
+    private DashboardController dashboardController;
     private final ActivityResultLauncher<String> activityRecognitionPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) {
@@ -72,6 +75,15 @@ public class MainActivity extends AppCompatActivity {
         }
         stepTracker = new StepTracker(this, binding.stepsPanel,
                 () -> activityRecognitionPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION));
+        reviewController = new ReviewController(binding.reviewPanel);
+        dashboardController = new DashboardController(this, binding.dashboardPanel);
+        String version = "1.0";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException ignored) {
+            // giữ phiên bản mặc định
+        }
+        binding.aboutText.setText(getString(R.string.about_text, version));
         binding.startRun.setOnClickListener(view -> startActivity(new Intent(this, TrackActivity.class)));
         binding.openGoals.setOnClickListener(view -> startActivity(new Intent(this, GoalActivity.class)));
         binding.openHistory.setOnClickListener(view -> startActivity(new Intent(this, HistoryActivity.class)));
@@ -153,6 +165,8 @@ public class MainActivity extends AppCompatActivity {
             binding.startRun.setVisibility(View.VISIBLE);
             binding.openGoals.setVisibility(View.VISIBLE);
             binding.openHistory.setVisibility(View.VISIBLE);
+            reviewController.start(auth, uid);
+            dashboardController.start(auth, uid);
         }
     }
 
@@ -203,10 +217,17 @@ public class MainActivity extends AppCompatActivity {
         }
         panel.profileProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
         panel.retryProfile.setVisibility(canRetry ? View.VISIBLE : View.GONE);
+        panel.getRoot().setVisibility(message == 0 ? View.GONE : View.VISIBLE);
         binding.getRoot().setVisibility(View.VISIBLE);
     }
 
     private void stopViewingSession() {
+        if (reviewController != null) {
+            reviewController.stop();
+            if (dashboardController != null) {
+                dashboardController.stop();
+            }
+        }
         binding.startRun.setVisibility(View.GONE);
         binding.openGoals.setVisibility(View.GONE);
         binding.openHistory.setVisibility(View.GONE);

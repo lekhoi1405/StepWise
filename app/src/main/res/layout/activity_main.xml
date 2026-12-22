@@ -43,8 +43,24 @@
                 android:layout_marginTop="@dimen/space_24" />
 
             <include
+                android:id="@+id/dashboard_panel"
+                layout="@layout/view_stepwise_dashboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:visibility="gone" />
+
+            <include
                 android:id="@+id/steps_panel"
                 layout="@layout/view_stepwise_steps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/review_panel"
+                layout="@layout/view_stepwise_review"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
@@ -76,6 +92,13 @@
                 android:layout_marginTop="@dimen/space_16"
                 android:text="@string/history_title"
                 android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/about_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_24"
+                android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sign_out"
