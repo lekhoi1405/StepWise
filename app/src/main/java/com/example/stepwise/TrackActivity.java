@@ -60,6 +60,7 @@ public class TrackActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityTrackBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        binding.trackToolbar.setNavigationOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
         binding.trackToggle.setOnClickListener(view -> onToggle());
         binding.trackPause.setOnClickListener(view -> onPauseToggle());
         binding.trackCancel.setOnClickListener(view -> confirmCancel());

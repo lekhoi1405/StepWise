@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     tools:context=".MainActivity">
 
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:fillViewport="true" android:clipToPadding="false"
+        android:layout_marginBottom="@dimen/home_floating_clearance"
+        android:paddingBottom="@dimen/space_16">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -29,11 +35,9 @@
 
             <include layout="@layout/view_stepwise_wordmark" />
 
-            <include
-                layout="@layout/view_stepwise_runner_hero"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/runner_hero_height"
-                android:layout_marginTop="@dimen/space_24" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8" android:text="@string/startup_subtitle"
+                android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
 
             <include
                 android:id="@+id/status_panel"
@@ -41,6 +45,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_24" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/start_run"
+                style="@style/Widget.StepWise.Button.HomePrimary"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_24" android:text="@string/run_start"
+                android:visibility="gone" app:icon="@drawable/ic_stepwise_start"
+                app:iconGravity="textStart" />
 
             <include
                 android:id="@+id/dashboard_panel"
@@ -58,72 +70,60 @@
                 android:layout_marginTop="@dimen/space_16"
                 android:visibility="gone" />
 
+            <com.google.android.material.chip.ChipGroup
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16" app:singleLine="false"
+                app:chipSpacingHorizontal="@dimen/space_8" app:chipSpacingVertical="@dimen/space_4">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/open_goals"
+                style="@style/Widget.StepWise.Chip.Action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/goals_title"
+                android:visibility="gone" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/open_history"
+                style="@style/Widget.StepWise.Chip.Action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/history_title"
+                android:visibility="gone" />
+            </com.google.android.material.chip.ChipGroup>
+
             <include
                 android:id="@+id/review_panel"
                 layout="@layout/view_stepwise_review"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_16"
+                android:layout_marginTop="@dimen/space_24"
                 android:visibility="gone" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/open_ai_chat"
-                style="@style/Widget.StepWise.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_16"
-                android:text="@string/chat_title"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/start_run"
-                style="@style/Widget.StepWise.Button.Primary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_16"
-                android:text="@string/run_start"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/open_goals"
-                style="@style/Widget.StepWise.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_16"
-                android:text="@string/goals_title"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/open_history"
-                style="@style/Widget.StepWise.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_16"
-                android:text="@string/history_title"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
+            <com.google.android.material.chip.ChipGroup
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16" app:singleLine="false"
+                app:chipSpacingHorizontal="@dimen/space_8" app:chipSpacingVertical="@dimen/space_4">
+            <com.google.android.material.chip.Chip
                 android:id="@+id/open_profile"
-                style="@style/Widget.StepWise.Button.Secondary"
-                android:layout_width="match_parent"
+                style="@style/Widget.StepWise.Chip.Action"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_8"
                 android:text="@string/profile_open" />
 
-            <com.google.android.material.button.MaterialButton
+            <com.google.android.material.chip.Chip
                 android:id="@+id/open_settings"
-                style="@style/Widget.StepWise.Button.Secondary"
-                android:layout_width="match_parent"
+                style="@style/Widget.StepWise.Chip.Action"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_8"
                 android:text="@string/settings_title" />
 
-            <com.google.android.material.button.MaterialButton
+            <com.google.android.material.chip.Chip
                 android:id="@+id/open_weather"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
+                style="@style/Widget.StepWise.Chip.Action"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Thời tiết &amp; Giờ chạy" />
+                android:text="@string/home_weather" />
+            </com.google.android.material.chip.ChipGroup>
 
             <TextView
                 android:id="@+id/about_text"
@@ -141,4 +141,17 @@
                 android:text="@string/sign_out" />
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
-</ScrollView>
+    </ScrollView>
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/open_ai_chat"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end" android:layout_margin="@dimen/home_chat_margin"
+        android:contentDescription="@string/chat_title" android:visibility="gone"
+        app:backgroundTint="?attr/colorPrimary" app:fabSize="normal"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.StepWise.Chat"
+        app:srcCompat="@drawable/ic_stepwise_chat" app:tint="?attr/colorOnPrimary" />
+    </FrameLayout>
+    <include layout="@layout/view_stepwise_navigation" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

@@ -108,6 +108,8 @@ public final class GoalActivity extends AppCompatActivity {
         if (user == null) { finish(); return; }
         uid = user.getUid();
         saveState = new ViewModelProvider(this).get(SaveState.class);
+        MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_goals,
+                false, () -> saveState.pending);
         saveState.changes.observe(this, ignored -> render());
         binding.goalsToolbar.setNavigationOnClickListener(v -> finish());
         binding.goalsRetry.setOnClickListener(v -> reload());

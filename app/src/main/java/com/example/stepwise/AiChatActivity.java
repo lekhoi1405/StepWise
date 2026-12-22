@@ -71,9 +71,16 @@ public final class AiChatActivity extends AppCompatActivity {
         int spacing = getResources().getDimensionPixelSize(R.dimen.space_16);
         for (AiChatSession.Message message : AiChatSession.messages) {
             TextView text = new TextView(this);
-            text.setTextAppearance(R.style.TextAppearance_StepWise_Body_Secondary);
+            text.setTextAppearance(R.style.TextAppearance_StepWise_Body);
             text.setText(getString(message.user ? R.string.chat_you : R.string.chat_ai, message.text));
-            text.setPadding(0, 0, 0, spacing);
+            int bubblePadding = getResources().getDimensionPixelSize(R.dimen.space_16);
+            text.setPadding(bubblePadding, bubblePadding, bubblePadding, bubblePadding);
+            text.setBackgroundResource(message.user ? R.drawable.stepwise_chat_user : R.drawable.stepwise_chat_ai);
+            android.widget.LinearLayout.LayoutParams bubble = new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+            bubble.bottomMargin = spacing;
+            text.setLayoutParams(bubble);
             binding.chatMessages.addView(text);
             if (message.goal) {
                 TextView note = new TextView(this);

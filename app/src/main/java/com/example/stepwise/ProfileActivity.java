@@ -98,6 +98,11 @@ public final class ProfileActivity extends AppCompatActivity {
             returnToLogin(false);
             return;
         }
+        if (editMode) {
+            findViewById(R.id.bottom_navigation).setVisibility(View.VISIBLE);
+            MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_profile,
+                    true, () -> profile.saving());
+        }
         connectionStatus = UserDatabase.connectionStatus();
         configureFields();
         TextWatcher bmiWatcher = new TextWatcher() {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.StepWise.Card"
+    style="@style/Widget.StepWise.Card.Hero"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -31,8 +31,8 @@
                 android:layout_height="wrap_content"
                 android:indeterminate="false"
                 android:max="100"
-                app:indicatorSize="72dp"
-                app:trackThickness="8dp" />
+                app:indicatorSize="@dimen/home_progress_size"
+                app:trackThickness="@dimen/space_8" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -60,20 +60,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_16"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="@string/dash_label_distance"
                 android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
 
             <TextView
                 android:id="@+id/dash_distance"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="end"
                 android:textAppearance="@style/TextAppearance.StepWise.Section" />
         </LinearLayout>
 
@@ -81,20 +79,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_8"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="@string/dash_label_calories"
                 android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
 
             <TextView
                 android:id="@+id/dash_calories"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="end"
                 android:textAppearance="@style/TextAppearance.StepWise.Section" />
         </LinearLayout>
         <TextView android:id="@+id/dash_step_distance" android:layout_width="match_parent"

@@ -12,6 +12,8 @@ APK hiện có Login, Main và biểu mẫu hồ sơ lần đầu. Các khung d�
 
 ## Điều hướng đã chốt
 
+Cập nhật theo yêu cầu thiết kế lại: thanh điều hướng bốn mục Trang chủ, Mục tiêu, Lịch sử và Hồ sơ hiển thị trên các màn hình chính sau khi đã có hồ sơ. Màn hồ sơ lần đầu tiếp tục là luồng thiết lập riêng. Nút chat nổi chỉ nằm trên Trang chủ; các màn hình chạy, chat, thời tiết và cài đặt giữ điều hướng quay lại riêng. Bản vẽ cũ ở bên dưới phản ánh phương án ba mục trước đó.
+
 ```mermaid
 flowchart TD
     Login["Login · 02A / 02B"] --> Check["Main · kiểm tra hồ sơ"]

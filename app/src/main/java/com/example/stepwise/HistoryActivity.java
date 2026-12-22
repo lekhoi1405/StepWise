@@ -101,6 +101,7 @@ public final class HistoryActivity extends AppCompatActivity {
             return;
         }
         uid = user.getUid();
+        MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_history, false, null);
         if (savedInstanceState != null && uid.equals(savedInstanceState.getString("owner"))) {
             selectedRunId = savedInstanceState.getString("selectedRun");
             try {

@@ -6,6 +6,9 @@
     <dimen name="space_16">16dp</dimen>
     <dimen name="space_24">24dp</dimen>
     <dimen name="space_32">32dp</dimen>
+    <dimen name="home_floating_clearance">88dp</dimen>
+    <dimen name="home_chat_margin">16dp</dimen>
+    <dimen name="home_progress_size">72dp</dimen>
     <dimen name="screen_margin_horizontal">@dimen/space_16</dimen>
     <dimen name="screen_margin_vertical">@dimen/space_24</dimen>
     <dimen name="screen_content_max_width">480dp</dimen>

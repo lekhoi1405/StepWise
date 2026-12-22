@@ -63,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         binding.getRoot().setVisibility(View.INVISIBLE);
         setContentView(binding.getRoot());
+        MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_home, false, null);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets safeArea = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
@@ -178,6 +179,7 @@ public class MainActivity extends AppCompatActivity {
             binding.openGoals.setVisibility(View.VISIBLE);
             binding.openHistory.setVisibility(View.VISIBLE);
             binding.openAiChat.setVisibility(View.VISIBLE);
+            findViewById(R.id.bottom_navigation).setVisibility(View.VISIBLE);
             reviewController.start(auth, uid);
             dashboardController.start(auth, uid);
         }
@@ -245,6 +247,7 @@ public class MainActivity extends AppCompatActivity {
         binding.openGoals.setVisibility(View.GONE);
         binding.openHistory.setVisibility(View.GONE);
         binding.openAiChat.setVisibility(View.GONE);
+        findViewById(R.id.bottom_navigation).setVisibility(View.GONE);
         if (stepTracker != null) {
             stepTracker.stop();
         }

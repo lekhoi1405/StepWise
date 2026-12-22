@@ -12,12 +12,11 @@
         android:orientation="vertical"
         android:padding="@dimen/space_24">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_title"
-            android:textAppearance="@style/TextAppearance.StepWise.Title" />
-
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/settings_toolbar" style="@style/Widget.StepWise.Toolbar"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:title="@string/settings_title" app:navigationIcon="@drawable/ic_stepwise_back"
+            app:navigationContentDescription="@string/settings_back" />
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.StepWise.Card"
             android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -125,7 +124,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/settings_delete_account"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.StepWise.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
