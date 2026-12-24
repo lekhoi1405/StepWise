@@ -12,8 +12,7 @@
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
         android:fillViewport="true" android:clipToPadding="false"
-        android:layout_marginBottom="@dimen/home_floating_clearance"
-        android:paddingBottom="@dimen/space_16">
+        android:paddingBottom="@dimen/home_floating_clearance">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -34,11 +33,6 @@
             app:layout_constraintWidth_max="@dimen/screen_content_max_width">
 
             <include layout="@layout/view_stepwise_wordmark" />
-
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_8" android:text="@string/startup_subtitle"
-                android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
-
             <include
                 android:id="@+id/status_panel"
                 layout="@layout/view_stepwise_status"
@@ -71,6 +65,7 @@
                 android:visibility="gone" />
 
             <com.google.android.material.chip.ChipGroup
+                android:visibility="gone"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16" app:singleLine="false"
                 app:chipSpacingHorizontal="@dimen/space_8" app:chipSpacingVertical="@dimen/space_4">
@@ -104,6 +99,7 @@
                 android:layout_marginTop="@dimen/space_16" app:singleLine="false"
                 app:chipSpacingHorizontal="@dimen/space_8" app:chipSpacingVertical="@dimen/space_4">
             <com.google.android.material.chip.Chip
+                android:visibility="gone"
                 android:id="@+id/open_profile"
                 style="@style/Widget.StepWise.Chip.Action"
                 android:layout_width="wrap_content"
