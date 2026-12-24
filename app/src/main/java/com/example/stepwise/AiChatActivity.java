@@ -28,7 +28,7 @@ public final class AiChatActivity extends AppCompatActivity {
         binding = ActivityAiChatBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
-            androidx.core.graphics.Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            androidx.core.graphics.Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
             return insets;
         });

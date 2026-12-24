@@ -73,6 +73,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.StepWise.Section" />
+
+            <TextView
+                android:id="@+id/dash_suggestion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/dash_set_goal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Đặt làm mục tiêu" />
         </LinearLayout>
 
         <LinearLayout
@@ -97,8 +108,9 @@
             android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8"
             android:text="@string/stride_distance_missing"
             android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_16" android:text="@string/dashboard_streak_unavailable"
+        <TextView android:id="@+id/dash_streak"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
             android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_24" android:text="@string/dash_week_chart"

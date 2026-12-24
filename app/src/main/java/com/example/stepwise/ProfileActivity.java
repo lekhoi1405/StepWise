@@ -99,6 +99,7 @@ public final class ProfileActivity extends AppCompatActivity {
             return;
         }
         if (editMode) {
+            binding.profileSignOut.setVisibility(View.GONE);
             findViewById(R.id.bottom_navigation).setVisibility(View.VISIBLE);
             MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_profile,
                     true, () -> profile.saving());

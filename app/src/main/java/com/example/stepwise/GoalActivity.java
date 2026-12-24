@@ -353,10 +353,26 @@ public final class GoalActivity extends AppCompatActivity {
         card.goalInputLayout.setEnabled(!legacy);
         card.goalSave.setEnabled(!legacy);
         if (index == 0 && current == null && card.goalInput.getText().length() == 0) {
-            String level = data.child("profile").child("activityLevel").getValue(String.class);
-            if ("low".equals(level)) card.goalInput.setText("5000");
-            if ("moderate".equals(level)) card.goalInput.setText("7000");
-            if ("high".equals(level)) card.goalInput.setText("9000");
+            double total = 0;
+            int days = 0;
+            for (int i = 1; i <= 7; i++) {
+                Number steps = number(data.child("steps").child(day.minusDays(i).toString())
+                        .child("stepCount").getValue());
+                if (steps != null && steps.longValue() > 0) {
+                    total += steps.doubleValue();
+                    days++;
+                }
+            }
+            if (days >= ReviewLogic.MIN_DAYS) {
+                long target = Math.round(total / days * 1.1 / 100) * 100;
+                target = Math.max(1000, Math.min(target, 12000));
+                card.goalInput.setText(String.valueOf(target));
+            } else {
+                String level = data.child("profile").child("activityLevel").getValue(String.class);
+                if ("low".equals(level)) card.goalInput.setText("5000");
+                if ("moderate".equals(level)) card.goalInput.setText("7000");
+                if ("high".equals(level)) card.goalInput.setText("9000");
+            }
         }
         card.goalProgress.setText(progress(index, day));
     }
@@ -428,8 +444,11 @@ public final class GoalActivity extends AppCompatActivity {
                     optionalNumber(run.child("distanceMeters")), optionalNumber(run.child("estimatedCalories")),
                     optionalNumber(run.child("stepCount"))));
         }
+        Double stride = optionalNumber(data.child("profile").child("strideMeters"));
+        Double height = optionalNumber(data.child("profile").child("heightCm"));
+        if (stride == null && height != null) stride = height * 0.415 / 100;
         return PeriodSummary.calculate(range, runs, steps, PeriodSummary.Source.READY,
-                PeriodSummary.Source.READY, null, false);
+                PeriodSummary.Source.READY, stride, true);
     }
 
     private static WeeklyGoalHistory weeklyHistory(DataSnapshot node, String metric, LocalDate day) {
@@ -482,6 +501,7 @@ public final class GoalActivity extends AppCompatActivity {
     private void saveWeekly(int index) {
         String raw = weeklyCards[index].goalInput.getText().toString().trim();
         char decimal = DecimalFormatSymbols.getInstance().getDecimalSeparator();
+        raw = raw.replace(',', decimal).replace('.', decimal);
         String separator = java.util.regex.Pattern.quote(String.valueOf(decimal));
         if (!raw.matches(index == 0 ? "[0-9]+" : "[0-9]+(" + separator + "[0-9]+)?")) {
             weeklyCards[index].goalInputLayout.setError(getString(R.string.goal_invalid));
@@ -565,6 +585,7 @@ public final class GoalActivity extends AppCompatActivity {
     private void save(int index) {
         String raw = cards[index].goalInput.getText().toString().trim();
         char decimal = DecimalFormatSymbols.getInstance().getDecimalSeparator();
+        raw = raw.replace(',', decimal).replace('.', decimal);
         String separator = java.util.regex.Pattern.quote(String.valueOf(decimal));
         if (!raw.matches(index == 0 ? "[0-9]+" : "[0-9]+(" + separator + "[0-9]+)?")) {
             cards[index].goalInputLayout.setError(getString(R.string.goal_invalid));

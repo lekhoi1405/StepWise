@@ -66,6 +66,10 @@ public class SettingsActivity extends AppCompatActivity {
         });
         binding.settingsReminderTime.setOnClickListener(view -> chooseReminderTime());
         binding.settingsUnit.check(Units.isMile(this) ? R.id.unit_mile : R.id.unit_km);
+        android.content.SharedPreferences ai = getSharedPreferences("ai", MODE_PRIVATE);
+        binding.settingsAi.setChecked(ai.getBoolean(uid, false));
+        binding.settingsAi.setOnCheckedChangeListener((button, checked) ->
+                ai.edit().putBoolean(uid, checked).apply());
         binding.settingsUnit.addOnButtonCheckedListener((group, id, checked) -> {
             if (!checked) {
                 return;
@@ -230,9 +234,26 @@ public class SettingsActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Xóa vĩnh viễn tài khoản")
                 .setMessage("Toàn bộ dữ liệu buổi chạy, bước chân, mục tiêu và tài khoản sẽ bị xóa vĩnh viễn. Bạn có chắc không?")
-                .setPositiveButton("Xóa tài khoản", (d, w) -> performDeleteAccount(user))
+                .setPositiveButton("Xóa tài khoản", (d, w) -> deleteIfOnline(user))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void deleteIfOnline(FirebaseUser user) {
+        UserDatabase.connectionStatus().addListenerForSingleValueEvent(
+                new com.google.firebase.database.ValueEventListener() {
+                    @Override
+                    public void onDataChange(@androidx.annotation.NonNull com.google.firebase.database.DataSnapshot s) {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (Boolean.TRUE.equals(s.getValue(Boolean.class))) performDeleteAccount(user);
+                        else binding.settingsStatus.setText("Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.");
+                    }
+
+                    @Override
+                    public void onCancelled(@androidx.annotation.NonNull com.google.firebase.database.DatabaseError e) {
+                        binding.settingsStatus.setText("Không kiểm tra được kết nối, vui lòng thử lại.");
+                    }
+                });
     }
 
     private void performDeleteAccount(FirebaseUser user) {
@@ -253,6 +274,7 @@ public class SettingsActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) return;
                 if (authTask.isSuccessful()) {
                     AiChatSession.clear();
+                    ReminderManager.cancel(this);
                     LoginViewModel.clearCredentials(this);
                     Toast.makeText(this, "Đã xóa tài khoản thành công.", Toast.LENGTH_SHORT).show();
                     startActivity(LoginActivity.newTask(this));

@@ -125,7 +125,7 @@ public class TrackingService extends Service implements SensorEventListener {
             stillStreak = currentActivity == 0 && !paused ? stillStreak + 1 : 0;
             boolean blockDrift = getSharedPreferences("run", MODE_PRIVATE)
                     .getBoolean("drift_filter", true);
-            if (blockDrift && stillStreak >= 15) {
+            if (blockDrift && metrics.distanceMeters() > 0 && stillStreak >= 15) {
                 autoPaused = true;
                 pauseRun();
             }
@@ -355,14 +355,15 @@ public class TrackingService extends Service implements SensorEventListener {
                     if (accuracy <= 30f) {
                         lastFixElapsed = SystemClock.elapsedRealtime(); // còn nhận được vị trí đủ chính xác
                     }
-                    if (hasFix && stillStreak >= 5) {
-                        continue; // đứng yên từ 5 giây trở lên thì bỏ qua điểm GPS
+                    if (hasFix && stillStreak >= 5 && getSharedPreferences("run", MODE_PRIVATE)
+                            .getBoolean("drift_filter", true)) {
+                        continue;
                     }
                     double before = metrics.distanceMeters();
                     boolean blockDrift = getSharedPreferences("run", MODE_PRIVATE)
                             .getBoolean("drift_filter", true);
-                    if (blockDrift && currentActivity == 0 && stillStreak >= 3) {
-                        return;
+                    if (hasFix && blockDrift && currentActivity == 0 && stillStreak >= 3) {
+                        continue;
                     }
                     if (metrics.addPoint(location.getLatitude(), location.getLongitude(), accuracy, time)) {
                         hasFix = true;

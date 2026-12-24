@@ -150,10 +150,16 @@ final class AiChatSession {
         JSONObject goal = result.getJSONObject("goal");
         String metric = goal.getString("metric");
         String period = goal.getString("period");
-        GoalProposal proposal = GoalProposal.fromAi(metric, period, goal.getString("unit"), goal.get("value"));
+        double asked = goal.getDouble("value");
+        double limited = limit(metric, period, asked, summary);
+        if (limited < asked) {
+            answer = "Mức AI đề xuất vượt khung an toàn nên đã được điều chỉnh.\n\n"
+                    + context.getString(R.string.chat_partial_data);
+        }
+        GoalProposal proposal = GoalProposal.fromAi(metric, period, goal.getString("unit"), limited);
         if (proposal == null) throw new IllegalArgumentException("Invalid goal");
         String label = "steps".equals(metric) ? "bước" : "distance".equals(metric) ? "km" : "kcal";
-        String value = java.math.BigDecimal.valueOf(((Number) goal.get("value")).doubleValue())
+        String value = java.math.BigDecimal.valueOf(limited)
                 .stripTrailingZeros().toPlainString();
         answer += "\n\n" + context.getString(R.string.chat_proposal_value, value, label);
         LocalDate now = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
@@ -170,6 +176,18 @@ final class AiChatSession {
             answer += "\n" + context.getString(R.string.chat_proposal_unknown_timing);
         }
         return new Message(false, answer, true, proposal);
+    }
+
+    private static double limit(String metric, String period, double value, JSONObject summary) {
+        JSONObject goals = summary.optJSONObject("weekly".equals(period)
+                ? "weekly_goals_steps_meters_kcal" : "active_goals_steps_meters_kcal");
+        double current = goals == null ? 0 : goals.optDouble(metric, 0);
+        if ("distance".equals(metric)) current /= 1000; // mét sang km
+        double max = current > 0 ? current * 1.1
+                : ("steps".equals(metric) ? 9000 : "distance".equals(metric) ? 5 : 400)
+                  * ("weekly".equals(period) ? 7 : 1);
+        double result = Math.min(value, max);
+        return "steps".equals(metric) ? Math.floor(result) : result;
     }
 
     static JSONObject checkedResponse(String response) throws Exception {

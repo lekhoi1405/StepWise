@@ -256,6 +256,7 @@ public class TrackActivity extends AppCompatActivity {
         }
         savedRunId = s.runId;
         if (s.elapsedSeconds < 10) {
+            confirmedRunId = s.runId;
             binding.trackMessage.setText(R.string.run_too_short);
             return;
         }
