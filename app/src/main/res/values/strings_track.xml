@@ -7,7 +7,7 @@
     <string name="stride_invalid">Nhập số dương hữu hạn theo dấu thập phân của thiết bị.</string>
     <string name="stride_estimate_note">Ước tính bằng 0,415 lần chiều cao. Bạn có thể chỉnh trước khi lưu.</string>
     <string name="stride_distance_missing">Ước tính từ bước: chưa đủ dữ liệu.</string>
-    <string name="stride_distance_observed">Ước tính từ bước đã quan sát: %1$s. Có thể gồm bước trong buổi chạy và chưa đủ ngày; không cộng với GPS.</string>
+    <string name="stride_distance_observed">Quãng đường từ số bước đã ghi nhận: %1$s (ước tính).</string>
     <string name="run_summary">Số bước: %1$d\nCalo ước tính: %2$s</string>
     <string name="run_permission_reason">StepWise cần vị trí để đo quãng đường, quyền hoạt động để đếm bước và quyền thông báo để ghi khi tắt màn hình.</string>
     <string name="profile_stride">Chiều dài bước (cm)</string>

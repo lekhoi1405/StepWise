@@ -369,10 +369,25 @@ public final class GoalActivity extends AppCompatActivity {
         card.goalInputLayout.setEnabled(!legacy);
         card.goalSave.setEnabled(!legacy);
         if (index == 0 && current == null && card.goalInput.getText().length() == 0) {
-            String level = data.child("profile").child("activityLevel").getValue(String.class);
-            if ("low".equals(level)) card.goalInput.setText("5000");
-            if ("moderate".equals(level)) card.goalInput.setText("7000");
-            if ("high".equals(level)) card.goalInput.setText("9000");
+            double total = 0;
+            int days = 0;
+            for (int i = 1; i <= 7; i++) {
+                Number steps = number(data.child("steps").child(day.minusDays(i).toString())
+                        .child("stepCount").getValue());
+                if (steps != null && steps.longValue() > 0) {
+                    total += steps.doubleValue();
+                    days++;
+                }
+            }
+            if (days >= ReviewLogic.MIN_DAYS) {
+                long target = Math.round(total / days * 1.1 / 100) * 100;
+                card.goalInput.setText(String.valueOf(Math.max(1000, Math.min(target, 12000))));
+            } else {
+                String level = data.child("profile").child("activityLevel").getValue(String.class);
+                if ("low".equals(level)) card.goalInput.setText("5000");
+                if ("moderate".equals(level)) card.goalInput.setText("7000");
+                if ("high".equals(level)) card.goalInput.setText("9000");
+            }
         }
         card.goalProgress.setText(progress(index, day));
     }

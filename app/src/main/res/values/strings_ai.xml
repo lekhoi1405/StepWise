@@ -10,10 +10,10 @@
     <string name="weekly_goal_bad_data">Không thể xác nhận dữ liệu mục tiêu tuần; dữ liệu cũ được giữ nguyên.</string>
     <string name="weekly_goal_delete_confirm">Xóa mục tiêu tuần có hiệu lực ngay. Lịch sử và dữ liệu vận động được giữ nguyên.</string>
     <string name="weekly_goal_delete">Xóa mục tiêu tuần</string>
-    <string name="goal_observation_notice">Chuỗi ngày và thông báo đạt mục tiêu chưa khả dụng vì chưa xác nhận được dữ liệu đầy đủ.</string>
+    <string name="goal_observation_notice">Chuỗi ngày và thông báo dựa trên số bước app ghi nhận được.</string>
     <string name="dashboard_streak_unavailable">Chuỗi ngày: chưa đủ dữ liệu đầy đủ để xác định.</string>
     <string name="dashboard_threshold_partial">Đã ghi nhận đến ngưỡng; chưa xác nhận dữ liệu đủ ngày.</string>
-    <string name="goal_suggestion_evidence">Gợi ý ban đầu theo mức vận động chỉ mang tính tham khảo. Gợi ý từ 7 ngày chưa khả dụng vì chưa xác nhận dữ liệu đủ ngày và trần chưa được nhóm chốt; bạn có thể tự nhập mục tiêu.</string>
+    <string name="goal_suggestion_evidence">Bạn có thể sửa giá trị gợi ý trước khi lưu.</string>
     <string name="goal_prefill_info">Giá trị đề xuất đã được điền. Hãy xem, chỉnh nếu cần và bấm Lưu để xác nhận.</string>
     <string name="goal_prefill_daily_today">Dự kiến hiệu lực hôm nay: %1$s.</string>
     <string name="goal_prefill_daily_tomorrow">Dự kiến hiệu lực ngày mai: %1$s.</string>

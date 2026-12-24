@@ -101,7 +101,7 @@
     <string name="goals_saved">Đã lưu mục tiêu.</string>
     <string name="goals_stale">Ngày đã thay đổi hoặc kết nối chưa ổn định. Hãy kiểm tra lại và thử lại.</string>
     <string name="goals_legacy">Mục tiêu cũ chưa có lịch sử. Chưa thể xác định mục tiêu các ngày trước; dữ liệu cũ được giữ nguyên.</string>
-    <string name="goals_suggestion">Gợi ý ban đầu theo mức vận động chỉ mang tính tham khảo, không phải tư vấn y tế. Gợi ý từ 7 ngày chưa đủ điều kiện.</string>
+    <string name="goals_suggestion">Gợi ý theo trung bình 7 ngày hoặc mức vận động. Chỉ để tham khảo.</string>
     <string name="goal_steps">Bước</string>
     <string name="goal_distance">Quãng đường (%1$s)</string>
     <string name="goal_calories">Calo (kcal)</string>
