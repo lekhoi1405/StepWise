@@ -1,9 +1,9 @@
 {
   "project_info": {
     "project_number": "28973498672",
-    "firebase_url": "https://stepwise-9340a-default-rtdb.asia-southeast1.firebasedatabase.app",
     "project_id": "stepwise-9340a",
-    "storage_bucket": "stepwise-9340a.firebasestorage.app"
+    "storage_bucket": "stepwise-9340a.firebasestorage.app",
+    "firebase_url": "https://stepwise-9340a-default-rtdb.asia-southeast1.firebasedatabase.app"
   },
   "client": [
     {

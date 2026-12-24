@@ -2,4 +2,6 @@
 <resources>
     <dimen name="screen_margin_vertical">@dimen/space_16</dimen>
     <dimen name="runner_hero_height">104dp</dimen>
+    <dimen name="home_floating_clearance">72dp</dimen>
+    <dimen name="home_chat_margin">8dp</dimen>
 </resources>

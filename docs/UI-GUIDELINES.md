@@ -52,6 +52,10 @@ Hai màn hình hiện dùng lại [wordmark](../app/src/main/res/layout/view_ste
 
 ## Quy trình khi thêm hoặc thay đổi màn hình
 
+Trang chính sử dụng thanh điều hướng dưới cùng gồm Trang chủ, Mục tiêu, Lịch sử và Hồ sơ; mỗi màn hình chính làm nổi mục đang chọn. Hồ sơ lần đầu không hiển thị thanh điều hướng để bảo toàn luồng thiết lập. Nút chat nổi chỉ xuất hiện trên Trang chủ sau khi phiên và hồ sơ đã sẵn sàng. Khi rời biểu mẫu sửa hồ sơ bằng thanh điều hướng, người dùng xác nhận nếu muốn bỏ các thay đổi chưa lưu. Các màn hình phụ giữ nút quay lại và các thao tác hiện có.
+
+Các lối vào phụ có thể dùng `Widget.StepWise.Chip.Action`, tự xuống dòng trên màn hẹp. Nội dung chat dùng nền phân biệt người dùng và AI; không dựa riêng vào màu để nhận biết nguồn. Màn theo dõi và lịch sử dùng lại `RouteView` vẽ tuyến bằng Canvas, không có bản đồ nền. Biểu đồ bước và `BarChartView` giữ logic hiển thị hiện có.
+
 1. Mở [UI-SCREEN-MAP.md](UI-SCREEN-MAP.md), tìm chương và ảnh tham chiếu tương ứng. Chỉ hiện điều hướng và hành động khi chức năng phụ thuộc đã có.
 2. Tìm widget, kiểu chữ và khối trạng thái có sẵn. Tạo biến thể trong `styles.xml` khi một quy tắc có thể được dùng lại. Tạo `<include>` khi nhiều màn hình chia sẻ cùng bố cục. Giữ logic xác thực, tải và lưu ở nơi đã quản lý.
 3. Khi đổi resource chung, đối chiếu mọi màn hình đang dùng resource đó và cập nhật giá trị theo vai trò cho cả sáng và tối. Thay đổi đáng kể về theme, bảng màu hoặc hành vi điều hướng cần nhóm xác nhận.

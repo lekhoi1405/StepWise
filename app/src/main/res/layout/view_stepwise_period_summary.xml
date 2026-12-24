@@ -17,16 +17,19 @@
             android:id="@+id/summary_day"
             style="@style/Widget.StepWise.Button.Secondary"
             android:layout_width="0dp" android:layout_height="wrap_content"
+            android:minWidth="0dp" android:paddingStart="@dimen/space_4" android:paddingEnd="@dimen/space_4"
             android:layout_weight="1" android:text="@string/summary_day" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/summary_week"
             style="@style/Widget.StepWise.Button.Secondary"
             android:layout_width="0dp" android:layout_height="wrap_content"
+            android:minWidth="0dp" android:paddingStart="@dimen/space_4" android:paddingEnd="@dimen/space_4"
             android:layout_weight="1" android:text="@string/summary_week" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/summary_month"
             style="@style/Widget.StepWise.Button.Secondary"
             android:layout_width="0dp" android:layout_height="wrap_content"
+            android:minWidth="0dp" android:paddingStart="@dimen/space_4" android:paddingEnd="@dimen/space_4"
             android:layout_weight="1" android:text="@string/summary_month" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -34,26 +37,32 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/summary_previous"
             style="@style/Widget.StepWise.Button.Secondary"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/summary_previous" />
+            android:layout_width="@dimen/touch_target" android:layout_height="wrap_content"
+            android:minWidth="0dp" android:padding="@dimen/space_8"
+            android:contentDescription="@string/summary_previous"
+            app:icon="@drawable/ic_stepwise_back" app:iconGravity="textStart" app:iconPadding="0dp" />
         <TextView android:id="@+id/summary_range"
             android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:gravity="center"
             android:textAppearance="@style/TextAppearance.StepWise.Label" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/summary_filter"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/history_filter" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/summary_export"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/history_export" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/summary_next"
             style="@style/Widget.StepWise.Button.Secondary"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/summary_next" />
+            android:layout_width="@dimen/touch_target" android:layout_height="wrap_content"
+            android:minWidth="0dp" android:padding="@dimen/space_8"
+            android:contentDescription="@string/summary_next"
+            app:icon="@drawable/ic_stepwise_forward" app:iconGravity="textStart" app:iconPadding="0dp" />
     </LinearLayout>
+    <com.google.android.material.chip.ChipGroup android:layout_width="match_parent"
+        android:layout_height="wrap_content" app:singleLine="false"
+        app:chipSpacingHorizontal="@dimen/space_8">
+        <com.google.android.material.chip.Chip android:id="@+id/summary_filter"
+            style="@style/Widget.StepWise.Chip.Action" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/history_filter" />
+        <com.google.android.material.chip.Chip android:id="@+id/summary_export"
+            style="@style/Widget.StepWise.Chip.Action" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/history_export" />
+    </com.google.android.material.chip.ChipGroup>
     <com.google.android.material.card.MaterialCardView
         style="@style/Widget.StepWise.Card"
         android:layout_width="match_parent" android:layout_height="wrap_content"

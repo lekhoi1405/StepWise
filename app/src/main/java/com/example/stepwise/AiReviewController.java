@@ -93,6 +93,12 @@ final class AiReviewController {
                 && day.equals(LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")));
     }
 
+    private boolean allowed() {
+        return views.getRoot().getContext()
+                .getSharedPreferences("ai", android.content.Context.MODE_PRIVATE)
+                .getBoolean(uid, false);
+    }
+
     void start() {
         active = true;
         views.reviewAiText.setText("");
@@ -100,6 +106,10 @@ final class AiReviewController {
         views.reviewAiButton.setEnabled(true);
         views.reviewAiButton.setOnClickListener(v -> {
             if (!current() || pending) return;
+            if (!allowed()) {
+                views.reviewAiStatus.setText("AI đang tắt. Bật trong Cài đặt.");
+                return;
+            }
             loadData();
         });
         stepsReference = UserDatabase.userRoot(auth, uid).child("steps")
@@ -121,6 +131,7 @@ final class AiReviewController {
         reference().get().addOnCompleteListener(task -> {
             if (!current() || pending || !task.isSuccessful()) return;
             applySaved(task.getResult());
+            if (allowed() && savedValue == null) loadData();
         });
     }
 
@@ -138,7 +149,7 @@ final class AiReviewController {
         String text = saved.child("text").getValue(String.class);
         hasReview = "ai".equals(source) && text != null && !text.isEmpty();
         savedHash = hasReview ? saved.child("inputHash").getValue(String.class) : null;
-        if (hasReview) show(text);
+        if (hasReview) show(text, saved.child("tip").getValue(), saved.child("stepGoal").getValue());
         updateButton();
     }
 
@@ -188,12 +199,7 @@ final class AiReviewController {
                     return;
                 }
                 Object expected = savedValue;
-                new MaterialAlertDialogBuilder(views.getRoot().getContext())
-                        .setMessage(R.string.review_ai_consent)
-                        .setNegativeButton(android.R.string.cancel, (dialog, which) -> cancelPending())
-                        .setOnCancelListener(dialog -> cancelPending())
-                        .setPositiveButton(R.string.review_ai_accept, (dialog, which) -> confirmSend(steps, expected))
-                        .show();
+                confirmSend(steps, expected);
             });
         });
     }
@@ -230,19 +236,63 @@ final class AiReviewController {
                 finish(R.string.review_ai_error);
                 return;
             }
-            sendVerified(steps, expected);
+            UserDatabase.userRoot(auth, uid).get().addOnCompleteListener(read -> {
+                if (!current()) return;
+                if (!read.isSuccessful()) {
+                    finish(R.string.review_ai_error);
+                    return;
+                }
+                request(steps, expected, read.getResult());
+            });
         });
     }
 
-    private void sendVerified(long steps, Object expected) {
-        String prompt = "Trả về JSON duy nhất với khóa text là chuỗi tiếng Việt không quá 400 ký tự. "
-                + "Nhận xét tích cực ngắn về số bước đã quan sát hôm qua, có thể thiếu cả ngày. "
-                + "Không nêu con số, không chẩn đoán, không tư vấn y tế, không đề xuất mục tiêu. "
-                + "Dữ liệu: số bước quan sát=" + steps;
+    private void request(long steps, Object expected, DataSnapshot data) {
+        double total = 0;
+        int days = 0;
+        for (int i = 2; i <= 8; i++) {
+            Object v = data.child("steps").child(day.minusDays(i).toString())
+                    .child("stepCount").getValue();
+            if (AiReviewValidation.validSteps(v)) {
+                total += ((Number) v).doubleValue();
+                days++;
+            }
+        }
+        String comparison = "chưa đủ dữ liệu để so sánh";
+        if (days >= ReviewLogic.MIN_DAYS && total > 0) {
+            double ratio = steps / (total / days);
+            comparison = ratio > 1.1 ? "cao hơn trung bình gần đây"
+                    : ratio < 0.9 ? "thấp hơn trung bình gần đây" : "tương đương trung bình gần đây";
+        }
+        String level = data.child("profile").child("activityLevel").getValue(String.class);
+        Double goal = ReviewController.stepGoal(data, day);
+        double base = goal != null ? goal
+                : days >= ReviewLogic.MIN_DAYS ? total / days
+                  : "high".equals(level) ? 9000 : "moderate".equals(level) ? 7000 : 5000;
+        long maxSteps = Math.max(1000, Math.round(Math.min(base * 1.1, 12000) / 100) * 100);
+
+        java.util.List<PeriodSummary.Run> runs = new java.util.ArrayList<>();
+        for (DataSnapshot run : data.child("runs").getChildren()) {
+            Object start = run.child("startedAt").getValue();
+            Object meters = run.child("distanceMeters").getValue();
+            if (!"finished".equals(run.child("status").getValue())
+                    || !(start instanceof Number) || !(meters instanceof Number)) continue;
+            runs.add(new PeriodSummary.Run(run.getKey(), "finished", ((Number) start).longValue(),
+                    null, ((Number) meters).doubleValue(), null, null));
+        }
+        double maxKm = DistanceSuggestion.km(runs, day, level);
+        double minKm = Math.min(maxKm, Math.max(0.1, maxKm * 0.6));
+
+        String prompt = "Trả về JSON duy nhất gồm: text (nhận xét tiếng Việt về hôm qua), "
+                + "tip (một gợi ý vận động nhẹ, giải thích ngắn), stepGoal (số nguyên từ 1000 đến "
+                + maxSteps + "), distanceKm (số từ " + minKm + " đến " + maxKm + "). "
+                + "text và tip không quá 400 ký tự, không chứa con số, kể cả viết bằng chữ, "
+                + "không chẩn đoán, không tư vấn y tế. Số bước hôm qua=" + steps
+                + ". So sánh: " + comparison + ". Mục tiêu bước hiện tại="
+                + (goal == null ? "chưa đặt" : String.valueOf(Math.round(goal))) + ".";
         try {
             GenerationConfig config = new GenerationConfig.Builder()
-                    .setResponseMimeType("application/json")
-                    .build();
+                    .setResponseMimeType("application/json").build();
             GenerativeModel model = FirebaseAI.getInstance(GenerativeBackend.googleAI())
                     .generativeModel("gemini-3.5-flash-lite", config);
             Content content = new Content.Builder().addText(prompt).build();
@@ -251,13 +301,29 @@ final class AiReviewController {
                         @Override public void onSuccess(GenerateContentResponse result) {
                             if (!current()) return;
                             try {
-                                String text = new JSONObject(result.getText()).getString("text").trim();
-                                if (!AiReviewValidation.validText(text)) {
-                                    diagnostic("response_invalid", null);
+                                JSONObject json = new JSONObject(result.getText());
+                                String text = json.getString("text").trim();
+                                String tip = json.getString("tip").trim();
+                                double rawSteps = json.getDouble("stepGoal");
+                                double rawKm = json.getDouble("distanceKm");
+                                if (!AiReviewValidation.validText(text)
+                                        || !AiReviewValidation.validText(tip)
+                                        || !Double.isFinite(rawSteps) || !Double.isFinite(rawKm)) {
                                     finish(R.string.review_ai_error);
                                     return;
                                 }
-                                save(text, steps, expected);
+                                Map<String, Object> review = new HashMap<>();
+                                review.put("text", text);
+                                review.put("tip", tip);
+                                // kéo đề xuất về khung an toàn
+                                review.put("stepGoal",
+                                        Math.max(1000, Math.min(Math.round(rawSteps), maxSteps)));
+                                review.put("distanceKm",
+                                        Math.max(minKm, Math.min(rawKm, maxKm)));
+                                review.put("source", "ai");
+                                review.put("createdAt", System.currentTimeMillis());
+                                review.put("inputHash", AiReviewInput.hash(day, steps));
+                                save(review, steps, expected);
                             } catch (Exception e) {
                                 diagnostic("response_parse", e);
                                 finish(R.string.review_ai_error);
@@ -274,58 +340,54 @@ final class AiReviewController {
         }
     }
 
-    private void save(String text, long steps, Object expected) {
-        if (!current()) return;
+    private void save(Map<String, Object> review, long steps, Object expected) {
         stepsReference.get().addOnCompleteListener(task -> {
             if (!current()) return;
             Object latest = task.isSuccessful() ? task.getResult().getValue() : null;
-            if (!AiReviewValidation.validSteps(latest)
-                    || ((Number) latest).longValue() != steps) {
-                finish(task.isSuccessful() ? R.string.review_ai_changed_during : R.string.review_ai_error);
+            if (!AiReviewValidation.validSteps(latest) || ((Number) latest).longValue() != steps) {
+                finish(R.string.review_ai_changed_during);
                 return;
             }
-            writeReview(text, steps, expected);
+            reference().runTransaction(new Transaction.Handler() {
+                @NonNull @Override public Transaction.Result doTransaction(@NonNull MutableData node) {
+                    if (!current() || !Objects.equals(node.getValue(), expected)) return Transaction.abort();
+                    node.setValue(review);
+                    return Transaction.success(node);
+                }
+                @Override public void onComplete(@Nullable DatabaseError error, boolean committed,
+                                                 @Nullable DataSnapshot snapshot) {
+                    if (!current()) return;
+                    if (error != null || !committed) {
+                        finish(R.string.review_ai_unsaved);
+                        return;
+                    }
+                    pending = false;
+                    views.reviewAiButton.setEnabled(true);
+                    views.reviewAiStatus.setText("");
+                    savedValue = review;
+                    savedHash = (String) review.get("inputHash");
+                    hasReview = true;
+                    show((String) review.get("text"), review.get("tip"), review.get("stepGoal"));
+                    updateButton();
+                }
+            }, false);
         });
     }
 
-    private void writeReview(String text, long steps, Object expected) {
-        if (!current()) return;
-        Map<String, Object> data = new HashMap<>();
-        data.put("text", text);
-        data.put("source", "ai");
-        data.put("createdAt", System.currentTimeMillis());
-        data.put("inputHash", AiReviewInput.hash(day, steps));
-        reference().runTransaction(new Transaction.Handler() {
-            @NonNull @Override public Transaction.Result doTransaction(@NonNull MutableData node) {
-                if (!current() || !Objects.equals(node.getValue(), expected)) return Transaction.abort();
-                node.setValue(data);
-                return Transaction.success(node);
-            }
-
-            @Override public void onComplete(@Nullable DatabaseError error, boolean committed,
-                                             @Nullable DataSnapshot snapshot) {
-                if (!current()) return;
-                pending = false;
-                views.reviewAiButton.setEnabled(true);
-                if (error == null && committed) {
-                    savedValue = data;
-                    savedHash = (String) data.get("inputHash");
-                    hasReview = true;
-                    show(text);
-                    views.reviewAiStatus.setText("");
-                    updateButton();
-                } else if (error == null) {
-                    views.reviewAiStatus.setText(R.string.review_ai_changed_during);
-                } else {
-                    diagnostic("database_write", error == null ? null : error.toException());
-                    views.reviewAiStatus.setText(R.string.review_ai_unsaved);
-                }
-            }
-        }, false);
-    }
-
-    private void show(String text) {
-        views.reviewAiText.setText(views.getRoot().getContext().getString(R.string.review_ai_source, text));
+    private void show(String text, Object tip, Object stepGoal) {
+        android.content.Context context = views.getRoot().getContext();
+        String shown = context.getString(R.string.review_ai_source, text);
+        if (tip instanceof String) shown += "\n" + tip;
+        views.reviewAiText.setOnClickListener(null);
+        if (stepGoal instanceof Number) {
+            long target = ((Number) stepGoal).longValue();
+            shown += "\nMục tiêu đề xuất: " + target + " bước (chạm để đặt)";
+            views.reviewAiText.setOnClickListener(v -> {
+                GoalProposal p = GoalProposal.fromStoredUnits("steps", "daily", target);
+                if (p != null) context.startActivity(GoalActivity.proposalIntent(context, uid, p));
+            });
+        }
+        views.reviewAiText.setText(shown);
     }
 
     private void finish(int message) {
@@ -334,3 +396,4 @@ final class AiReviewController {
         views.reviewAiStatus.setText(message);
     }
 }
+

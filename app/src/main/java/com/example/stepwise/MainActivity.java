@@ -63,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         binding.getRoot().setVisibility(View.INVISIBLE);
         setContentView(binding.getRoot());
+        MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_home, false, null);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets safeArea = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
@@ -129,6 +130,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         FirebaseUser user = session.getCurrentUser();
+        ReminderManager.cancelIfDifferent(this, user == null ? null : user.getUid());
         if (user == null) {
             returnToLogin(false);
         } else if (!user.getUid().equals(viewedUid)) {
@@ -177,6 +179,7 @@ public class MainActivity extends AppCompatActivity {
             binding.openGoals.setVisibility(View.VISIBLE);
             binding.openHistory.setVisibility(View.VISIBLE);
             binding.openAiChat.setVisibility(View.VISIBLE);
+            findViewById(R.id.bottom_navigation).setVisibility(View.VISIBLE);
             reviewController.start(auth, uid);
             dashboardController.start(auth, uid);
         }
@@ -244,6 +247,7 @@ public class MainActivity extends AppCompatActivity {
         binding.openGoals.setVisibility(View.GONE);
         binding.openHistory.setVisibility(View.GONE);
         binding.openAiChat.setVisibility(View.GONE);
+        findViewById(R.id.bottom_navigation).setVisibility(View.GONE);
         if (stepTracker != null) {
             stepTracker.stop();
         }
@@ -258,11 +262,24 @@ public class MainActivity extends AppCompatActivity {
         if (leaving) {
             return;
         }
+        if (signOut && TrackActivity.hasUnconfirmedResult(TrackingService.lastSnapshot())) {
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setMessage(R.string.logout_run_pending)
+                    .setPositiveButton(R.string.logout_open_run,
+                            (dialog, which) -> startActivity(new Intent(this, TrackActivity.class)))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return;
+        }
         leaving = true;
         stopViewingSession();
         if (auth != null) {
             auth.removeAuthStateListener(authStateListener);
             if (signOut) {
+                ReminderManager.cancel(this);
+                stopService(new Intent(this, TrackingService.class));
+                TrackingService.clearFinished();
+                TrackActivity.clearSessionState();
                 AiChatSession.clear();
                 auth.signOut();
                 LoginViewModel.clearCredentials(this);

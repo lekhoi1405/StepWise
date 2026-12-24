@@ -51,6 +51,7 @@ public final class HistoryActivity extends AppCompatActivity {
     private LocalDate from, to;
 
     private String pendingCsv;
+    private Double strideMeters;
     private final androidx.activity.result.ActivityResultLauncher<String> exportLauncher =
             registerForActivityResult(
                     new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv"),
@@ -101,6 +102,7 @@ public final class HistoryActivity extends AppCompatActivity {
             return;
         }
         uid = user.getUid();
+        MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_history, false, null);
         if (savedInstanceState != null && uid.equals(savedInstanceState.getString("owner"))) {
             selectedRunId = savedInstanceState.getString("selectedRun");
             try {
@@ -185,6 +187,11 @@ public final class HistoryActivity extends AppCompatActivity {
         steps = UserDatabase.userRoot(auth, uid).child("steps");
         load();
         loadSteps();
+        UserDatabase.userRoot(auth, uid).child("profile").get().addOnSuccessListener(p -> {
+            if (!valid()) return;
+            strideMeters = ProfileInput.effectiveStrideMeters(p);
+            renderSummary();
+        });
     }
 
     @Override
@@ -332,6 +339,8 @@ public final class HistoryActivity extends AppCompatActivity {
         String last = format.format(range.end.minusDays(1));
         binding.historySummary.summaryRange.setText(range.start.plusDays(1).equals(range.end)
                 ? first : getString(R.string.summary_between, first, last));
+        if (from != null) binding.historySummary.summaryRange.setText(
+                getString(R.string.summary_between, format.format(from), format.format(to)));
         renderSummary();
     }
 
@@ -346,7 +355,7 @@ public final class HistoryActivity extends AppCompatActivity {
                     optionalNumber(run, "estimatedCalories"), optionalNumber(run, "stepCount")));
         }
         PeriodSummary result = PeriodSummary.calculate(new PeriodSummary.Range(selectedDay, period),
-                inputs, daySteps, runSource, stepSource, null, false);
+                inputs, daySteps, runSource, stepSource, strideMeters, strideMeters != null);
         StringBuilder summary = new StringBuilder();
         summaryLine(summary, R.string.summary_runs, result.runs, 0);
         summaryLine(summary, R.string.history_duration, result.duration, 1);
@@ -358,6 +367,8 @@ public final class HistoryActivity extends AppCompatActivity {
                 runSource == PeriodSummary.Source.ERROR || stepSource == PeriodSummary.Source.ERROR
                         ? View.VISIBLE : View.GONE);
         renderChart();
+        binding.historySummary.summaryMetrics.setVisibility(from != null ? View.GONE : View.VISIBLE);
+        if (from != null) binding.historySummary.summaryChartCard.setVisibility(View.GONE);
     }
 
     private void renderChart() {

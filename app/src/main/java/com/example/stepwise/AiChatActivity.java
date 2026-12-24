@@ -28,7 +28,7 @@ public final class AiChatActivity extends AppCompatActivity {
         binding = ActivityAiChatBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
-            androidx.core.graphics.Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            androidx.core.graphics.Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
             return insets;
         });
@@ -43,7 +43,7 @@ public final class AiChatActivity extends AppCompatActivity {
                 binding.chatStatus.setText(R.string.chat_empty);
                 return;
             }
-            new MaterialAlertDialogBuilder(this).setMessage(R.string.chat_consent)
+            new MaterialAlertDialogBuilder(this).setMessage(R.string.chat_context_consent)
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.chat_consent_yes, (dialog, which) -> {
                         if (!UserDatabase.ownsProfile(auth, uid)) return;
@@ -71,9 +71,16 @@ public final class AiChatActivity extends AppCompatActivity {
         int spacing = getResources().getDimensionPixelSize(R.dimen.space_16);
         for (AiChatSession.Message message : AiChatSession.messages) {
             TextView text = new TextView(this);
-            text.setTextAppearance(R.style.TextAppearance_StepWise_Body_Secondary);
+            text.setTextAppearance(R.style.TextAppearance_StepWise_Body);
             text.setText(getString(message.user ? R.string.chat_you : R.string.chat_ai, message.text));
-            text.setPadding(0, 0, 0, spacing);
+            int bubblePadding = getResources().getDimensionPixelSize(R.dimen.space_16);
+            text.setPadding(bubblePadding, bubblePadding, bubblePadding, bubblePadding);
+            text.setBackgroundResource(message.user ? R.drawable.stepwise_chat_user : R.drawable.stepwise_chat_ai);
+            android.widget.LinearLayout.LayoutParams bubble = new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+            bubble.bottomMargin = spacing;
+            text.setLayoutParams(bubble);
             binding.chatMessages.addView(text);
             if (message.goal) {
                 TextView note = new TextView(this);
@@ -82,13 +89,19 @@ public final class AiChatActivity extends AppCompatActivity {
                 binding.chatMessages.addView(note);
                 MaterialButton open = new MaterialButton(this);
                 open.setText(R.string.chat_goal_action);
-                open.setOnClickListener(v -> startActivity(new Intent(this, GoalActivity.class)));
+                open.setOnClickListener(v -> {
+                    if (!UserDatabase.ownsProfile(auth, uid)) return;
+                    Intent target = message.proposal == null ? new Intent(this, GoalActivity.class)
+                            : GoalActivity.proposalIntent(this, uid, message.proposal);
+                    startActivity(target);
+                });
                 binding.chatMessages.addView(open);
             }
         }
         binding.chatSend.setEnabled(!AiChatSession.pending);
         if (AiChatSession.pending) binding.chatStatus.setText(R.string.chat_loading);
-        else if (AiChatSession.error) binding.chatStatus.setText(R.string.chat_error);
+        else if (AiChatSession.error) binding.chatStatus.setText(AiChatSession.invalidResponse
+                ? R.string.chat_response_invalid : R.string.chat_error);
         else binding.chatStatus.setText("");
         binding.chatScroll.post(() -> binding.chatScroll.fullScroll(View.FOCUS_DOWN));
     }

@@ -37,14 +37,16 @@
             android:layout_marginTop="@dimen/space_8"
             android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
 
-        <!-- Các ID cũ được giữ để tương thích source chưa commit; không còn được sử dụng. -->
         <TextView android:id="@+id/review_ai_text" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:visibility="gone" />
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_16"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
         <TextView android:id="@+id/review_ai_status" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:visibility="gone" />
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
         <com.google.android.material.button.MaterialButton android:id="@+id/review_ai_button"
+            style="@style/Widget.StepWise.Button.Secondary"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:visibility="gone" />
+            android:layout_marginTop="@dimen/space_16" android:text="@string/review_ai_button" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

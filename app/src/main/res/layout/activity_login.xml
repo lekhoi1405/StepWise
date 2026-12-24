@@ -28,12 +28,6 @@
 
             <include layout="@layout/view_stepwise_wordmark" />
 
-            <include
-                layout="@layout/view_stepwise_runner_hero"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/runner_hero_height"
-                android:layout_marginTop="@dimen/space_24" />
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

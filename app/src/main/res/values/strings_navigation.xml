@@ -1,0 +1,7 @@
+<resources>
+    <string name="nav_home">Trang chủ</string><string name="nav_goals">Mục tiêu</string>
+    <string name="nav_history">Lịch sử</string><string name="nav_profile">Hồ sơ</string>
+    <string name="nav_discard_title">Rời hồ sơ?</string>
+    <string name="nav_discard_message">Những thay đổi chưa lưu sẽ không được giữ.</string>
+    <string name="nav_discard_action">Rời trang</string>
+</resources>

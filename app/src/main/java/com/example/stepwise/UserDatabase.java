@@ -128,6 +128,7 @@ final class UserDatabase {
                 updates.put(branch, null);
             }
         }
+        if (branches.contains("profile")) updates.put("weightHistory", null);
         if (updates.isEmpty()) {
             return Tasks.forException(new IllegalArgumentException("Nothing to delete"));
         }

@@ -44,6 +44,7 @@
     <style name="ShapeAppearance.StepWise.Prominent" parent="ShapeAppearance.StepWise.Control">
         <item name="cornerSize">@dimen/corner_prominent</item>
     </style>
+    <style name="ShapeAppearance.StepWise.Chat" parent="ShapeAppearance.Material3.Corner.Medium"><item name="cornerSize">50%</item></style>
 
     <style name="Widget.StepWise.Button.Primary" parent="Widget.Material3.Button">
         <item name="android:minHeight">@dimen/touch_target</item>
@@ -72,6 +73,21 @@
         <item name="iconSize">@dimen/icon_provider</item>
         <item name="iconTint">@null</item>
         <item name="rippleColor">@color/stepwise_provider_ripple</item>
+    </style>
+    <style name="Widget.StepWise.Button.HomePrimary" parent="Widget.StepWise.Button.Primary">
+        <item name="android:minHeight">@dimen/button_provider_min_height</item>
+        <item name="iconSize">@dimen/icon_standard</item>
+    </style>
+    <style name="Widget.StepWise.Button.HomeSecondary" parent="Widget.StepWise.Button.Secondary">
+        <item name="backgroundTint">?attr/colorSurface</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+    </style>
+    <style name="Widget.StepWise.Chip.Action" parent="Widget.Material3.Chip.Assist">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="chipBackgroundColor">?attr/colorSurface</item>
+        <item name="chipStrokeColor">?attr/colorOutlineVariant</item>
+        <item name="chipStrokeWidth">@dimen/stroke_standard</item>
+        <item name="android:textAppearance">@style/TextAppearance.StepWise.Label</item>
     </style>
     <style name="Widget.StepWise.Button.Provider.Google">
         <item name="backgroundTint">@color/stepwise_google_button_background</item>

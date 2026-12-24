@@ -1,6 +1,8 @@
 package com.example.stepwise;
 
 import android.os.Bundle;
+import android.content.Context;
+import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -33,12 +35,20 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class GoalActivity extends AppCompatActivity {
+    private static final String PROPOSAL_UID = "proposal_uid";
+    private static final String PROPOSAL_METRIC = "proposal_metric";
+    private static final String PROPOSAL_PERIOD = "proposal_period";
+    private static final String PROPOSAL_TARGET = "proposal_target";
+    private static final String PROPOSAL_INPUT = "proposal_input";
     private static final String[] METRICS = {"steps", "distance", "calories"};
     private static final int[] LABELS = {R.string.goal_steps, R.string.goal_distance, R.string.goal_calories};
     private ActivityGoalBinding binding;
     private final ViewStepwiseGoalBinding[] cards = new ViewStepwiseGoalBinding[3];
+    private final ViewStepwiseGoalBinding[] weeklyCards = new ViewStepwiseGoalBinding[3];
     private FirebaseAuth auth;
     private String uid;
     private DatabaseReference root;
@@ -54,6 +64,14 @@ public final class GoalActivity extends AppCompatActivity {
     private DataSnapshot data;
     private LocalDate displayedDay;
     private SaveState saveState;
+    private GoalProposal proposal;
+    private int proposalIndex = -1;
+
+    static Intent proposalIntent(Context context, String owner, GoalProposal value) {
+        return new Intent(context, GoalActivity.class).putExtra(PROPOSAL_UID, owner)
+                .putExtra(PROPOSAL_METRIC, value.metric).putExtra(PROPOSAL_PERIOD, value.period)
+                .putExtra(PROPOSAL_TARGET, value.target);
+    }
 
     public static final class SaveState extends ViewModel {
         boolean pending;
@@ -90,6 +108,8 @@ public final class GoalActivity extends AppCompatActivity {
         if (user == null) { finish(); return; }
         uid = user.getUid();
         saveState = new ViewModelProvider(this).get(SaveState.class);
+        MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_goals,
+                false, () -> saveState.pending);
         saveState.changes.observe(this, ignored -> render());
         binding.goalsToolbar.setNavigationOnClickListener(v -> finish());
         binding.goalsRetry.setOnClickListener(v -> reload());
@@ -106,8 +126,58 @@ public final class GoalActivity extends AppCompatActivity {
                     .setPositiveButton(R.string.goal_confirm, (dialog, which) -> mutate(index, "delete", 0))
                     .show());
             cards[i].goalCancelPending.setOnClickListener(v -> mutate(index, "cancel", 0));
+
+            weeklyCards[i] = ViewStepwiseGoalBinding.inflate(
+                    getLayoutInflater(), binding.weeklyGoalsContainer, true);
+            weeklyCards[i].goalName.setText(i == 1
+                    ? getString(R.string.goal_distance, Units.label(Units.isMile(this)))
+                    : getString(LABELS[i]));
+            weeklyCards[i].goalPending.setVisibility(View.GONE);
+            weeklyCards[i].goalCancelPending.setVisibility(View.GONE);
+            weeklyCards[i].goalDelete.setText(R.string.weekly_goal_delete);
+            weeklyCards[i].goalSave.setOnClickListener(v -> saveWeekly(index));
+            weeklyCards[i].goalDelete.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                    .setMessage(R.string.weekly_goal_delete_confirm)
+                    .setNegativeButton(R.string.goal_cancel, null)
+                    .setPositiveButton(R.string.goal_confirm, (dialog, which) -> mutateWeekly(index, false, 0))
+                    .show());
         }
+        readProposal(state);
         setEnabled(false);
+    }
+
+    private void readProposal(Bundle state) {
+        if (!uid.equals(getIntent().getStringExtra(PROPOSAL_UID))) return;
+        proposal = GoalProposal.fromStoredUnits(getIntent().getStringExtra(PROPOSAL_METRIC),
+                getIntent().getStringExtra(PROPOSAL_PERIOD),
+                getIntent().getDoubleExtra(PROPOSAL_TARGET, Double.NaN));
+        if (proposal == null) return;
+        for (int i = 0; i < METRICS.length; i++) {
+            if (METRICS[i].equals(proposal.metric)) proposalIndex = i;
+        }
+        if (proposalIndex < 0) { proposal = null; return; }
+        ViewStepwiseGoalBinding card = "weekly".equals(proposal.period)
+                ? weeklyCards[proposalIndex] : cards[proposalIndex];
+        String value = state == null ? null : state.getString(PROPOSAL_INPUT);
+        if (value == null) {
+            java.text.DecimalFormat formatter = new java.text.DecimalFormat("0.################",
+                    DecimalFormatSymbols.getInstance(getResources().getConfiguration().getLocales().get(0)));
+            formatter.setGroupingUsed(false);
+            value = formatter.format(proposal.displayValue(Units.isMile(this)));
+        }
+        card.goalInput.setText(value);
+        binding.goalProposalInfo.setVisibility(View.VISIBLE);
+        binding.goalProposalInfo.setText(R.string.goal_prefill_info);
+        binding.goalsRoot.post(() -> binding.goalsRoot.smoothScrollTo(0, card.getRoot().getTop()));
+    }
+
+    @Override protected void onSaveInstanceState(@NonNull Bundle outState) {
+        if (proposal != null && proposalIndex >= 0 && UserDatabase.ownsProfile(auth, uid)) {
+            ViewStepwiseGoalBinding card = "weekly".equals(proposal.period)
+                    ? weeklyCards[proposalIndex] : cards[proposalIndex];
+            outState.putString(PROPOSAL_INPUT, card.goalInput.getText().toString());
+        }
+        super.onSaveInstanceState(outState);
     }
 
     @Override protected void onStart() {
@@ -211,10 +281,35 @@ public final class GoalActivity extends AppCompatActivity {
         binding.goalsStatus.setText(saveState.uncertain ? R.string.goals_unconfirmed : R.string.goals_title);
         binding.goalsRetry.setVisibility(View.GONE);
         for (int i = 0; i < cards.length; i++) renderCard(i, day);
+        PeriodSummary week = summaryProgress(day, PeriodSummary.Period.WEEK);
+        for (int i = 0; i < weeklyCards.length; i++) renderWeeklyCard(i, day, week);
+        renderProposal(day);
         setEnabled(true);
         handler.removeCallbacksAndMessages(null);
         long next = day.plusDays(1).atStartOfDay(GoalHistory.ZONE).toInstant().toEpochMilli();
         handler.postDelayed(this::render, Math.max(1000, next - (System.currentTimeMillis() + offset)));
+    }
+
+    private void renderProposal(LocalDate day) {
+        if (proposal == null || proposalIndex < 0) return;
+        String timing;
+        if ("weekly".equals(proposal.period)) {
+            boolean validWeekly = isWeeklyNodeValid(
+                    data.child("goals").child("weekly_" + proposal.metric), proposal.metric, day);
+            timing = validWeekly ? getString(R.string.goal_prefill_week_today, day)
+                    : getString(R.string.goal_prefill_unknown);
+        } else {
+            DataSnapshot node = data.child("goals").child("daily_" + proposal.metric);
+            if (node.exists() && !node.child("history").exists()) {
+                timing = getString(R.string.goal_prefill_unknown);
+            } else {
+                GoalHistory.Entry current = history(node).at(day);
+                timing = current != null && current.active
+                        ? getString(R.string.goal_prefill_daily_tomorrow, day.plusDays(1))
+                        : getString(R.string.goal_prefill_daily_today, day);
+            }
+        }
+        binding.goalProposalInfo.setText(getString(R.string.goal_prefill_info) + "\n" + timing);
     }
 
     private GoalHistory history(DataSnapshot node) {
@@ -258,10 +353,26 @@ public final class GoalActivity extends AppCompatActivity {
         card.goalInputLayout.setEnabled(!legacy);
         card.goalSave.setEnabled(!legacy);
         if (index == 0 && current == null && card.goalInput.getText().length() == 0) {
-            String level = data.child("profile").child("activityLevel").getValue(String.class);
-            if ("low".equals(level)) card.goalInput.setText("5000");
-            if ("moderate".equals(level)) card.goalInput.setText("7000");
-            if ("high".equals(level)) card.goalInput.setText("9000");
+            double total = 0;
+            int days = 0;
+            for (int i = 1; i <= 7; i++) {
+                Number steps = number(data.child("steps").child(day.minusDays(i).toString())
+                        .child("stepCount").getValue());
+                if (steps != null && steps.longValue() > 0) {
+                    total += steps.doubleValue();
+                    days++;
+                }
+            }
+            if (days >= ReviewLogic.MIN_DAYS) {
+                long target = Math.round(total / days * 1.1 / 100) * 100;
+                target = Math.max(1000, Math.min(target, 12000));
+                card.goalInput.setText(String.valueOf(target));
+            } else {
+                String level = data.child("profile").child("activityLevel").getValue(String.class);
+                if ("low".equals(level)) card.goalInput.setText("5000");
+                if ("moderate".equals(level)) card.goalInput.setText("7000");
+                if ("high".equals(level)) card.goalInput.setText("9000");
+            }
         }
         card.goalProgress.setText(progress(index, day));
     }
@@ -292,21 +403,8 @@ public final class GoalActivity extends AppCompatActivity {
                     ? format(index, kcal) + "\n" + getString(R.string.goal_calories_partial)
                     : getString(R.string.goal_missing);
         }
-        double sum = 0;
-        boolean found = false;
-        for (DataSnapshot run : data.child("runs").getChildren()) {
-            Number start = number(run.child("startedAt").getValue());
-            Number distance = number(run.child("distanceMeters").getValue());
-            if (!"finished".equals(run.child("status").getValue(String.class))
-                    || start == null || distance == null) continue;
-            LocalDate runDay = Instant.ofEpochMilli(start.longValue()).atZone(GoalHistory.ZONE).toLocalDate();
-            double meters = distance.doubleValue();
-            if (day.equals(runDay) && Double.isFinite(meters) && meters >= 0) {
-                sum += meters;
-                found = true;
-            }
-        }
-        return found ? format(index, sum) + "\n" + getString(R.string.goal_distance_partial)
+        PeriodSummary.Metric distance = summaryProgress(day, PeriodSummary.Period.DAY).distance;
+        return distance.value != null ? format(index, distance.value) + "\n" + getString(R.string.goal_distance_partial)
                 : getString(R.string.goal_missing);
     }
 
@@ -321,9 +419,173 @@ public final class GoalActivity extends AppCompatActivity {
         return value instanceof Number ? (Number) value : null;
     }
 
+    private static Double optionalNumber(DataSnapshot node) {
+        Number value = number(node.getValue());
+        return value == null || !Double.isFinite(value.doubleValue()) ? null : value.doubleValue();
+    }
+
+    private PeriodSummary summaryProgress(LocalDate day, PeriodSummary.Period period) {
+        Map<LocalDate, Double> steps = new HashMap<>();
+        PeriodSummary.Range range = new PeriodSummary.Range(day, period);
+        for (LocalDate date = range.start; date.isBefore(range.end) && !date.isAfter(day);
+             date = date.plusDays(1)) {
+            Double count = optionalNumber(data.child("steps").child(date.toString()).child("stepCount"));
+            if (count != null) steps.put(date, count);
+        }
+        List<PeriodSummary.Run> runs = new ArrayList<>();
+        for (DataSnapshot run : data.child("runs").getChildren()) {
+            Number start = number(run.child("startedAt").getValue());
+            Long millis = start != null && Double.isFinite(start.doubleValue())
+                    && start.doubleValue() >= 0 ? start.longValue() : null;
+            if (millis != null && Instant.ofEpochMilli(millis).atZone(GoalHistory.ZONE)
+                    .toLocalDate().isAfter(day)) continue;
+            runs.add(new PeriodSummary.Run(run.getKey(), run.child("status").getValue(String.class),
+                    millis, optionalNumber(run.child("activeSeconds")),
+                    optionalNumber(run.child("distanceMeters")), optionalNumber(run.child("estimatedCalories")),
+                    optionalNumber(run.child("stepCount"))));
+        }
+        Double stride = optionalNumber(data.child("profile").child("strideMeters"));
+        Double height = optionalNumber(data.child("profile").child("heightCm"));
+        if (stride == null && height != null) stride = height * 0.415 / 100;
+        return PeriodSummary.calculate(range, runs, steps, PeriodSummary.Source.READY,
+                PeriodSummary.Source.READY, stride, true);
+    }
+
+    private static WeeklyGoalHistory weeklyHistory(DataSnapshot node, String metric, LocalDate day) {
+        Map<LocalDate, GoalHistory.Entry> entries = new HashMap<>();
+        if (!node.exists()) return new WeeklyGoalHistory(entries);
+        if (!("weekly_" + metric).equals(node.child("goalId").getValue(String.class))
+                || !metric.equals(node.child("metric").getValue(String.class))
+                || !"weekly".equals(node.child("period").getValue(String.class))
+                || !node.child("history").exists()) throw new IllegalArgumentException("Invalid weekly goal");
+        for (DataSnapshot item : node.child("history").getChildren()) {
+            LocalDate date = LocalDate.parse(item.getKey());
+            if (date.isAfter(day)) throw new IllegalArgumentException("Future weekly history");
+            String state = item.child("state").getValue(String.class);
+            Number target = number(item.child("targetValue").getValue());
+            if ("deleted".equals(state)) entries.put(date, new GoalHistory.Entry(false, 0));
+            else if ("active".equals(state) && target != null)
+                entries.put(date, new GoalHistory.Entry(true, target.doubleValue()));
+            else throw new IllegalArgumentException("Invalid weekly history");
+        }
+        return new WeeklyGoalHistory(entries);
+    }
+
+    private static boolean isWeeklyNodeValid(DataSnapshot node, String metric, LocalDate day) {
+        if (day == null) return false;
+        try { weeklyHistory(node, metric, day); return true; }
+        catch (RuntimeException error) { return false; }
+    }
+
+    private void renderWeeklyCard(int index, LocalDate day, PeriodSummary progress) {
+        ViewStepwiseGoalBinding card = weeklyCards[index];
+        try {
+            WeeklyGoalHistory history = weeklyHistory(
+                    data.child("goals").child("weekly_" + METRICS[index]), METRICS[index], day);
+            GoalHistory.Entry current = history.at(day);
+            card.goalCurrent.setText(current == null || !current.active
+                    ? getString(R.string.weekly_goal_not_set)
+                    : getString(R.string.weekly_goal_current, format(index, current.target)));
+            card.goalDelete.setVisibility(current != null && current.active ? View.VISIBLE : View.GONE);
+            PeriodSummary.Metric metric = index == 0 ? progress.steps
+                    : index == 1 ? progress.distance : progress.calories;
+            card.goalProgress.setText(metric.value == null ? getString(R.string.weekly_goal_missing)
+                    : getString(R.string.weekly_goal_known_progress, format(index, metric.value)));
+        } catch (RuntimeException error) {
+            card.goalCurrent.setText(R.string.weekly_goal_bad_data);
+            card.goalProgress.setText(R.string.weekly_goal_missing);
+            card.goalDelete.setVisibility(View.GONE);
+        }
+    }
+
+    private void saveWeekly(int index) {
+        String raw = weeklyCards[index].goalInput.getText().toString().trim();
+        char decimal = DecimalFormatSymbols.getInstance().getDecimalSeparator();
+        raw = raw.replace(',', decimal).replace('.', decimal);
+        String separator = java.util.regex.Pattern.quote(String.valueOf(decimal));
+        if (!raw.matches(index == 0 ? "[0-9]+" : "[0-9]+(" + separator + "[0-9]+)?")) {
+            weeklyCards[index].goalInputLayout.setError(getString(R.string.goal_invalid));
+            return;
+        }
+        try {
+            double value = Double.parseDouble(raw.replace(decimal, '.'));
+            if (index == 1) value = Units.toMeters(value, Units.isMile(this));
+            if (!Double.isFinite(value) || value <= 0) throw new NumberFormatException();
+            weeklyCards[index].goalInputLayout.setError(null);
+            mutateWeekly(index, true, value);
+        } catch (NumberFormatException error) {
+            weeklyCards[index].goalInputLayout.setError(getString(R.string.goal_invalid));
+        }
+    }
+
+    private void mutateWeekly(int index, boolean active, double target) {
+        LocalDate requestDay = today();
+        if (!valid() || saveState.pending || requestDay == null || !requestDay.equals(displayedDay)) {
+            binding.goalsStatus.setText(R.string.goals_stale);
+            return;
+        }
+        saveState.pending = true;
+        saveState.uncertain = false;
+        render();
+        String metric = METRICS[index];
+        String id = "weekly_" + metric;
+        root.child("goals").child(id).runTransaction(new Transaction.Handler() {
+            @NonNull @Override public Transaction.Result doTransaction(@NonNull MutableData current) {
+                if (!UserDatabase.ownsProfile(auth, uid) || !requestDay.equals(today()))
+                    return Transaction.abort();
+                Map<LocalDate, GoalHistory.Entry> entries = new HashMap<>();
+                try {
+                    if (current.getValue() != null) {
+                        if (!id.equals(current.child("goalId").getValue(String.class))
+                                || !metric.equals(current.child("metric").getValue(String.class))
+                                || !"weekly".equals(current.child("period").getValue(String.class))
+                                || current.child("history").getValue() == null) return Transaction.abort();
+                        for (MutableData item : current.child("history").getChildren()) {
+                            LocalDate date = LocalDate.parse(item.getKey());
+                            if (date.isAfter(requestDay)) return Transaction.abort();
+                            String state = item.child("state").getValue(String.class);
+                            Number old = number(item.child("targetValue").getValue());
+                            if ("deleted".equals(state)) entries.put(date, new GoalHistory.Entry(false, 0));
+                            else if ("active".equals(state) && old != null)
+                                entries.put(date, new GoalHistory.Entry(true, old.doubleValue()));
+                            else return Transaction.abort();
+                        }
+                    }
+                    WeeklyGoalHistory history = new WeeklyGoalHistory(entries);
+                    if (active) history.set(requestDay, target);
+                    else history.delete(requestDay);
+                    if (current.getValue() == null) {
+                        current.child("goalId").setValue(id);
+                        current.child("metric").setValue(metric);
+                        current.child("period").setValue("weekly");
+                    }
+                    MutableData entry = current.child("history").child(requestDay.toString());
+                    entry.child("state").setValue(active ? "active" : "deleted");
+                    entry.child("targetValue").setValue(active ? target : null);
+                    return Transaction.success(current);
+                } catch (RuntimeException error) {
+                    return Transaction.abort();
+                }
+            }
+            @Override public void onComplete(DatabaseError error, boolean committed, DataSnapshot snapshot) {
+                saveState.pending = false;
+                if (!UserDatabase.ownsProfile(auth, uid)) return;
+                LocalDate now = today();
+                saveState.uncertain = committed && (now == null || !requestDay.equals(now));
+                saveState.notifyChanged();
+                if (!valid()) return;
+                render();
+                binding.goalsStatus.setText(error != null ? R.string.goals_error
+                        : !committed || saveState.uncertain ? R.string.goals_stale : R.string.goals_saved);
+                if (error != null || !committed) binding.goalsRetry.setVisibility(View.VISIBLE);
+            }
+        }, false);
+    }
+
     private void save(int index) {
         String raw = cards[index].goalInput.getText().toString().trim();
         char decimal = DecimalFormatSymbols.getInstance().getDecimalSeparator();
+        raw = raw.replace(',', decimal).replace('.', decimal);
         String separator = java.util.regex.Pattern.quote(String.valueOf(decimal));
         if (!raw.matches(index == 0 ? "[0-9]+" : "[0-9]+(" + separator + "[0-9]+)?")) {
             cards[index].goalInputLayout.setError(getString(R.string.goal_invalid));
@@ -348,6 +610,11 @@ public final class GoalActivity extends AppCompatActivity {
             cards[i].goalSave.setEnabled(enabled && !legacy);
             cards[i].goalDelete.setEnabled(enabled && !legacy);
             cards[i].goalCancelPending.setEnabled(enabled && !legacy);
+            boolean validWeekly = data != null && isWeeklyNodeValid(
+                    data.child("goals").child("weekly_" + METRICS[i]), METRICS[i], displayedDay);
+            weeklyCards[i].goalInputLayout.setEnabled(enabled && validWeekly);
+            weeklyCards[i].goalSave.setEnabled(enabled && validWeekly);
+            weeklyCards[i].goalDelete.setEnabled(enabled && validWeekly);
         }
     }
 
