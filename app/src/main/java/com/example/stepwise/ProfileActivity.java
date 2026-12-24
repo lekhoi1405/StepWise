@@ -83,6 +83,8 @@ public final class ProfileActivity extends AppCompatActivity {
         binding = ActivityProfileBinding.inflate(getLayoutInflater());
         binding.getRoot().setVisibility(View.INVISIBLE);
         setContentView(binding.getRoot());
+        View btnWeightHistory = findViewById(R.id.btnWeightHistory);
+        btnWeightHistory.setOnClickListener(v -> showWeightHistory());
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets safeArea = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());

@@ -173,6 +173,14 @@
                                 android:maxLines="1" />
                         </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnWeightHistory"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Xem lịch sử cân nặng" />
+
                     <TextView
                         android:id="@+id/profile_bmi"
                         android:layout_width="match_parent"
@@ -194,9 +202,11 @@
                             android:layout_height="wrap_content" android:inputType="numberDecimal"
                             android:maxLines="1" />
                     </com.google.android.material.textfield.TextInputLayout>
+
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_4" android:text="@string/stride_help"
                         android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
                     <com.google.android.material.button.MaterialButton android:id="@+id/stride_estimate_button"
                         style="@style/Widget.StepWise.Button.Secondary" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8"
