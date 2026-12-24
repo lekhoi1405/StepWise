@@ -180,6 +180,14 @@
                         android:layout_marginTop="@dimen/space_12"
                         android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary"
                         android:visibility="gone" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/profile_weight_history"
+                        style="@style/Widget.StepWise.Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_12"
+                        android:text="Lịch sử cân nặng"
+                        android:visibility="gone" />
                     <TextView android:id="@+id/stride_current"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_12"

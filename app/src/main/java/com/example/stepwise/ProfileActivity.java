@@ -133,6 +133,10 @@ public final class ProfileActivity extends AppCompatActivity {
         });
         binding.profileSignOut.setOnClickListener(view -> returnToLogin(true));
         binding.saveProfile.setOnClickListener(view -> save());
+        if (editMode) {
+            binding.profileWeightHistory.setVisibility(View.VISIBLE);
+            binding.profileWeightHistory.setOnClickListener(view -> showWeightHistory());
+        }
         binding.activityLevel.addOnButtonCheckedListener((group, buttonId, checked) -> {
             if (checked) {
                 binding.activityLevelError.setVisibility(View.GONE);
@@ -185,6 +189,26 @@ public final class ProfileActivity extends AppCompatActivity {
         if (ownsCurrentProfile() && uid.equals(state.getString(OWNER_UID))) {
             super.onRestoreInstanceState(state);
         }
+    }
+
+    private void showWeightHistory() {
+        if (!ownsCurrentProfile()) return;
+        UserDatabase.userRoot(auth, uid).child("weightHistory").get().addOnCompleteListener(task -> {
+            if (!ownsCurrentProfile() || isFinishing()) return;
+            StringBuilder text = new StringBuilder();
+            if (task.isSuccessful()) {
+                for (DataSnapshot entry : task.getResult().getChildren()) {
+                    text.insert(0, entry.getKey() + ": " + entry.getValue() + " kg\n");
+                }
+            }
+            String message = !task.isSuccessful() ? "Không tải được dữ liệu"
+                    : text.length() == 0 ? "Chưa có dữ liệu" : text.toString();
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle("Lịch sử cân nặng")
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        });
     }
 
     private void updateBmi() {

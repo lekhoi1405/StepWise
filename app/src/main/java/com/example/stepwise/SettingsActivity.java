@@ -78,6 +78,21 @@ public class SettingsActivity extends AppCompatActivity {
             Units.save(this, unit);
             UserDatabase.setDisplayUnit(auth, uid, unit);
         });
+        binding.settingsTheme.setOnClickListener(view -> {
+            int[] modes = {-1, 1, 2}; // theo máy, sáng, tối
+            String[] labels = {"Theo hệ thống", "Sáng", "Tối"};
+            android.content.SharedPreferences prefs = getSharedPreferences("ui", MODE_PRIVATE);
+            int saved = prefs.getInt("night", -1);
+            int selected = saved == 1 ? 1 : saved == 2 ? 2 : 0;
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle("Giao diện")
+                    .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                        prefs.edit().putInt("night", modes[which]).apply();
+                        dialog.dismiss();
+                        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(modes[which]);
+                    })
+                    .show();
+        });
         binding.settingsDelete.setOnClickListener(view -> chooseData());
         binding.settingsDeleteAccount.setOnClickListener(view -> confirmDeleteAccount());
         binding.settingsBack.setOnClickListener(view -> finish());
