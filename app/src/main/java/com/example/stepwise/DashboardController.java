@@ -4,12 +4,6 @@ import android.content.Context;
 import android.view.View;
 
 import androidx.annotation.NonNull;
-import android.content.Intent;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.content.SharedPreferences;
-import androidx.core.app.NotificationCompat;
-import androidx.core.app.NotificationManagerCompat;
 
 import com.example.stepwise.databinding.ViewStepwiseDashboardBinding;
 import com.example.stepwise.databinding.ViewStepwiseDashboardDayBinding;
@@ -38,7 +32,6 @@ final class DashboardController {
     private DatabaseReference root;
     private ValueEventListener listener;
     private int generation;
-    private String uid;
 
     DashboardController(Context context, ViewStepwiseDashboardBinding views) {
         this.context = context;
@@ -47,7 +40,6 @@ final class DashboardController {
 
     void start(FirebaseAuth auth, String uid) {
         stop();
-        this.uid = uid;
         int requestGeneration = generation;
         views.getRoot().setVisibility(View.VISIBLE);
         views.dashGreeting.setText(greeting(null));
@@ -107,10 +99,7 @@ final class DashboardController {
                     number(run.child("estimatedCalories")), number(run.child("stepCount"))));
         }
         Double todaySteps = number(data.child("steps").child(today.toString()).child("stepCount"));
-        Double stride = number(data.child("profile").child("strideMeters"));
-        Double height = number(data.child("profile").child("heightCm"));
-        if (stride == null && height != null) stride = height * 0.415 / 100; // mét
-        Double estimate = StepDistance.estimate(todaySteps, stride);
+        Double estimate = StepDistance.estimate(todaySteps, number(data.child("profile").child("strideMeters")));
         views.dashStepDistance.setText(estimate == null ? context.getString(R.string.stride_distance_missing)
                 : context.getString(R.string.stride_distance_observed, Units.distance(estimate, Units.isMile(context))));
         Map<LocalDate, Double> steps = new HashMap<>();
@@ -119,54 +108,11 @@ final class DashboardController {
         }
         PeriodSummary summary = PeriodSummary.calculate(
                 new PeriodSummary.Range(today, PeriodSummary.Period.DAY), runs, steps,
-                PeriodSummary.Source.READY, PeriodSummary.Source.READY, stride, true);
+                PeriodSummary.Source.READY, PeriodSummary.Source.READY, null, false);
         views.dashDistance.setText(metricText(summary.distance, false));
         views.dashCalories.setText(metricText(summary.calories, true));
         renderGoal(todaySteps, ReviewController.stepGoal(data, today));
         renderWeek(data, today);
-        int streak = 0;
-        for (int i = 0; i <= 365; i++) {
-            LocalDate day = today.minusDays(i);
-            Double count = number(data.child("steps").child(day.toString()).child("stepCount"));
-            Double goal = ReviewController.stepGoal(data, day);
-            if (count != null && goal != null && count >= goal) streak++;
-            else if (i > 0) break;
-        }
-        views.dashStreak.setText("Chuỗi đạt mục tiêu: " + streak + " ngày");
-        Double todayGoal = ReviewController.stepGoal(data, today);
-        SharedPreferences prefs = context.getSharedPreferences("goal_notice", Context.MODE_PRIVATE);
-        NotificationManagerCompat notifier = NotificationManagerCompat.from(context);
-        if (todaySteps != null && todayGoal != null && todaySteps >= todayGoal
-                && !today.toString().equals(prefs.getString(uid, ""))
-                && notifier.areNotificationsEnabled()) {
-            if (android.os.Build.VERSION.SDK_INT >= 26) {
-                notifier.createNotificationChannel(new NotificationChannel(
-                        "goal", "Đạt mục tiêu", NotificationManager.IMPORTANCE_DEFAULT));
-            }
-            try {
-                notifier.notify(2001, new NotificationCompat.Builder(context, "goal")
-                        .setSmallIcon(android.R.drawable.ic_dialog_info)
-                        .setContentTitle("Bạn đã đạt mục tiêu hôm nay")
-                        .setContentText("Số bước đã đạt mức bạn đặt ra.")
-                        .setAutoCancel(true)
-                        .build());
-                prefs.edit().putString(uid, today.toString()).apply();
-            } catch (SecurityException ignored) {
-                // Người dùng chưa cấp quyền thông báo
-            }
-        }
-        double ruleKm = DistanceSuggestion.km(runs, today,
-                data.child("profile").child("activityLevel").getValue(String.class));
-        Object aiKm = data.child("reviews").child("ai_day_" + today).child("distanceKm").getValue();
-        double km = aiKm instanceof Number
-                ? Math.min(((Number) aiKm).doubleValue(), ruleKm) : ruleKm;
-        views.dashSuggestion.setText((aiKm instanceof Number ? "Gợi ý hôm nay (AI): "
-                : "Gợi ý hôm nay (theo luật): ")
-                + Units.distance(km * 1000, Units.isMile(context)));
-        views.dashSetGoal.setOnClickListener(v -> {
-            GoalProposal p = GoalProposal.fromAi("distance", "daily", "km", km);
-            if (p != null) context.startActivity(GoalActivity.proposalIntent(context, uid, p));
-        });
     }
 
     private void renderWeek(DataSnapshot data, LocalDate today) {

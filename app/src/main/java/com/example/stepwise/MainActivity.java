@@ -175,11 +175,11 @@ public class MainActivity extends AppCompatActivity {
     private void startSteps(String uid) {
         if (stepTracker != null && isViewing(uid)) {
             stepTracker.start(auth, uid);
-            binding.startRun.setVisibility(View.VISIBLE);
-            binding.openGoals.setVisibility(View.VISIBLE);
-            binding.openHistory.setVisibility(View.VISIBLE);
+            binding.startRun.setVisibility(View.GONE);
+
+
             binding.openAiChat.setVisibility(View.VISIBLE);
-            findViewById(R.id.bottom_navigation).setVisibility(View.VISIBLE);
+            findViewById(R.id.nav_container).setVisibility(View.VISIBLE);
             reviewController.start(auth, uid);
             dashboardController.start(auth, uid);
         }
@@ -247,7 +247,7 @@ public class MainActivity extends AppCompatActivity {
         binding.openGoals.setVisibility(View.GONE);
         binding.openHistory.setVisibility(View.GONE);
         binding.openAiChat.setVisibility(View.GONE);
-        findViewById(R.id.bottom_navigation).setVisibility(View.GONE);
+        findViewById(R.id.nav_container).setVisibility(View.GONE);
         if (stepTracker != null) {
             stepTracker.stop();
         }

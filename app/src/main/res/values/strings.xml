@@ -63,7 +63,7 @@
     <string name="profile_save_failed">Chưa lưu được hồ sơ. Hãy thử lại.</string>
     <string name="steps_title">Số bước hôm nay</string>
     <string name="steps_loading">Đang đọc số bước…</string>
-    <string name="steps_note">Tính từ lần đầu app đọc cảm biến hôm nay.</string>
+    <string name="steps_note">Tính từ lần đầu StepWise đọc cảm biến trong ngày. Số bước trước thời điểm đó không được ước đoán.</string>
     <string name="steps_permission_needed">StepWise cần quyền nhận dạng hoạt động để đếm bước từ cảm biến của máy. Các phần khác của ứng dụng vẫn dùng được.</string>
     <string name="steps_allow">Cho phép</string>
     <string name="steps_no_sensor">Thiết bị này không có cảm biến đếm bước.</string>
@@ -82,7 +82,7 @@
     <string name="run_permission_denied">Bật lại tại Cài đặt > Ứng dụng > StepWise > Quyền.</string>
     <string name="run_waiting_gps">Đang chờ tín hiệu GPS…</string>
     <string name="run_finished">Buổi chạy đã kết thúc.</string>
-    <string name="run_saving">Đang lưu… Nếu đang mất mạng, hãy kết nối lại để hoàn tất.</string>
+    <string name="run_saving">Đang lưu buổi chạy…</string>
     <string name="run_saved">Đã lưu buổi chạy.</string>
     <string name="run_save_failed">Chưa lưu được buổi chạy. Mở lại màn hình này để thử lại.</string>
     <string name="run_too_short">Buổi chạy dưới 10 giây nên không được lưu.</string>
@@ -101,7 +101,7 @@
     <string name="goals_saved">Đã lưu mục tiêu.</string>
     <string name="goals_stale">Ngày đã thay đổi hoặc kết nối chưa ổn định. Hãy kiểm tra lại và thử lại.</string>
     <string name="goals_legacy">Mục tiêu cũ chưa có lịch sử. Chưa thể xác định mục tiêu các ngày trước; dữ liệu cũ được giữ nguyên.</string>
-    <string name="goals_suggestion">Gợi ý dựa trên trung bình 7 ngày (tăng khoảng 10%), hoặc theo mức vận động khi chưa đủ dữ liệu. Chỉ để tham khảo, không phải tư vấn y tế.</string>
+    <string name="goals_suggestion">Gợi ý ban đầu theo mức vận động chỉ mang tính tham khảo, không phải tư vấn y tế. Gợi ý từ 7 ngày chưa đủ điều kiện.</string>
     <string name="goal_steps">Bước</string>
     <string name="goal_distance">Quãng đường (%1$s)</string>
     <string name="goal_calories">Calo (kcal)</string>
@@ -145,7 +145,7 @@
     <string name="summary_month">Tháng</string>
     <string name="summary_previous">Trước</string>
     <string name="summary_next">Sau</string>
-    <string name="summary_note">Số liệu chỉ gồm phần đã ghi nhận.</string>
+    <string name="summary_note">Bước là số đã quan sát. Buổi qua nửa đêm được tính theo ngày bắt đầu. Quãng đường GPS là phần đã biết khi thiếu dữ liệu bước ngoài buổi.</string>
     <string name="summary_partial">%1$s · Chưa đầy đủ</string>
     <string name="summary_source_error">Lỗi tải dữ liệu</string>
     <string name="summary_runs">Buổi hoàn thành</string>
@@ -160,12 +160,12 @@
     <string name="review_failed">Chưa tạo được nhận xét.</string>
     <string name="review_source_rule">Nguồn: luật. Nhận xét tự động theo quy tắc, chỉ mang tính gợi ý và không thay thế tư vấn y tế.</string>
     <string name="review_ai_button">Nhận xét bằng AI</string>
-    <string name="review_ai_consent">Gửi số bước hôm qua và kết quả so sánh với các ngày trước tới Gemini để nhận xét? Dữ liệu có thể chỉ phản ánh một phần ngày. Không gửi tên, tài khoản hoặc đường chạy. Chỉ mang tính tham khảo, không chẩn đoán y tế.</string>
+    <string name="review_ai_consent">Gửi số bước đã quan sát hôm qua tới Gemini để nhận xét? Dữ liệu có thể chỉ phản ánh một phần ngày. Không gửi tên, tài khoản hoặc đường chạy. Chỉ mang tính tham khảo, không chẩn đoán y tế.</string>
     <string name="review_ai_accept">Đồng ý và gửi</string>
     <string name="review_ai_loading">Đang xử lý nhận xét AI…</string>
     <string name="review_ai_error">Chưa thể tạo nhận xét AI. Nhận xét theo luật vẫn được giữ.</string>
     <string name="review_ai_missing">Chưa đủ dữ liệu vận động để gửi nhận xét AI.</string>
-    <string name="review_ai_source">Nguồn: AI · Dựa trên số bước hôm qua và các ngày trước, dữ liệu có thể chưa đủ. Không thay thế tư vấn y tế.\n%1$s</string>
+    <string name="review_ai_source">Nguồn: AI · Dựa trên bước đã quan sát hôm qua, có thể chưa đủ ngày. Chưa đủ căn cứ so sánh 7 ngày. Chỉ mang tính gợi ý, không thay thế tư vấn y tế.\n%1$s</string>
     <string name="review_ai_unsaved">Nhận xét AI chưa được xác nhận lưu. Vui lòng thử lại khi có mạng.</string>
     <string name="review_ai_exists">Đã có nhận xét AI trong ngày; bản đã lưu được giữ nguyên.</string>
     <string name="review_ai_update">Cập nhật nhận xét AI</string>
@@ -192,7 +192,7 @@
     <string name="chat_title">Trò chuyện với AI</string>
     <string name="chat_question">Câu hỏi về vận động</string>
     <string name="chat_send">Gửi</string>
-    <string name="chat_disclaimer">AI chỉ hỗ trợ vận động, không chẩn đoán hay thay thế tư vấn y tế. Chat chỉ lưu tạm khi ứng dụng còn chạy và có thể mất khi hệ thống đóng ứng dụng.</string>
+    <string name="chat_disclaimer">Hỏi về vận động hoặc mục tiêu. AI không thay thế tư vấn y tế.</string>
     <string name="chat_consent">Gửi câu hỏi này cùng tóm tắt bước, buổi chạy, mục tiêu và mức vận động hiện có tới dịch vụ Gemini? Không gửi tài khoản, tuyến đường hoặc các tin nhắn trước. Đừng đưa thông tin cá nhân vào câu hỏi.</string>
     <string name="chat_consent_yes">Đồng ý và gửi</string>
     <string name="chat_loading">Đang xử lý…</string>
@@ -211,8 +211,8 @@
     <string name="dash_goal_none">Chưa đặt mục tiêu bước. Mở Mục tiêu để đặt.</string>
     <string name="dash_goal_nodata">Mục tiêu %1$s bước. Chưa có số bước hôm nay.</string>
     <string name="dash_goal_progress">%1$s / %2$s bước (%3$d%%)</string>
-    <string name="dash_label_distance">Quãng đường</string>
-    <string name="dash_label_calories">Calo</string>
+    <string name="dash_label_distance">Quãng đường hôm nay</string>
+    <string name="dash_label_calories">Calo hôm nay</string>
     <string name="about_text">StepWise %1$s. Số liệu lấy từ cảm biến bước, GPS và thông tin bạn nhập. Mọi con số đều là ước tính và không thay thế tư vấn y tế.</string>
     <string name="history_no_route">Buổi chạy này chưa có đường chạy.</string>
     <string name="route_description">Đường chạy gồm %1$d điểm.</string>

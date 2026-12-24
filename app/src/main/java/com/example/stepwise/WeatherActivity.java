@@ -53,6 +53,7 @@ public final class WeatherActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         binding = ActivityWeatherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_weather, false, null);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());

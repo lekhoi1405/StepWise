@@ -7,7 +7,7 @@
     <string name="stride_invalid">Nhập số dương hữu hạn theo dấu thập phân của thiết bị.</string>
     <string name="stride_estimate_note">Ước tính bằng 0,415 lần chiều cao. Bạn có thể chỉnh trước khi lưu.</string>
     <string name="stride_distance_missing">Ước tính từ bước: chưa đủ dữ liệu.</string>
-    <string name="stride_distance_observed">Quãng đường từ số bước đã ghi nhận: %1$s (ước tính).</string>
+    <string name="stride_distance_observed">Ước tính từ bước đã quan sát: %1$s. Có thể gồm bước trong buổi chạy và chưa đủ ngày; không cộng với GPS.</string>
     <string name="run_summary">Số bước: %1$d\nCalo ước tính: %2$s</string>
     <string name="run_permission_reason">StepWise cần vị trí để đo quãng đường, quyền hoạt động để đếm bước và quyền thông báo để ghi khi tắt màn hình.</string>
     <string name="profile_stride">Chiều dài bước (cm)</string>
@@ -17,4 +17,23 @@
     <string name="history_edit">Sửa quãng đường (km)</string>
     <string name="history_delete">Xóa buổi</string>
     <string name="history_delete_confirm">Xóa buổi chạy này?</string>
+    <string name="track_daily_goals">Mục tiêu ngày</string>
+    <string name="track_goal_scope">Bước đã quan sát; quãng đường gồm GPS đã lưu và buổi đang chạy khi có tín hiệu. Calo chỉ từ buổi đã lưu. Số liệu có thể chưa đầy đủ.</string>
+    <string name="track_goal_loading">Đang tải mục tiêu…</string>
+    <string name="track_goal_read_error">Không đọc được mục tiêu hoặc dữ liệu. Hãy mở lại màn hình để thử lại.</string>
+    <string name="track_goal_no_target">%1$s: chưa có hoặc chưa xác định được mục tiêu</string>
+    <string name="track_goal_no_data">%1$s: mục tiêu %2$s · chưa có số liệu</string>
+    <string name="track_goal_value">%1$s: %2$s / %3$s · %4$s%% · còn %5$s (phần đã ghi nhận)</string>
+    <string name="track_goal_label_steps">Bước</string>
+    <string name="track_goal_label_distance">Quãng đường</string>
+    <string name="track_goal_label_calories">Calo</string>
+    <string name="map_open">Xem nền bản đồ</string>
+    <string name="map_privacy">Tải bản đồ sẽ gửi khu vực đang xem tới Maptoolkit. Tuyến được vẽ trên thiết bị.</string>
+    <string name="map_loading">Đang tải nền bản đồ…</string>
+    <string name="map_failed">Không tải được bản đồ. Đường GPS vẫn được hiển thị; kiểm tra mạng và thử lại.</string>
+    <string name="map_logo">Trang Maptoolkit</string>
+    <string name="map_attribution_provider">© Maptoolkit</string>
+    <string name="map_attribution_osm">© OpenStreetMap</string>
+    <string name="map_start">Bắt đầu</string>
+    <string name="map_end">Kết thúc</string>
 </resources>

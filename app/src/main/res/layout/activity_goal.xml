@@ -17,7 +17,7 @@
             style="@style/Widget.StepWise.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:title="@string/goals_title"
+            app:title="@string/nav_goals"
             app:navigationIcon="@drawable/ic_stepwise_back"
             app:navigationContentDescription="@string/profile_back" />
         <TextView android:id="@+id/goals_status"
@@ -37,7 +37,17 @@
             android:layout_height="wrap_content"
             android:text="@string/retry"
             android:visibility="gone" />
-        <TextView android:layout_width="match_parent"
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/goal_tabs" android:layout_width="match_parent"
+            android:layout_height="wrap_content" app:singleSelection="true" app:selectionRequired="true">
+            <com.google.android.material.button.MaterialButton android:id="@+id/goal_tab_day"
+                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp"
+                android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/goal_tab_day" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/goal_tab_week"
+                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp"
+                android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/goal_tab_week" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+        <TextView android:id="@+id/daily_explanation" android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_16"
             android:text="@string/goal_suggestion_evidence"
@@ -46,7 +56,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        <LinearLayout android:id="@+id/weekly_section" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <TextView android:accessibilityHeading="true" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_24" android:text="@string/weekly_goal_title"
             android:textAppearance="@style/TextAppearance.StepWise.Section" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -57,6 +69,7 @@
             android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
         <LinearLayout android:id="@+id/weekly_goals_container" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
 <include layout="@layout/view_stepwise_navigation" android:layout_width="match_parent" android:layout_height="wrap_content" />

@@ -38,4 +38,8 @@
     <dimen name="text_label_line">20sp</dimen>
     <dimen name="text_metric">36sp</dimen>
     <dimen name="text_metric_line">44sp</dimen>
+    <dimen name="nav_run_width">56dp</dimen>
+    <dimen name="nav_bar_min_height">72dp</dimen>
+    <dimen name="nav_min_width">488dp</dimen>
+    <dimen name="nav_text_size">10sp</dimen>
 </resources>

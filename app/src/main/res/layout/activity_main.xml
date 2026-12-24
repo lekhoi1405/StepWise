@@ -33,6 +33,11 @@
             app:layout_constraintWidth_max="@dimen/screen_content_max_width">
 
             <include layout="@layout/view_stepwise_wordmark" />
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8" android:text="@string/startup_subtitle"
+                android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+
             <include
                 android:id="@+id/status_panel"
                 layout="@layout/view_stepwise_status"
@@ -49,14 +54,6 @@
                 app:iconGravity="textStart" />
 
             <include
-                android:id="@+id/dashboard_panel"
-                layout="@layout/view_stepwise_dashboard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_16"
-                android:visibility="gone" />
-
-            <include
                 android:id="@+id/steps_panel"
                 layout="@layout/view_stepwise_steps"
                 android:layout_width="match_parent"
@@ -64,8 +61,15 @@
                 android:layout_marginTop="@dimen/space_16"
                 android:visibility="gone" />
 
+            <include
+                android:id="@+id/dashboard_panel"
+                layout="@layout/view_stepwise_dashboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:visibility="gone" />
+
             <com.google.android.material.chip.ChipGroup
-                android:visibility="gone"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16" app:singleLine="false"
                 app:chipSpacingHorizontal="@dimen/space_8" app:chipSpacingVertical="@dimen/space_4">
@@ -99,22 +103,21 @@
                 android:layout_marginTop="@dimen/space_16" app:singleLine="false"
                 app:chipSpacingHorizontal="@dimen/space_8" app:chipSpacingVertical="@dimen/space_4">
             <com.google.android.material.chip.Chip
-                android:visibility="gone"
-                android:id="@+id/open_profile"
+                android:id="@+id/open_profile" android:visibility="gone"
                 style="@style/Widget.StepWise.Chip.Action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/profile_open" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/open_settings"
+                android:id="@+id/open_settings" android:visibility="gone"
                 style="@style/Widget.StepWise.Chip.Action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/settings_title" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/open_weather"
+                android:id="@+id/open_weather" android:visibility="gone"
                 style="@style/Widget.StepWise.Chip.Action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -129,7 +132,7 @@
                 android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/sign_out"
+                android:id="@+id/sign_out" android:visibility="gone"
                 style="@style/Widget.StepWise.Button.Secondary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

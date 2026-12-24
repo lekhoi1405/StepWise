@@ -99,8 +99,7 @@ public final class ProfileActivity extends AppCompatActivity {
             return;
         }
         if (editMode) {
-            binding.profileSignOut.setVisibility(View.GONE);
-            findViewById(R.id.bottom_navigation).setVisibility(View.VISIBLE);
+            findViewById(R.id.nav_container).setVisibility(View.VISIBLE);
             MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_profile,
                     true, () -> profile.saving());
         }
@@ -133,10 +132,6 @@ public final class ProfileActivity extends AppCompatActivity {
         });
         binding.profileSignOut.setOnClickListener(view -> returnToLogin(true));
         binding.saveProfile.setOnClickListener(view -> save());
-        if (editMode) {
-            binding.profileWeightHistory.setVisibility(View.VISIBLE);
-            binding.profileWeightHistory.setOnClickListener(view -> showWeightHistory());
-        }
         binding.activityLevel.addOnButtonCheckedListener((group, buttonId, checked) -> {
             if (checked) {
                 binding.activityLevelError.setVisibility(View.GONE);
@@ -191,6 +186,7 @@ public final class ProfileActivity extends AppCompatActivity {
         }
     }
 
+    // Giữ xử lý lịch sử của bản 485e278; giao diện stash chưa có lối vào tương ứng.
     private void showWeightHistory() {
         if (!ownsCurrentProfile()) return;
         UserDatabase.userRoot(auth, uid).child("weightHistory").get().addOnCompleteListener(task -> {
@@ -204,10 +200,8 @@ public final class ProfileActivity extends AppCompatActivity {
             String message = !task.isSuccessful() ? "Không tải được dữ liệu"
                     : text.length() == 0 ? "Chưa có dữ liệu" : text.toString();
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle("Lịch sử cân nặng")
-                    .setMessage(message)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+                    .setTitle("Lịch sử cân nặng").setMessage(message)
+                    .setPositiveButton(android.R.string.ok, null).show();
         });
     }
 
@@ -517,9 +511,22 @@ public final class ProfileActivity extends AppCompatActivity {
         if (leaving) {
             return;
         }
+        if (signOut && TrackActivity.hasUnconfirmedResult(TrackingService.lastSnapshot())) {
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setMessage(R.string.logout_run_pending)
+                    .setPositiveButton(R.string.logout_open_run,
+                            (dialog, which) -> startActivity(new Intent(this, TrackActivity.class)))
+                    .setNegativeButton(android.R.string.cancel, null).show();
+            return;
+        }
         leaving = true;
         binding.getRoot().setVisibility(View.INVISIBLE);
         if (signOut && UserDatabase.ownsProfile(auth, uid)) {
+            ReminderManager.cancel(this);
+            stopService(new Intent(this, TrackingService.class));
+            TrackingService.clearFinished();
+            TrackActivity.clearSessionState();
+            AiChatSession.clear();
             auth.signOut();
             LoginViewModel.clearCredentials(this);
         }

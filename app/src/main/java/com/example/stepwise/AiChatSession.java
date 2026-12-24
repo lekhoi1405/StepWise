@@ -38,6 +38,8 @@ final class AiChatSession {
         }
     }
     static final List<Message> messages = new ArrayList<>();
+    private static final java.util.concurrent.ExecutorService SUMMARY_EXECUTOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
     private static FirebaseAuth auth;
     private static String uid;
     private static int generation;
@@ -45,6 +47,9 @@ final class AiChatSession {
     static boolean pending;
     static boolean error;
     static boolean invalidResponse;
+    private static boolean consented;
+    static boolean hasConsent() { return uid != null && consented; }
+    static void grantConsent() { if (uid != null) consented = true; }
 
     static void bind(FirebaseAuth instance) {
         if (instance == null) return;
@@ -66,6 +71,7 @@ final class AiChatSession {
     static void clear() {
         generation++;
         messages.clear();
+        consented = false;
         pending = false;
         error = false;
         invalidResponse = false;
@@ -86,11 +92,27 @@ final class AiChatSession {
         int request = generation;
         messages.add(new Message(true, question, false));
         pending = true; error = false; invalidResponse = false; notifyObserver();
-        UserDatabase.userRoot(auth, expected).get().addOnCompleteListener(task -> {
+        readSummary(auth, expected).addOnCompleteListener(task -> {
             if (!valid(expected, request)) return;
             if (!task.isSuccessful()) { fail(); return; }
             try {
-                JSONObject summary = summary(task.getResult());
+                JSONObject summary = task.getResult();
+                String q = question.toLowerCase(java.util.Locale.ROOT);
+                if (q.contains("thời tiết") || q.contains("nhiệt độ") || q.contains("trời mưa") || q.contains("dự báo")) {
+                    android.content.SharedPreferences weather = context.getSharedPreferences("weather_cache", Context.MODE_PRIVATE);
+                    int city = weather.getInt("city", 0);
+                    long updated = weather.getLong("updated_" + city, 0);
+                    String current = weather.getString("current_" + city, null);
+                    String suggestion = weather.getString("suggest_" + city, null);
+                    if (updated > 0 && current != null) {
+                        JSONObject cached = new JSONObject();
+                        cached.put("current", current);
+                        if (suggestion != null) cached.put("suggestion", suggestion);
+                        cached.put("updated_at_ms", updated);
+                        cached.put("note", "Dữ liệu thời tiết đã lưu, có thể cũ; nguồn Open-Meteo.");
+                        summary.put("cached_weather", cached);
+                    } else summary.put("weather_note", "Chưa có dữ liệu thời tiết đã lưu.");
+                }
                 StepWiseAppCheck.install();
                 com.google.firebase.appcheck.FirebaseAppCheck.getInstance()
                         .getAppCheckToken(false).addOnCompleteListener(tokenTask -> {
@@ -112,7 +134,10 @@ final class AiChatSession {
             String instruction = "Trả lời tự nhiên về sức khỏe, vận động và thói quen hằng ngày. "
                     + "Không chẩn đoán, kê thuốc, đưa chỉ dẫn nguy hiểm hay coi gợi ý là tư vấn y tế cá nhân. "
                     + "Khuyến khích tìm nhân viên y tế khi phù hợp; trường hợp khẩn cấp khuyên gọi cấp cứu. "
-                    + "Chỉ dùng dữ liệu đã cung cấp, nêu rõ giới hạn khi dữ liệu thiếu hoặc chỉ quan sát một phần. "
+                    + "Chỉ dùng dữ liệu đã cung cấp, nêu giới hạn khi câu hỏi cần dữ liệu chưa có hoặc chưa đầy đủ. "
+                    + "Giúp nhận định thói quen, tiến bộ và giai đoạn luyện tập theo dữ liệu có sẵn; "
+                    + "chỉ là nhận định, không khẳng định chắc thể trạng. Giải thích ngắn căn cứ, "
+                    + "nếu hỏi hôm nay hãy ưu tiên đề xuất mục tiêu ngày và không tự sửa mục tiêu. "
                     + "Trả JSON gồm answer là chuỗi ngắn và goal là null hoặc object gồm metric "
                     + "(steps, distance, calories), period (daily hoặc weekly), unit (steps, km hoặc kcal) "
                     + "và value là số dương; steps đi với steps và là số nguyên, distance đi với km, calories đi với kcal. "
@@ -121,7 +146,12 @@ final class AiChatSession {
                     .setResponseMimeType("application/json").build();
             GenerativeModel model = FirebaseAI.getInstance(GenerativeBackend.googleAI())
                     .generativeModel("gemini-3.5-flash-lite", config);
-            Content content = new Content.Builder().addText(instruction + payload.toString()).build();
+            String requestText = instruction + payload.toString();
+            if (requestText.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 48 * 1024) {
+                if (valid(expected, request)) failInvalid();
+                return;
+            }
+            Content content = new Content.Builder().addText(requestText).build();
             Futures.addCallback(GenerativeModelFutures.from(model).generateContent(content),
                     new FutureCallback<GenerateContentResponse>() {
                         @Override public void onSuccess(GenerateContentResponse response) {
@@ -144,50 +174,19 @@ final class AiChatSession {
     static Message messageFromResponse(Context context, String response, JSONObject summary) throws Exception {
         JSONObject result = checkedResponse(response);
         String answer = result.getString("answer").trim();
-        // Số bước đã ghi nhận không chứng minh rằng các ngày được đo đầy đủ.
-        answer += "\n\n" + context.getString(R.string.chat_partial_data);
         if (result.isNull("goal")) return new Message(false, answer, false);
         JSONObject goal = result.getJSONObject("goal");
         String metric = goal.getString("metric");
         String period = goal.getString("period");
-        double asked = goal.getDouble("value");
-        double limited = limit(metric, period, asked, summary);
-        if (limited < asked) {
-            answer = "Mức AI đề xuất vượt khung an toàn nên đã được điều chỉnh.\n\n"
-                    + context.getString(R.string.chat_partial_data);
-        }
-        GoalProposal proposal = GoalProposal.fromAi(metric, period, goal.getString("unit"), limited);
+        GoalProposal proposal = GoalProposal.fromAi(metric, period, goal.getString("unit"), goal.get("value"));
         if (proposal == null) throw new IllegalArgumentException("Invalid goal");
         String label = "steps".equals(metric) ? "bước" : "distance".equals(metric) ? "km" : "kcal";
-        String value = java.math.BigDecimal.valueOf(limited)
+        String value = java.math.BigDecimal.valueOf(((Number) goal.get("value")).doubleValue())
                 .stripTrailingZeros().toPlainString();
         answer += "\n\n" + context.getString(R.string.chat_proposal_value, value, label);
-        LocalDate now = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
-        JSONObject states = summary.optJSONObject("goal_states");
-        String state = states == null ? "unknown" : states.optString(metric, "unknown");
-        if (!now.toString().equals(summary.optString("summary_day"))) state = "unknown";
-        if ("weekly".equals(period)) {
-            answer += "\n" + context.getString(R.string.chat_proposal_week_timing);
-        } else if ("active".equals(state)) {
-            answer += "\n" + context.getString(R.string.chat_proposal_tomorrow, now.plusDays(1));
-        } else if ("none".equals(state)) {
-            answer += "\n" + context.getString(R.string.chat_proposal_today, now);
-        } else {
-            answer += "\n" + context.getString(R.string.chat_proposal_unknown_timing);
-        }
+        answer += "\n" + ("weekly".equals(period) ? "Mục tiêu tuần" : "Mục tiêu ngày")
+                + ": có hiệu lực sau khi bạn xác nhận lưu và Firebase xác nhận.";
         return new Message(false, answer, true, proposal);
-    }
-
-    private static double limit(String metric, String period, double value, JSONObject summary) {
-        JSONObject goals = summary.optJSONObject("weekly".equals(period)
-                ? "weekly_goals_steps_meters_kcal" : "active_goals_steps_meters_kcal");
-        double current = goals == null ? 0 : goals.optDouble(metric, 0);
-        if ("distance".equals(metric)) current /= 1000; // mét sang km
-        double max = current > 0 ? current * 1.1
-                : ("steps".equals(metric) ? 9000 : "distance".equals(metric) ? 5 : 400)
-                  * ("weekly".equals(period) ? 7 : 1);
-        double result = Math.min(value, max);
-        return "steps".equals(metric) ? Math.floor(result) : result;
     }
 
     static JSONObject checkedResponse(String response) throws Exception {
@@ -208,12 +207,28 @@ final class AiChatSession {
         return result;
     }
 
+    static com.google.android.gms.tasks.Task<JSONObject> readSummary(FirebaseAuth auth, String uid) {
+        com.google.firebase.database.DatabaseReference root = UserDatabase.userRoot(auth, uid);
+        com.google.android.gms.tasks.Task<DataSnapshot> p = root.child("profile").get();
+        com.google.android.gms.tasks.Task<DataSnapshot> g = root.child("goals").get();
+        com.google.android.gms.tasks.Task<DataSnapshot> s = root.child("steps").get();
+        com.google.android.gms.tasks.Task<DataSnapshot> r = root.child("runs").get();
+        return com.google.android.gms.tasks.Tasks.whenAll(p, g, s, r).continueWith(SUMMARY_EXECUTOR, task -> {
+            if (!task.isSuccessful()) throw task.getException();
+            return summary(p.getResult(), g.getResult(), s.getResult(), r.getResult());
+        });
+    }
+
     static JSONObject summary(DataSnapshot root) throws Exception {
+        return summary(root.child("profile"), root.child("goals"), root.child("steps"), root.child("runs"));
+    }
+
+    private static JSONObject summary(DataSnapshot profile, DataSnapshot allGoals,
+                                      DataSnapshot allSteps, DataSnapshot allRuns) throws Exception {
         ZoneId zone = ZoneId.of("Asia/Ho_Chi_Minh");
         LocalDate today = LocalDate.now(zone);
         JSONObject data = new JSONObject();
         data.put("summary_day", today.toString());
-        DataSnapshot profile = root.child("profile");
         String level = profile.child("activityLevel").getValue(String.class);
         if ("low".equals(level) || "moderate".equals(level) || "high".equals(level))
             data.put("activity_level", level);
@@ -228,53 +243,74 @@ final class AiChatSession {
         if ("male".equals(gender) || "female".equals(gender) || "other".equals(gender))
             profileData.put("gender", gender);
         data.put("profile", profileData);
-        data.put("scope_note", "Chỉ có dữ liệu từ hôm nay và 6 ngày trước theo Asia/Ho_Chi_Minh; không phải toàn bộ lịch sử. Tối đa 20 buổi gần nhất.");
+        data.put("scope_note", "Tổng hợp toàn bộ bản ghi hợp lệ đến hôm nay; các ngày quan sát có thể không đầy đủ. Chi tiết bước tối đa 28 ngày, chi tiết 20 buổi gần nhất.");
         JSONObject steps = new JSONObject();
-        for (int i = 0; i < 7; i++) {
-            Object value = root.child("steps").child(today.minusDays(i).toString()).child("stepCount").getValue();
+        for (int i = 0; i < 28; i++) {
+            Object value = allSteps.child(today.minusDays(i).toString()).child("stepCount").getValue();
             if (AiReviewValidation.validSteps(value)) steps.put(today.minusDays(i).toString(), value);
         }
-        data.put("observed_steps_last_7_days", steps);
+        data.put("observed_steps_last_28_days", steps);
         data.put("steps_note", "Ngày vắng chưa có dữ liệu; số bước đã quan sát có thể chưa đủ ngày.");
-        int runs = 0, withDistance = 0;
+        AiHistoryStats stats = new AiHistoryStats(today);
+        for (DataSnapshot item : allSteps.getChildren()) {
+            try { stats.addSteps(LocalDate.parse(item.getKey()), item.child("stepCount").getValue()); }
+            catch (RuntimeException ignored) { }
+        }
+        int runs = 0, withDistance = 0, invalidRunDates = 0;
         double meters = 0;
-        List<JSONObject> recentRuns = new ArrayList<>();
-        for (DataSnapshot run : root.child("runs").getChildren()) {
+        java.util.PriorityQueue<JSONObject> recentRuns = new java.util.PriorityQueue<>(
+                Comparator.comparingLong(item -> item.optLong("startedAt")));
+        for (DataSnapshot run : allRuns.getChildren()) {
             if (!"finished".equals(run.child("status").getValue(String.class))) continue;
             Object time = run.child("startedAt").getValue();
-            if (!(time instanceof Number)) continue;
-            LocalDate day = Instant.ofEpochMilli(((Number) time).longValue()).atZone(zone).toLocalDate();
-            if (day.isBefore(today.minusDays(6)) || day.isAfter(today)) continue;
+            if (!(time instanceof Number) || !Double.isFinite(((Number) time).doubleValue())
+                    || ((Number) time).doubleValue() < 0
+                    || ((Number) time).doubleValue() != Math.floor(((Number) time).doubleValue())) {
+                invalidRunDates++; continue;
+            }
+            LocalDate day;
+            try { day = Instant.ofEpochMilli(((Number) time).longValue()).atZone(zone).toLocalDate(); }
+            catch (RuntimeException invalid) { invalidRunDates++; continue; }
+            if (day.isAfter(today)) continue;
+            stats.addRun(day, run.child("distanceMeters").getValue(), run.child("activeSeconds").getValue(), run.child("estimatedCalories").getValue());
             runs++;
             JSONObject item = new JSONObject();
             item.put("startedAt", ((Number) time).longValue());
             for (String field : new String[]{"activeSeconds", "distanceMeters", "stepCount", "averageCadence", "estimatedCalories", "runningSeconds", "walkingSeconds", "standingSeconds"}) {
                 Object value = run.child(field).getValue();
                 if (value instanceof Number && Double.isFinite(((Number) value).doubleValue())
-                        && ((Number) value).doubleValue() >= 0) item.put(field, value);
+                        && ((Number) value).doubleValue() >= 0) {
+                    double n = ((Number) value).doubleValue();
+                    boolean whole = field.endsWith("Seconds") || "stepCount".equals(field);
+                    if (!whole || n == Math.floor(n)) item.put(field, value);
+                }
             }
             recentRuns.add(item);
+            if (recentRuns.size() > 20) recentRuns.poll();
             Object distance = run.child("distanceMeters").getValue();
             if (distance instanceof Number && Double.isFinite(((Number) distance).doubleValue())
                     && ((Number) distance).doubleValue() >= 0) {
                 meters += ((Number) distance).doubleValue(); withDistance++;
             }
         }
-        if (root.child("runs").exists()) {
+        data.put("history_totals", stats.toJson());
+        data.put("finished_runs_with_invalid_date", invalidRunDates);
+        if (allRuns.exists()) {
             data.put("finished_runs_known", runs);
             if (withDistance > 0) data.put("known_run_distance_meters", meters);
             data.put("runs_with_distance", withDistance);
         } else data.put("runs_note", "Chưa có dữ liệu buổi chạy.");
-        recentRuns.sort(Comparator.comparingLong((JSONObject item) -> item.optLong("startedAt")).reversed());
+        List<JSONObject> orderedRuns = new ArrayList<>(recentRuns);
+        orderedRuns.sort(Comparator.comparingLong((JSONObject item) -> item.optLong("startedAt")).reversed());
         JSONArray runList = new JSONArray();
-        for (int i = 0; i < Math.min(20, recentRuns.size()); i++) runList.put(recentRuns.get(i));
+        for (JSONObject item : orderedRuns) runList.put(item);
         data.put("recent_finished_runs", runList);
-        data.put("runs_limit_note", "Danh sách tối đa 20 buổi gần nhất; các tổng nếu có tính từ mọi buổi finished trong phạm vi bảy ngày. Trường vắng là chưa có dữ liệu.");
+        data.put("runs_limit_note", "Danh sách tối đa 20 buổi gần nhất; tổng hợp dùng mọi buổi finished có ngày hợp lệ đến hôm nay. Trường vắng là chưa có dữ liệu.");
         data.put("distance_note", "Quãng đường chỉ từ buổi đã lưu và có thể chưa đầy đủ.");
         JSONObject goals = new JSONObject();
         JSONObject goalStates = new JSONObject();
         for (String metric : new String[]{"steps", "distance", "calories"}) {
-            DataSnapshot goalNode = root.child("goals").child("daily_" + metric);
+            DataSnapshot goalNode = allGoals.child("daily_" + metric);
             DataSnapshot history = goalNode.child("history");
             String best = null;
             DataSnapshot entry = null;
@@ -304,7 +340,7 @@ final class AiChatSession {
         JSONObject weeklyGoals = new JSONObject();
         JSONObject weeklyStates = new JSONObject();
         for (String metric : new String[]{"steps", "distance", "calories"}) {
-            DataSnapshot node = root.child("goals").child("weekly_" + metric);
+            DataSnapshot node = allGoals.child("weekly_" + metric);
             DataSnapshot entry = null;
             String best = null;
             for (DataSnapshot item : node.child("history").getChildren()) {

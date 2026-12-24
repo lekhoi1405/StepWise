@@ -50,6 +50,7 @@ public class SettingsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        MainNavigation.setup(this, findViewById(R.id.bottom_navigation), R.id.nav_settings, false, null);
         binding.settingsToolbar.setNavigationOnClickListener(view -> finish());
         auth = FirebaseAuth.getInstance();
         FirebaseUser user = auth.getCurrentUser();
@@ -66,10 +67,6 @@ public class SettingsActivity extends AppCompatActivity {
         });
         binding.settingsReminderTime.setOnClickListener(view -> chooseReminderTime());
         binding.settingsUnit.check(Units.isMile(this) ? R.id.unit_mile : R.id.unit_km);
-        android.content.SharedPreferences ai = getSharedPreferences("ai", MODE_PRIVATE);
-        binding.settingsAi.setChecked(ai.getBoolean(uid, false));
-        binding.settingsAi.setOnCheckedChangeListener((button, checked) ->
-                ai.edit().putBoolean(uid, checked).apply());
         binding.settingsUnit.addOnButtonCheckedListener((group, id, checked) -> {
             if (!checked) {
                 return;
@@ -77,21 +74,6 @@ public class SettingsActivity extends AppCompatActivity {
             String unit = id == R.id.unit_mile ? "mile" : "km";
             Units.save(this, unit);
             UserDatabase.setDisplayUnit(auth, uid, unit);
-        });
-        binding.settingsTheme.setOnClickListener(view -> {
-            int[] modes = {-1, 1, 2}; // theo máy, sáng, tối
-            String[] labels = {"Theo hệ thống", "Sáng", "Tối"};
-            android.content.SharedPreferences prefs = getSharedPreferences("ui", MODE_PRIVATE);
-            int saved = prefs.getInt("night", -1);
-            int selected = saved == 1 ? 1 : saved == 2 ? 2 : 0;
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle("Giao diện")
-                    .setSingleChoiceItems(labels, selected, (dialog, which) -> {
-                        prefs.edit().putInt("night", modes[which]).apply();
-                        dialog.dismiss();
-                        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(modes[which]);
-                    })
-                    .show();
         });
         binding.settingsDelete.setOnClickListener(view -> chooseData());
         binding.settingsDeleteAccount.setOnClickListener(view -> confirmDeleteAccount());
@@ -257,16 +239,13 @@ public class SettingsActivity extends AppCompatActivity {
     private void deleteIfOnline(FirebaseUser user) {
         UserDatabase.connectionStatus().addListenerForSingleValueEvent(
                 new com.google.firebase.database.ValueEventListener() {
-                    @Override
-                    public void onDataChange(@androidx.annotation.NonNull com.google.firebase.database.DataSnapshot s) {
-                        if (isFinishing() || isDestroyed()) return;
-                        if (Boolean.TRUE.equals(s.getValue(Boolean.class))) performDeleteAccount(user);
+                    @Override public void onDataChange(@androidx.annotation.NonNull com.google.firebase.database.DataSnapshot snapshot) {
+                        if (isFinishing() || isDestroyed() || !UserDatabase.ownsProfile(auth, uid)) return;
+                        if (Boolean.TRUE.equals(snapshot.getValue(Boolean.class))) performDeleteAccount(user);
                         else binding.settingsStatus.setText("Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.");
                     }
-
-                    @Override
-                    public void onCancelled(@androidx.annotation.NonNull com.google.firebase.database.DatabaseError e) {
-                        binding.settingsStatus.setText("Không kiểm tra được kết nối, vui lòng thử lại.");
+                    @Override public void onCancelled(@androidx.annotation.NonNull com.google.firebase.database.DatabaseError error) {
+                        if (!isFinishing() && !isDestroyed()) binding.settingsStatus.setText("Không kiểm tra được kết nối, vui lòng thử lại.");
                     }
                 });
     }

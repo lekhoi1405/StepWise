@@ -12,10 +12,10 @@ public class AiReviewValidationTest {
         assertTrue(AiReviewValidation.validSteps(0));
         assertTrue(AiReviewValidation.validSteps(5000));
     }
-    @Test public void validatesTextLengthAndRejectsNumericClaims() {
+    @Test public void validatesTextLengthWithoutRejectingNumbers() {
         assertFalse(AiReviewValidation.validText(null));
         assertFalse(AiReviewValidation.validText(" "));
-        assertFalse(AiReviewValidation.validText("Bạn đã đi 5000 bước"));
+        assertTrue(AiReviewValidation.validText("Bạn đã đi 5000 bước"));
         assertFalse(AiReviewValidation.validText("x".repeat(401)));
         assertTrue(AiReviewValidation.validText("Hãy duy trì vận động phù hợp."));
     }

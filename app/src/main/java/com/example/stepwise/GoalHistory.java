@@ -40,9 +40,7 @@ final class GoalHistory {
     }
 
     void set(LocalDate today, double target) {
-        Entry current = at(today);
-        LocalDate effective = current == null || !current.active ? today : today.plusDays(1);
-        entries.put(effective, new Entry(true, target));
+        entries.put(today, new Entry(true, target));
     }
 
     void scheduleDelete(LocalDate today) {
@@ -50,7 +48,7 @@ final class GoalHistory {
         if (current == null || !current.active) {
             throw new IllegalStateException("No active goal");
         }
-        entries.put(today.plusDays(1), new Entry(false, 0));
+        entries.put(today, new Entry(false, 0));
     }
 
     void cancelPending(LocalDate today) {

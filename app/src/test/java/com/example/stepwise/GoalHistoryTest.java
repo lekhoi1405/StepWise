@@ -19,45 +19,38 @@ public class GoalHistoryTest {
     }
 
     @Test
-    public void lastEditWinsAndCanBeCanceled() {
-        history.set(day, 5000);
+    public void sameDayLastEditWinsAndEarlierDaysStayUnchanged() {
+        history.set(day.minusDays(1), 5000);
         history.set(day, 7000);
         history.set(day, 8000);
-        assertEquals(5000, history.at(day).target, 0);
-        assertEquals(8000, history.pending(day).target, 0);
-        history.cancelPending(day);
-        assertEquals(5000, history.at(day.plusDays(1)).target, 0);
+        assertEquals(5000, history.at(day.minusDays(1)).target, 0);
+        assertEquals(8000, history.at(day).target, 0);
+        assertNull(history.pending(day));
     }
 
     @Test
-    public void deletionIsScheduledAndRecreationStartsOnItsDay() {
-        history.set(day, 5000);
+    public void deletionAndRecreationTakeEffectImmediately() {
+        history.set(day.minusDays(1), 5000);
         history.scheduleDelete(day);
-        assertTrue(history.at(day).active);
-        assertFalse(history.at(day.plusDays(1)).active);
-        history.set(day.plusDays(1), 6000);
-        assertEquals(5000, history.at(day).target, 0);
-        assertEquals(6000, history.at(day.plusDays(1)).target, 0);
+        assertFalse(history.at(day).active);
+        assertEquals(5000, history.at(day.minusDays(1)).target, 0);
+        history.set(day, 6000);
+        assertEquals(6000, history.at(day).target, 0);
     }
 
     @Test
-    public void cancelDeleteKeepsGoalAndInvalidTargetsFail() {
-        history.set(day, 5000);
-        history.scheduleDelete(day);
-        history.cancelPending(day);
-        assertTrue(history.at(day.plusDays(1)).active);
-        assertThrows(IllegalArgumentException.class, () -> history.set(day, Double.NaN));
-        assertThrows(IllegalArgumentException.class, () -> history.set(day, 0));
-    }
-
-    @Test
-    public void replacingScheduledDeleteAndLookingUpAfterManyDays() {
-        history.set(day, 5000);
-        history.scheduleDelete(day);
-        history.set(day, 7500);
-        assertEquals(5000, history.at(day).target, 0);
-        assertEquals(7500, history.at(day.plusDays(14)).target, 0);
-        assertEquals(2, history.snapshot().size());
+    public void oldPendingChangeIsKeptUntilExplicitlyCanceled() {
+        java.util.Map<LocalDate, GoalHistory.Entry> old = new java.util.HashMap<>();
+        old.put(day.minusDays(1), new GoalHistory.Entry(true, 5000));
+        old.put(day.plusDays(1), new GoalHistory.Entry(false, 0));
+        GoalHistory migrated = new GoalHistory(old);
+        migrated.set(day, 7500);
+        assertEquals(7500, migrated.at(day).target, 0);
+        assertFalse(migrated.at(day.plusDays(1)).active);
+        migrated.cancelPending(day);
+        assertEquals(7500, migrated.at(day.plusDays(1)).target, 0);
+        assertEquals(5000, migrated.at(day.minusDays(1)).target, 0);
+        assertThrows(IllegalArgumentException.class, () -> migrated.set(day, Double.NaN));
     }
 
     @Test

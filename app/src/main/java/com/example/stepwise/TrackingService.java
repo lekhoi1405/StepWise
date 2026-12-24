@@ -50,6 +50,7 @@ public class TrackingService extends Service implements SensorEventListener {
     static final class Snapshot {
         final boolean running;
         final String runId;
+        String ownerUid;
         final long startedAtMillis;
         final long elapsedSeconds;
         final double distanceMeters;
@@ -155,6 +156,7 @@ public class TrackingService extends Service implements SensorEventListener {
     private long pauseStartedElapsed;
     private long lastFixElapsed;
     private String runId;
+    private String ownerUid;
     private long startedAtMillis;
     private long startElapsed;
     private long endElapsed;
@@ -229,6 +231,8 @@ public class TrackingService extends Service implements SensorEventListener {
             });
         }
         runId = UUID.randomUUID().toString();
+        com.google.firebase.auth.FirebaseUser owner = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        ownerUid = owner == null ? null : owner.getUid();
         startedAtMillis = System.currentTimeMillis();
         startElapsed = SystemClock.elapsedRealtime();
         lastFixElapsed = startElapsed;
@@ -435,6 +439,7 @@ public class TrackingService extends Service implements SensorEventListener {
                 running ? null : metrics.route(500),
                 currentActivity, classified, activitySeconds, paused, gpsLost);
         snapshot.runningMeters = runningMeters;
+        snapshot.ownerUid = ownerUid;
         lastSnapshot = snapshot;
         int km = (int) (distance / 1000);
         if (running && !paused && km > lastSpokenKm) {

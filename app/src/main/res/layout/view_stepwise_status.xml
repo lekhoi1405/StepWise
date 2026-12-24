@@ -29,7 +29,7 @@
             android:indeterminate="true"
             android:visibility="gone" />
 
-        <TextView
+        <TextView android:accessibilityHeading="true"
             android:id="@+id/status_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

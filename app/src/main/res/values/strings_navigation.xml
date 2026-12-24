@@ -4,4 +4,7 @@
     <string name="nav_discard_title">Rời hồ sơ?</string>
     <string name="nav_discard_message">Những thay đổi chưa lưu sẽ không được giữ.</string>
     <string name="nav_discard_action">Rời trang</string>
+    <string name="nav_weather_label">Thời tiết</string>
+    <string name="nav_run_short">Chạy</string>
+    <string name="profile_settings">Cài đặt</string>
 </resources>

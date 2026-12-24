@@ -1,5 +1,71 @@
-<com.google.android.material.bottomnavigation.BottomNavigationView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/bottom_navigation" android:layout_width="match_parent"
-    android:layout_height="wrap_content" android:background="?attr/colorSurface"
-    app:labelVisibilityMode="labeled" app:menu="@menu/stepwise_navigation" />
+    android:id="@+id/nav_container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:baselineAligned="false"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:background="?attr/colorSurface">
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:minHeight="@dimen/nav_bar_min_height"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:itemPaddingTop="@dimen/space_4"
+        app:itemPaddingBottom="@dimen/space_4"
+        app:itemHorizontalTranslationEnabled="false"
+        app:labelVisibilityMode="labeled"
+        app:itemTextAppearanceActive="@style/TextAppearance.StepWise.Nav"
+        app:itemTextAppearanceInactive="@style/TextAppearance.StepWise.Nav"
+        app:menu="@menu/stepwise_navigation" />
+
+    <LinearLayout
+        android:id="@+id/nav_run"
+        android:layout_width="@dimen/nav_run_width"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="@string/run_start"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            app:fabSize="normal"
+            app:srcCompat="@drawable/ic_nav_runner"
+            app:backgroundTint="?attr/colorPrimary"
+            app:tint="?attr/colorOnPrimary" />
+
+    </LinearLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation_end"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:minHeight="@dimen/nav_bar_min_height"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:itemPaddingTop="@dimen/space_4"
+        app:itemPaddingBottom="@dimen/space_4"
+        app:itemHorizontalTranslationEnabled="false"
+        app:labelVisibilityMode="labeled"
+        app:itemTextAppearanceActive="@style/TextAppearance.StepWise.Nav"
+        app:itemTextAppearanceInactive="@style/TextAppearance.StepWise.Nav"
+        app:menu="@menu/stepwise_navigation_end" />
+
+</LinearLayout>

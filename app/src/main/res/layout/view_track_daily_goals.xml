@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_16">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/track_daily_goals" android:textAppearance="@style/TextAppearance.StepWise.Section" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/track_goal_scope" android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
+    <TextView android:id="@+id/track_goal_steps" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12" android:textAppearance="@style/TextAppearance.StepWise.Body" />
+    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/track_goal_steps_bar"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+    <TextView android:id="@+id/track_goal_distance" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12" android:textAppearance="@style/TextAppearance.StepWise.Body" />
+    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/track_goal_distance_bar"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+    <TextView android:id="@+id/track_goal_calories" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12" android:textAppearance="@style/TextAppearance.StepWise.Body" />
+    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/track_goal_calories_bar"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+</LinearLayout>

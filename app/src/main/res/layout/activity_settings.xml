@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="vertical" android:fitsSystemWindows="true">
+<ScrollView
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="0dp" android:layout_weight="1"
     android:fillViewport="true"
     android:fitsSystemWindows="true">
 
@@ -26,7 +28,7 @@
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/settings_reminder" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:text="@string/reminder_switch" />
-                <TextView android:id="@+id/settings_reminder_status" android:layout_width="match_parent"
+                <TextView android:id="@+id/settings_reminder_status" android:accessibilityLiveRegion="polite" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8"
                     android:text="@string/reminder_description"
                     android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
@@ -49,7 +51,7 @@
                 android:orientation="vertical"
                 android:padding="@dimen/space_24">
 
-                <TextView
+                <TextView android:accessibilityHeading="true"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/settings_unit_title"
@@ -86,40 +88,6 @@
                         android:layout_weight="1"
                         android:text="@string/unit_mile_label" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/settings_ai"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_16"
-                    android:text="Cho phép tự gửi tóm tắt số bước, mục tiêu và quãng đường cho Gemini" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.StepWise.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_16">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/space_16">
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Giao diện"
-                    android:textAppearance="@style/TextAppearance.StepWise.Section" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/settings_theme"
-                    style="@style/Widget.StepWise.Button.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_16"
-                    android:text="Chọn giao diện" />
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -135,7 +103,7 @@
                 android:orientation="vertical"
                 android:padding="@dimen/space_24">
 
-                <TextView
+                <TextView android:accessibilityHeading="true"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/settings_data_title"
@@ -184,3 +152,6 @@
             android:text="@string/settings_back" />
     </LinearLayout>
 </ScrollView>
+<include layout="@layout/view_stepwise_navigation" android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+</LinearLayout>

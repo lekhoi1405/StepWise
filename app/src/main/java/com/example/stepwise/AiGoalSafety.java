@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 final class AiGoalSafety {
     private static final Pattern DIGITS = Pattern.compile("\\d");
     private static final Pattern WORD_NUMBERS = Pattern.compile(
-            "(?iu)\\b(hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|trăm|nghìn|ngàn|triệu)\\b");
+            "(?iu)\\b(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|trăm|nghìn|ngàn|triệu)\\b");
     private AiGoalSafety() {}
 
     static boolean unsafeGoal(boolean proposed, String answer) {

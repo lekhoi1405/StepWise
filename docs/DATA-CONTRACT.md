@@ -36,8 +36,10 @@ Chiều dài bước tùy chọn lưu tại `users/{uid}/profile/strideMeters`, 
 - Nhận xét luật cũ vẫn ở `reviews/day_<yyyy-MM-dd>` và `reviews/week_<yyyy-MM-dd>`; không chuyển đổi hay xóa bản cũ.
 - Nhận xét Gemini ngày được lưu riêng tại `reviews/ai_day_<yyyy-MM-dd>`, gồm `text`, `source: ai`, `createdAt` và `inputHash`. Ngày theo Asia/Ho_Chi_Minh. Chỉ hiển thị bản có nguồn AI đúng.
 - Trang chủ hiển thị lại nhận xét AI riêng bên cạnh nhận xét theo luật; bản cũ được giữ và đọc theo nguồn. Chat không đọc, ghi hoặc xóa các nhận xét AI; hội thoại chỉ lưu trong bộ nhớ tiến trình, tách theo UID và bị xóa khi phiên đăng nhập thay đổi.
-- Mỗi lần gửi chat cần người dùng đồng ý. Gửi câu hỏi hiện tại, hồ sơ thể trạng có sẵn, mục tiêu ngày/tuần đang áp dụng, bước theo ngày và dữ liệu buổi chạy hoàn thành từ hôm nay đến sáu ngày trước theo giờ Việt Nam. Danh sách chi tiết tối đa 20 buổi gần nhất; tổng quãng đường đã biết dùng các buổi trong cả khoảng. Thiếu không phải 0; số liệu có thể chỉ quan sát một phần. Không gửi lịch sử chat, UID, email, tên hoặc tuyến GPS. Mục tiêu do AI đề xuất không tự ghi dữ liệu; người dùng tự thao tác tại màn Mục tiêu.
-- Nhận xét AI hiện chỉ dùng số bước đã quan sát hôm qua, có thể chưa đủ ngày; chưa có căn cứ để so sánh đủ 7 ngày hoặc kiểm chứng ngưỡng mục tiêu. Các đề xuất số không đủ điều kiện được thay bằng thông báo chưa đủ dữ liệu. Nhận xét và chatbot chưa hoàn thành toàn bộ AIR-02, AIR-05, AIR-06 hoặc AIR-07. DASH-02 tiếp tục chỉ dùng phần quãng đường đã biết.
+- Lần đầu gửi AI trong mỗi tiến trình/UID cần người dùng đồng ý. Chat gửi câu hỏi hiện tại và tóm tắt hồ sơ, mục tiêu ngày/tuần, bước và buổi `finished` hợp lệ đến hôm nay. Tất cả lịch sử có sẵn được tổng hợp thành các tổng và hai khoảng 30 ngày; chi tiết gửi tối đa 28 ngày bước và 20 buổi gần nhất. Số ngày quan sát và số buổi có từng trường được nêu rõ; ngày thiếu không là 0. Nhận xét AI sử dụng cùng bản tóm tắt này. Nếu hỏi thời tiết, gửi thời tiết đã lưu cùng thời điểm cập nhật khi có.
+- Ứng dụng đọc riêng bốn nhánh profile, goals, steps, runs của UID; RTDB vẫn phải tải dữ liệu route có trong nhánh runs về thiết bị nhưng không đưa tọa độ, UID, email, tên hay hội thoại cũ vào prompt. Nhận xét AI đọc lại tóm tắt trước khi lưu để phát hiện dữ liệu thay đổi. Truy vấn chưa phân trang, vì vậy chi phí đọc và bộ nhớ tăng theo lịch sử; giới hạn payload chat/nhận xét là 48 KiB, không phải phép đếm token chính xác. Trường hợp lỗi đọc hoặc payload quá lớn không gửi AI.
+- Thời gian theo Asia/Ho_Chi_Minh; bản ghi tương lai, buổi draft và ngày hoặc giá trị không hợp lệ không được tính vào tóm tắt. Các số liệu quan sát có thể chưa đủ ngày, không chứng minh trình độ hay sức khỏe.
+
 - Chat có thể hiển thị đề xuất AI khi cấu trúc, loại, kỳ, đơn vị và giá trị hợp lệ; dữ liệu quan sát có thể chưa đầy đủ và đề xuất không phải tư vấn y tế cá nhân. Form mục tiêu nhận đề xuất, chuyển km sang mét và đơn vị hiển thị; người dùng phải xem, chỉnh nếu muốn và tự xác nhận lưu. Các giới hạn an toàn theo đặc tả chưa được xác minh đầy đủ.
 
 ## Nhắc vận động cục bộ
@@ -49,7 +51,7 @@ Chiều dài bước tùy chọn lưu tại `users/{uid}/profile/strideMeters`, 
 
 - Dưới `users/{uid}/goals`, ID ổn định là `daily_steps`, `daily_distance` và `daily_calories`. Mỗi mục có `goalId`, `metric` (`steps`, `distance`, `calories`), `period` (`daily`) và `history/{yyyy-MM-dd}`.
 - Mỗi bản ghi lịch sử có `state` là `active` hoặc `deleted`. Trạng thái `active` có `targetValue` dương theo đơn vị bước, mét hoặc kcal. Tra ngày bằng bản ghi gần nhất có ngày hiệu lực không sau ngày cần tra. Ngày trước mốc đầu tiên chưa có thông tin.
-- Tạo lần đầu hoặc tạo lại sau khi xóa có hiệu lực hôm nay. Sửa hoặc xóa mục tiêu đang áp dụng có hiệu lực ngày mai. Lần sửa cuối cùng trong ngày thay bản chờ cùng ngày hiệu lực. Hủy thay đổi chờ xóa bản ghi ngày mai, không xóa lịch sử trước đó.
+- Tạo, sửa hoặc xóa có hiệu lực sau khi server xác nhận trong ngày hiện tại. Cùng ngày lưu trạng thái cuối cùng, các ngày trước giữ nguyên. Lịch thay đổi ngày mai từ phiên bản cũ được giữ và thông báo; người dùng có thể chủ động hủy riêng.
 - Bản cũ không có `history` được giữ nguyên và hiển thị thông báo thiếu lịch sử. Ứng dụng chưa hỗ trợ chuyển đổi tự động bản cũ.
 - Firebase `.info/serverTimeOffset` cho thời gian ước lượng, không bảo đảm đồng hồ tuyệt đối. Transaction đang chờ không được bảo đảm khôi phục sau khi tiến trình bị dừng. Rules hiện cho UID chủ ghi toàn nhánh và chưa ngăn client sửa lịch sử cũ.
 
@@ -73,3 +75,15 @@ Chiều dài bước tùy chọn lưu tại `users/{uid}/profile/strideMeters`, 
 - Số bước hiển thị là phần đã quan sát, chưa khẳng định đủ ngày. Khi thiếu số ngày trong kỳ, dữ liệu bước vẫn được đánh dấu chưa đầy đủ.
 - Lớp tổng hợp chỉ cộng bước ngoài buổi khi nguồn gọi xác nhận cùng phạm vi đo, cung cấp chiều dài bước hợp lệ và đủ số bước ngày, số bước cùng quãng đường của các buổi liên quan. Các trường hiện có chưa chứng minh được điều kiện đó, nên màn Lịch sử hiển thị phần GPS đã biết và đánh dấu chưa đầy đủ.
 - Mỗi nguồn bước và buổi chạy được đọc riêng. Nếu một nguồn lỗi, các chỉ số phụ thuộc nguồn đó báo lỗi và chỉ số từ nguồn còn lại được giữ. Thiếu calo không được thay bằng 0.
+
+## Cập nhật hiệu lực mục tiêu ngày
+
+Tạo, sửa và xóa mục tiêu ngày ghi trạng thái cuối cùng vào `history/{yyyy-MM-dd}` của ngày hiện tại theo Asia/Ho_Chi_Minh, có hiệu lực sau xác nhận server. Mỗi ngày lưu trạng thái cuối cùng, không lưu thứ tự thay đổi trong cùng ngày; các ngày trước giữ nguyên. Thay đổi chờ từ dữ liệu cũ cho ngày mai tiếp tục có hiệu lực và được hiển thị; người dùng có thể hủy riêng. Dữ liệu cũ không có lịch sử không được tự chuyển đổi hoặc bịa lịch sử. Firebase Rules trong repository cho chủ UID truy cập nhánh; chưa xác minh Rules đang triển khai.
+
+## Màn chạy và bản đồ lịch sử
+
+Mã `TrackGoalsController` trong stash được bảo toàn, nhưng chưa được nối vào giao diện buổi chạy của bản 485e278 vì giao diện đó không có vị trí hiển thị tương ứng. Chưa khẳng định tiến độ mục tiêu trong buổi chạy hoạt động ở bản ghép. Các màn mục tiêu khác vẫn dùng nguồn dữ liệu hiện có.
+
+Chi tiết buổi vẫn giữ `route` cũ. MapLibre Native OpenGL 13.0.0 tải bản đồ Maptoolkit Community khi người dùng chủ động nhấn; khu vực hiển thị được yêu cầu từ dịch vụ, tuyến được vẽ trên thiết bị. Không có API key, không lưu thêm route, không tải hàng loạt hay tạo bản đồ offline. Bản vẽ Canvas được giữ làm dự phòng nếu lỗi/mất mạng. Ghi công Maptoolkit và OpenStreetMap luôn hiển thị cùng bản đồ.
+
+Khi cập nhật mục tiêu ngày, transaction so sánh lịch chờ ngày mai đã đọc với dữ liệu transaction và hủy nếu lịch chờ thay đổi; người dùng cần tải lại và xác nhận. Lịch chờ cũ không bị tự xóa, có thể tiếp tục có hiệu lực ngày mai nếu người dùng không hủy.

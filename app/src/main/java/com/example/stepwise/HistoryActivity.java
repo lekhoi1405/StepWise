@@ -51,7 +51,6 @@ public final class HistoryActivity extends AppCompatActivity {
     private LocalDate from, to;
 
     private String pendingCsv;
-    private Double strideMeters;
     private final androidx.activity.result.ActivityResultLauncher<String> exportLauncher =
             registerForActivityResult(
                     new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv"),
@@ -73,6 +72,7 @@ public final class HistoryActivity extends AppCompatActivity {
     private PeriodSummary.Period period = PeriodSummary.Period.DAY;
     private LocalDate selectedDay = LocalDate.now(ZONE);
     private final RunAdapter adapter = new RunAdapter();
+    private HistoryMapController mapController;
     private final FirebaseAuth.AuthStateListener authListener = session -> {
         FirebaseUser current = session.getCurrentUser();
         if (started && (current == null || !current.getUid().equals(uid))) {
@@ -89,6 +89,7 @@ public final class HistoryActivity extends AppCompatActivity {
         binding = ActivityHistoryBinding.inflate(getLayoutInflater());
         binding.getRoot().setVisibility(View.INVISIBLE);
         setContentView(binding.getRoot());
+        mapController = new HistoryMapController(this, binding);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
@@ -187,15 +188,11 @@ public final class HistoryActivity extends AppCompatActivity {
         steps = UserDatabase.userRoot(auth, uid).child("steps");
         load();
         loadSteps();
-        UserDatabase.userRoot(auth, uid).child("profile").get().addOnSuccessListener(p -> {
-            if (!valid()) return;
-            strideMeters = ProfileInput.effectiveStrideMeters(p);
-            renderSummary();
-        });
     }
 
     @Override
     protected void onStop() {
+        if (mapController != null) mapController.close();
         started = false;
         detach();
         detachSteps();
@@ -339,8 +336,6 @@ public final class HistoryActivity extends AppCompatActivity {
         String last = format.format(range.end.minusDays(1));
         binding.historySummary.summaryRange.setText(range.start.plusDays(1).equals(range.end)
                 ? first : getString(R.string.summary_between, first, last));
-        if (from != null) binding.historySummary.summaryRange.setText(
-                getString(R.string.summary_between, format.format(from), format.format(to)));
         renderSummary();
     }
 
@@ -355,7 +350,7 @@ public final class HistoryActivity extends AppCompatActivity {
                     optionalNumber(run, "estimatedCalories"), optionalNumber(run, "stepCount")));
         }
         PeriodSummary result = PeriodSummary.calculate(new PeriodSummary.Range(selectedDay, period),
-                inputs, daySteps, runSource, stepSource, strideMeters, strideMeters != null);
+                inputs, daySteps, runSource, stepSource, null, false);
         StringBuilder summary = new StringBuilder();
         summaryLine(summary, R.string.summary_runs, result.runs, 0);
         summaryLine(summary, R.string.history_duration, result.duration, 1);
@@ -367,8 +362,6 @@ public final class HistoryActivity extends AppCompatActivity {
                 runSource == PeriodSummary.Source.ERROR || stepSource == PeriodSummary.Source.ERROR
                         ? View.VISIBLE : View.GONE);
         renderChart();
-        binding.historySummary.summaryMetrics.setVisibility(from != null ? View.GONE : View.VISIBLE);
-        if (from != null) binding.historySummary.summaryChartCard.setVisibility(View.GONE);
     }
 
     private void renderChart() {
@@ -496,6 +489,7 @@ public final class HistoryActivity extends AppCompatActivity {
             }
         }
         binding.historyRoute.setRoute(route);
+        mapController.setRoute(route);
         binding.historyRouteNote.setText(route.size() >= 2 ? "" : getString(R.string.history_no_route));
         StringBuilder text = new StringBuilder();
         append(text, R.string.history_time, date(run));
@@ -584,6 +578,7 @@ public final class HistoryActivity extends AppCompatActivity {
 
     private void back() {
         if (selectedRunId != null) {
+            mapController.close();
             selectedRunId = null;
             binding.historyDetailText.setText(null);
             binding.historyDetailScroll.setVisibility(View.GONE);

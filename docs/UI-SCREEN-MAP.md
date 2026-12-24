@@ -2,7 +2,7 @@
 
 ## Cập nhật phạm vi chat AI
 
-Theo yêu cầu mới, trang chủ có lối vào Trò chuyện với AI và hiển thị lại nhận xét AI riêng. Chat trong bộ nhớ tiến trình, không lưu Firebase; mỗi lần gửi cần đồng ý và chỉ gửi câu hỏi hiện tại cùng số liệu tổng hợp. Chat có thể hiển thị đề xuất mục tiêu có cấu trúc hợp lệ; người dùng mở Mục tiêu để xem, chỉnh và xác nhận, không tự lưu. Dữ liệu vận động có thể chưa đầy đủ và đề xuất không phải tư vấn y tế cá nhân. Nhận xét theo luật vẫn giữ nguyên, nhận xét AI cũ được giữ và đọc lại. Phạm vi chatbot là thay đổi theo yêu cầu mới, không suy ra từ thiết kế V1 ban đầu.
+Theo yêu cầu mới, trang chủ có lối vào Trò chuyện với AI và hiển thị lại nhận xét AI riêng. Chat trong bộ nhớ tiến trình, không lưu Firebase; cần đồng ý một lần cho mỗi tài khoản trong tiến trình và chỉ gửi câu hỏi hiện tại cùng số liệu tổng hợp. Chat có thể hiển thị đề xuất mục tiêu có cấu trúc hợp lệ; người dùng mở Mục tiêu để xem, chỉnh và xác nhận, không tự lưu. Dữ liệu vận động có thể chưa đầy đủ và đề xuất không phải tư vấn y tế cá nhân. Nhận xét theo luật vẫn giữ nguyên, nhận xét AI cũ được giữ và đọc lại. Phạm vi chatbot là thay đổi theo yêu cầu mới, không suy ra từ thiết kế V1 ban đầu.
 
 Trang chủ bổ sung biểu đồ ngang bảy ngày gồm hôm nay; dấu thiếu khác 0 và số bước có thể chưa đủ ngày. Cài đặt có tùy chọn chủ động bật nhắc vận động và chọn giờ Việt Nam; WorkManager không bảo đảm đúng phút.
 
@@ -12,7 +12,7 @@ APK hiện có Login, Main và biểu mẫu hồ sơ lần đầu. Các khung d�
 
 ## Điều hướng đã chốt
 
-Cập nhật theo yêu cầu thiết kế lại: thanh điều hướng bốn mục Trang chủ, Mục tiêu, Lịch sử và Hồ sơ hiển thị trên các màn hình chính sau khi đã có hồ sơ. Màn hồ sơ lần đầu tiếp tục là luồng thiết lập riêng. Nút chat nổi chỉ nằm trên Trang chủ; các màn hình chạy, chat, thời tiết và cài đặt giữ điều hướng quay lại riêng. Bản vẽ cũ ở bên dưới phản ánh phương án ba mục trước đó.
+Cập nhật theo yêu cầu thiết kế lại: một thanh điều hướng gồm Trang chủ, Mục tiêu, Thời tiết, Chạy, Lịch sử, Hồ sơ và Cài đặt sau khi đã có hồ sơ; thanh không cuộn ngang; trên màn hẹp các vùng chạm có thể nhỏ hơn 48dp. Màn hồ sơ lần đầu tiếp tục là luồng thiết lập riêng. Nút chat nổi chỉ nằm trên Trang chủ; chat giữ điều hướng quay lại riêng; chạy, thời tiết và cài đặt có thanh điều hướng và nút Back. Bản vẽ cũ ở bên dưới phản ánh phương án ba mục trước đó.
 
 ```mermaid
 flowchart TD
@@ -67,3 +67,14 @@ Activity hoặc màn hình phụ tiếp tục dùng điều hướng phù hợp 
 Đối chiếu hình ảnh trước khi thêm màn mới và sau khi thay resource dùng chung. So sánh thứ tự thông tin, kiểu nút, vùng chạm, khoảng cách, chữ, insets và trạng thái dữ liệu. Ảnh tham chiếu dùng dấu gạch cho số liệu chưa có. Ảnh chụp APK không được dùng để nghiệm thu nghiệp vụ chưa triển khai.
 
 [Đặc tả V1.0](../StepWise-V1-Codex/stepwise-kit/dac-ta-goc.txt) · [Hợp đồng dữ liệu](DATA-CONTRACT.md) · [UI Guidelines](UI-GUIDELINES.md) · [Đối chiếu cấu hình Facebook 02B](FACEBOOK-02B.md)
+
+## Cập nhật màn chạy và bản đồ
+
+Màn chạy bổ sung tiến độ mục tiêu ngày theo ba chỉ số với số liệu đã biết và chú thích phạm vi. Chi tiết lịch sử giữ tuyến Canvas; nút Xem nền bản đồ tải nền Maptoolkit qua MapLibre, có cảnh báo khu vực hiển thị và dự phòng khi lỗi. Không gửi tuyến sang Gemini.
+
+
+## Bản ghép sau 485e278
+
+Layout buổi chạy giữ nguyên từ commit 485e278. Các màn khác ưu tiên nội dung stash ffc1e26. `TrackGoalsController` được giữ trong source nhưng chưa nối vào màn chạy vì layout được chọn không có chỗ hiển thị tiến độ mục tiêu; cần nhóm quyết định vị trí trước khi bật chức năng này.
+
+Mã đọc lịch sử cân nặng của 485e278 được giữ trong `ProfileActivity`, nhưng hồ sơ theo stash không có lối mở tương ứng. Tùy chọn giao diện sáng/tối trong layout cài đặt 485e278 cũng không có lối mở trong layout stash; cần nhóm quyết định vị trí nếu muốn dùng.

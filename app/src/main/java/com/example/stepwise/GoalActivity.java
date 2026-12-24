@@ -119,9 +119,16 @@ public final class GoalActivity extends AppCompatActivity {
             cards[i].goalName.setText(i == 1
                     ? getString(R.string.goal_distance, Units.label(Units.isMile(this)))
                     : getString(LABELS[i]));
-            cards[i].goalSave.setOnClickListener(v -> save(index));
+            cards[i].goalSave.setOnClickListener(v -> {
+                if (data != null && displayedDay != null && history(data.child("goals")
+                        .child("daily_" + METRICS[index])).pending(displayedDay) != null) {
+                    new MaterialAlertDialogBuilder(this).setMessage(R.string.goal_pending_preserved)
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setPositiveButton(R.string.goal_confirm, (dialog, which) -> save(index)).show();
+                } else save(index);
+            });
             cards[i].goalDelete.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
-                    .setMessage(R.string.goal_delete_confirm)
+                    .setMessage(R.string.goal_delete_immediate_confirm)
                     .setNegativeButton(R.string.goal_cancel, null)
                     .setPositiveButton(R.string.goal_confirm, (dialog, which) -> mutate(index, "delete", 0))
                     .show());
@@ -142,8 +149,18 @@ public final class GoalActivity extends AppCompatActivity {
                     .setPositiveButton(R.string.goal_confirm, (dialog, which) -> mutateWeekly(index, false, 0))
                     .show());
         }
+        binding.goalTabs.addOnButtonCheckedListener((group, checkedId, checked) -> {
+            if (checked) showGoalPeriod(checkedId == R.id.goal_tab_week);
+        });
+        binding.goalTabs.check(R.id.goal_tab_day);
         readProposal(state);
         setEnabled(false);
+    }
+
+    private void showGoalPeriod(boolean weekly) {
+        binding.goalsContainer.setVisibility(weekly ? View.GONE : View.VISIBLE);
+        binding.dailyExplanation.setVisibility(weekly ? View.GONE : View.VISIBLE);
+        binding.weeklySection.setVisibility(weekly ? View.VISIBLE : View.GONE);
     }
 
     private void readProposal(Bundle state) {
@@ -156,6 +173,7 @@ public final class GoalActivity extends AppCompatActivity {
             if (METRICS[i].equals(proposal.metric)) proposalIndex = i;
         }
         if (proposalIndex < 0) { proposal = null; return; }
+        binding.goalTabs.check("weekly".equals(proposal.period) ? R.id.goal_tab_week : R.id.goal_tab_day);
         ViewStepwiseGoalBinding card = "weekly".equals(proposal.period)
                 ? weeklyCards[proposalIndex] : cards[proposalIndex];
         String value = state == null ? null : state.getString(PROPOSAL_INPUT);
@@ -278,7 +296,7 @@ public final class GoalActivity extends AppCompatActivity {
             return;
         }
         displayedDay = day;
-        binding.goalsStatus.setText(saveState.uncertain ? R.string.goals_unconfirmed : R.string.goals_title);
+        binding.goalsStatus.setText(saveState.uncertain ? R.string.goals_unconfirmed : R.string.nav_goals);
         binding.goalsRetry.setVisibility(View.GONE);
         for (int i = 0; i < cards.length; i++) renderCard(i, day);
         PeriodSummary week = summaryProgress(day, PeriodSummary.Period.WEEK);
@@ -304,9 +322,7 @@ public final class GoalActivity extends AppCompatActivity {
                 timing = getString(R.string.goal_prefill_unknown);
             } else {
                 GoalHistory.Entry current = history(node).at(day);
-                timing = current != null && current.active
-                        ? getString(R.string.goal_prefill_daily_tomorrow, day.plusDays(1))
-                        : getString(R.string.goal_prefill_daily_today, day);
+                timing = getString(R.string.goal_prefill_daily_today, day);
             }
         }
         binding.goalProposalInfo.setText(getString(R.string.goal_prefill_info) + "\n" + timing);
@@ -353,26 +369,10 @@ public final class GoalActivity extends AppCompatActivity {
         card.goalInputLayout.setEnabled(!legacy);
         card.goalSave.setEnabled(!legacy);
         if (index == 0 && current == null && card.goalInput.getText().length() == 0) {
-            double total = 0;
-            int days = 0;
-            for (int i = 1; i <= 7; i++) {
-                Number steps = number(data.child("steps").child(day.minusDays(i).toString())
-                        .child("stepCount").getValue());
-                if (steps != null && steps.longValue() > 0) {
-                    total += steps.doubleValue();
-                    days++;
-                }
-            }
-            if (days >= ReviewLogic.MIN_DAYS) {
-                long target = Math.round(total / days * 1.1 / 100) * 100;
-                target = Math.max(1000, Math.min(target, 12000));
-                card.goalInput.setText(String.valueOf(target));
-            } else {
-                String level = data.child("profile").child("activityLevel").getValue(String.class);
-                if ("low".equals(level)) card.goalInput.setText("5000");
-                if ("moderate".equals(level)) card.goalInput.setText("7000");
-                if ("high".equals(level)) card.goalInput.setText("9000");
-            }
+            String level = data.child("profile").child("activityLevel").getValue(String.class);
+            if ("low".equals(level)) card.goalInput.setText("5000");
+            if ("moderate".equals(level)) card.goalInput.setText("7000");
+            if ("high".equals(level)) card.goalInput.setText("9000");
         }
         card.goalProgress.setText(progress(index, day));
     }
@@ -444,11 +444,8 @@ public final class GoalActivity extends AppCompatActivity {
                     optionalNumber(run.child("distanceMeters")), optionalNumber(run.child("estimatedCalories")),
                     optionalNumber(run.child("stepCount"))));
         }
-        Double stride = optionalNumber(data.child("profile").child("strideMeters"));
-        Double height = optionalNumber(data.child("profile").child("heightCm"));
-        if (stride == null && height != null) stride = height * 0.415 / 100;
         return PeriodSummary.calculate(range, runs, steps, PeriodSummary.Source.READY,
-                PeriodSummary.Source.READY, stride, true);
+                PeriodSummary.Source.READY, null, false);
     }
 
     private static WeeklyGoalHistory weeklyHistory(DataSnapshot node, String metric, LocalDate day) {
@@ -501,7 +498,6 @@ public final class GoalActivity extends AppCompatActivity {
     private void saveWeekly(int index) {
         String raw = weeklyCards[index].goalInput.getText().toString().trim();
         char decimal = DecimalFormatSymbols.getInstance().getDecimalSeparator();
-        raw = raw.replace(',', decimal).replace('.', decimal);
         String separator = java.util.regex.Pattern.quote(String.valueOf(decimal));
         if (!raw.matches(index == 0 ? "[0-9]+" : "[0-9]+(" + separator + "[0-9]+)?")) {
             weeklyCards[index].goalInputLayout.setError(getString(R.string.goal_invalid));
@@ -585,7 +581,6 @@ public final class GoalActivity extends AppCompatActivity {
     private void save(int index) {
         String raw = cards[index].goalInput.getText().toString().trim();
         char decimal = DecimalFormatSymbols.getInstance().getDecimalSeparator();
-        raw = raw.replace(',', decimal).replace('.', decimal);
         String separator = java.util.regex.Pattern.quote(String.valueOf(decimal));
         if (!raw.matches(index == 0 ? "[0-9]+" : "[0-9]+(" + separator + "[0-9]+)?")) {
             cards[index].goalInputLayout.setError(getString(R.string.goal_invalid));
@@ -626,11 +621,17 @@ public final class GoalActivity extends AppCompatActivity {
         }
         saveState.pending = true;
         saveState.uncertain = false;
+        Object expectedPending = data == null ? null : data.child("goals")
+                .child("daily_" + METRICS[index]).child("history")
+                .child(requestDay.plusDays(1).toString()).getValue();
         render();
         String metric = METRICS[index];
         root.child("goals").child("daily_" + metric).runTransaction(new Transaction.Handler() {
             @NonNull @Override public Transaction.Result doTransaction(@NonNull MutableData current) {
                 if (!UserDatabase.ownsProfile(auth, uid) || !requestDay.equals(today())) return Transaction.abort();
+                if (!java.util.Objects.equals(expectedPending,
+                        current.child("history").child(requestDay.plusDays(1).toString()).getValue()))
+                    return Transaction.abort();
                 if (current.getValue() != null && current.child("history").getValue() == null) return Transaction.abort();
                 Map<LocalDate, GoalHistory.Entry> entries = new HashMap<>();
                 try {
@@ -650,14 +651,14 @@ public final class GoalActivity extends AppCompatActivity {
                     current.child("goalId").setValue("daily_" + metric);
                     current.child("metric").setValue(metric);
                     current.child("period").setValue("daily");
-                    Map<String, Object> history = new HashMap<>();
-                    for (Map.Entry<LocalDate, GoalHistory.Entry> entry : values.snapshot().entrySet()) {
-                        Map<String, Object> fields = new HashMap<>();
-                        fields.put("state", entry.getValue().active ? "active" : "deleted");
-                        if (entry.getValue().active) fields.put("targetValue", entry.getValue().target);
-                        history.put(entry.getKey().toString(), fields);
+                    LocalDate changedDay = "cancel".equals(action) ? requestDay.plusDays(1) : requestDay;
+                    GoalHistory.Entry changed = values.snapshot().get(changedDay);
+                    MutableData entry = current.child("history").child(changedDay.toString());
+                    if (changed == null) entry.setValue(null);
+                    else {
+                        entry.child("state").setValue(changed.active ? "active" : "deleted");
+                        entry.child("targetValue").setValue(changed.active ? changed.target : null);
                     }
-                    current.child("history").setValue(history);
                     return Transaction.success(current);
                 } catch (RuntimeException error) {
                     return Transaction.abort();

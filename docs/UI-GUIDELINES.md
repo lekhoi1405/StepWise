@@ -52,7 +52,7 @@ Hai màn hình hiện dùng lại [wordmark](../app/src/main/res/layout/view_ste
 
 ## Quy trình khi thêm hoặc thay đổi màn hình
 
-Trang chính sử dụng thanh điều hướng dưới cùng gồm Trang chủ, Mục tiêu, Lịch sử và Hồ sơ; mỗi màn hình chính làm nổi mục đang chọn. Hồ sơ lần đầu không hiển thị thanh điều hướng để bảo toàn luồng thiết lập. Nút chat nổi chỉ xuất hiện trên Trang chủ sau khi phiên và hồ sơ đã sẵn sàng. Khi rời biểu mẫu sửa hồ sơ bằng thanh điều hướng, người dùng xác nhận nếu muốn bỏ các thay đổi chưa lưu. Các màn hình phụ giữ nút quay lại và các thao tác hiện có.
+Trang chính sử dụng một thanh điều hướng dưới cùng gồm Trang chủ, Mục tiêu, Thời tiết, Bắt đầu chạy, Lịch sử, Hồ sơ và Cài đặt; mỗi màn hình chính làm nổi mục đang chọn. Hồ sơ lần đầu không hiển thị thanh điều hướng để bảo toàn luồng thiết lập. Nút chat nổi chỉ xuất hiện trên Trang chủ sau khi phiên và hồ sơ đã sẵn sàng. Khi rời biểu mẫu sửa hồ sơ bằng thanh điều hướng, người dùng xác nhận nếu muốn bỏ các thay đổi chưa lưu. Các màn hình phụ giữ nút quay lại và các thao tác hiện có.
 
 Các lối vào phụ có thể dùng `Widget.StepWise.Chip.Action`, tự xuống dòng trên màn hẹp. Nội dung chat dùng nền phân biệt người dùng và AI; không dựa riêng vào màu để nhận biết nguồn. Màn theo dõi và lịch sử dùng lại `RouteView` vẽ tuyến bằng Canvas, không có bản đồ nền. Biểu đồ bước và `BarChartView` giữ logic hiển thị hiện có.
 
@@ -61,3 +61,15 @@ Các lối vào phụ có thể dùng `Widget.StepWise.Chip.Action`, tự xuốn
 3. Khi đổi resource chung, đối chiếu mọi màn hình đang dùng resource đó và cập nhật giá trị theo vai trò cho cả sáng và tối. Thay đổi đáng kể về theme, bảng màu hoặc hành vi điều hướng cần nhóm xác nhận.
 4. Đối chiếu ảnh ở chế độ sáng và tối, màn hẹp, xoay ngang và chữ lớn. Kiểm tra vị trí hành động chính, nhãn có thể đọc hết, vùng bấm, nền thanh hệ thống và các trạng thái dữ liệu. Chụp lại màn hình đã chạy khi giao diện khác ảnh tham chiếu và ghi rõ quyết định.
 5. Khi ghi nghiệm thu, ghi bản dựng, thiết bị, trạng thái và thao tác đã thử. Ảnh tham chiếu luôn mang nhãn “chưa triển khai”. Kết quả từ Firebase Emulator Suite chỉ phản ánh các ca đã chạy trên môi trường kiểm thử.
+
+## Điều chỉnh UI theo mobile-design
+
+Ưu tiên số bước và thông tin đo được ở đầu trang chủ; giữ toàn bộ cảnh báo và lối vào chức năng. Nhóm số liệu chạy và chi tiết buổi trong các thẻ chung, duy trì thanh điều hướng một hàng và chat nổi. Tiêu đề phần có ngữ nghĩa hỗ trợ trình đọc màn hình; trạng thái bất đồng bộ được thông báo nhẹ nhàng. Chỉ đánh dấu tiêu đề thật, không đánh dấu các giá trị số là tiêu đề. Form và nút tiếp tục dùng resource Material của StepWise. Xác minh điều hướng, chữ lớn, màn hẹp, hai chế độ và các trạng thái trước khi nghiệm thu.
+
+## Cập nhật điều hướng và mục tiêu
+
+Điều hướng chính gồm Trang chủ, Mục tiêu, Thời tiết, Bắt đầu chạy ở giữa, Lịch sử, Hồ sơ và Cài đặt trong một hàng; các màn phụ giữ Back. Nút chat nổi nằm trên nội dung có vùng cuộn dự phòng. Mục tiêu có tab Ngày/Tuần; cập nhật có hiệu lực sau xác nhận Firebase. Lịch chờ cũ vẫn hiện và có thể hủy riêng. Chat và nhận xét AI xin đồng ý một lần trong tiến trình cho UID hiện tại; mô tả rõ phạm vi dữ liệu.
+
+## Điều hướng và màn chạy cập nhật
+
+Bảy lối vào dùng icon và nhãn trên một hàng: Trang chủ, Mục tiêu, Thời tiết, Chạy, Lịch sử, Hồ sơ, Cài đặt. Thanh không cuộn ngang; trên màn 320dp, sáu đích hai bên có vùng chạm hẹp hơn 48dp do phải hiển thị đồng thời cả bảy mục. Trang chủ không lặp nút chạy. Màn chạy hiển thị mục tiêu bước, quãng đường và calo cùng trạng thái từng nguồn; chỉ cộng GPS buổi đang chạy khi xác định được cùng UID và không trùng buổi đã lưu. Chi tiết lịch sử cho phép chủ động tải nền bản đồ; luôn giữ bản vẽ dự phòng và ghi công nhà cung cấp.

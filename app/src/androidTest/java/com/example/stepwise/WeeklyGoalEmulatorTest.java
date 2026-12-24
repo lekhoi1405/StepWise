@@ -87,6 +87,8 @@ public class WeeklyGoalEmulatorTest {
         finishedRun.put("status", "finished");
         finishedRun.put("startedAt", System.currentTimeMillis());
         finishedRun.put("distanceMeters", 1200);
+        Map<String, Object> location = new HashMap<>(); location.put("lat", 1.0); location.put("lng", 2.0);
+        finishedRun.put("route", java.util.Collections.singletonList(location));
         await(root.child("runs/fixture_finished").setValue(finishedRun));
         Map<String, Object> draftRun = new HashMap<>(finishedRun);
         draftRun.put("status", "draft");
@@ -96,19 +98,30 @@ public class WeeklyGoalEmulatorTest {
         futureRun.put("startedAt", day.plusDays(1).atStartOfDay(GoalHistory.ZONE).toInstant().toEpochMilli());
         futureRun.put("distanceMeters", 88888);
         await(root.child("runs/fixture_future").setValue(futureRun));
+        await(root.child("steps").child(day.minusDays(90).toString()).child("stepCount").setValue(1234));
         org.json.JSONObject chat = AiChatSession.summary(await(root.get()));
+        org.json.JSONObject totals = chat.getJSONObject("history_totals");
+        assertEquals(4734, totals.getJSONObject("all_recorded").getInt("observed_steps"));
+        assertEquals(2, totals.getJSONObject("last_30_calendar_days").getInt("observed_step_days"));
+        assertFalse(chat.getJSONObject("observed_steps_last_28_days").has(day.minusDays(90).toString()));
         assertEquals(170, chat.getJSONObject("profile").getInt("heightCm"));
-        assertEquals(3500, chat.getJSONObject("observed_steps_last_7_days").getInt(day.toString()));
-        assertEquals(0, chat.getJSONObject("observed_steps_last_7_days").getInt(previous.toString()));
-        assertFalse(chat.getJSONObject("observed_steps_last_7_days").has(day.minusDays(2).toString()));
+        assertEquals(3500, chat.getJSONObject("observed_steps_last_28_days").getInt(day.toString()));
+        assertEquals(0, chat.getJSONObject("observed_steps_last_28_days").getInt(previous.toString()));
+        assertFalse(chat.getJSONObject("observed_steps_last_28_days").has(day.minusDays(2).toString()));
         assertEquals(1000, chat.getJSONObject("weekly_goals_steps_meters_kcal").getInt("steps"));
         assertEquals(3000, chat.getJSONObject("active_goals_steps_meters_kcal").getInt("steps"));
         assertEquals(1, chat.getJSONArray("recent_finished_runs").length());
         assertEquals(1200, chat.getJSONArray("recent_finished_runs").getJSONObject(0).getInt("distanceMeters"));
         assertFalse(chat.toString().contains("fixture_finished"));
         assertFalse(chat.toString().contains("displayName"));
+        org.json.JSONObject readBack = await(AiChatSession.readSummary(auth, first.getUid()));
+        assertEquals(4734, readBack.getJSONObject("history_totals").getJSONObject("all_recorded").getInt("observed_steps"));
+        assertFalse(readBack.toString().contains("lat"));
+        assertFalse(readBack.toString().contains("lng"));
+        assertFalse(readBack.toString().contains("route"));
         try (ActivityScenario<GoalActivity> scenario = ActivityScenario.launch(new Intent(c, GoalActivity.class))) {
             waitEnabled(scenario);
+            scenario.onActivity(activity -> activity.findViewById(R.id.goal_tab_week).performClick());
             scenario.onActivity(activity -> {
                 ViewGroup cards = activity.findViewById(R.id.weekly_goals_container);
                 TextView progress = cards.getChildAt(1).findViewById(R.id.goal_progress);
@@ -318,7 +331,7 @@ public class WeeklyGoalEmulatorTest {
                 EditText input = cards.getChildAt(0).findViewById(R.id.goal_input);
                 assertEquals("5000", input.getText().toString());
                 TextView info = activity.findViewById(R.id.goal_proposal_info);
-                assertTrue(info.getText().toString().contains(day.plusDays(1).toString()));
+                assertTrue(info.getText().toString().contains(day.toString()));
             });
             assertFalse(await(daily.child(day.plusDays(1).toString()).get()).exists());
             screen.onActivity(activity -> {
@@ -327,8 +340,8 @@ public class WeeklyGoalEmulatorTest {
                 ((EditText) card.findViewById(R.id.goal_input)).setText("5200");
                 card.findViewById(R.id.goal_save).performClick();
             });
-            waitTarget(root.child("goals/daily_steps"), day.plusDays(1), "active", 5200);
-            assertEquals(3000L, ((Number) await(daily.child(day.toString())
+            waitTarget(root.child("goals/daily_steps"), day, "active", 5200);
+            assertEquals(5200L, ((Number) await(daily.child(day.toString())
                     .child("targetValue").get()).getValue()).longValue());
         }
         GoalProposal distance = GoalProposal.fromAi("distance", "weekly", 2.5);

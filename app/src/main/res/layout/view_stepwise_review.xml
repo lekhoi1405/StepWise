@@ -10,7 +10,7 @@
         android:orientation="vertical"
         android:padding="@dimen/space_24">
 
-        <TextView
+        <TextView android:accessibilityHeading="true"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/review_title"
@@ -47,6 +47,11 @@
             style="@style/Widget.StepWise.Button.Secondary"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_16" android:text="@string/review_ai_button" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/ai_distance_unavailable"
+            android:textAppearance="@style/TextAppearance.StepWise.Body.Secondary" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

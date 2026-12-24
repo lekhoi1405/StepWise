@@ -28,7 +28,7 @@ public final class AiChatActivity extends AppCompatActivity {
         binding = ActivityAiChatBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
-            androidx.core.graphics.Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            androidx.core.graphics.Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
             return insets;
         });
@@ -43,12 +43,18 @@ public final class AiChatActivity extends AppCompatActivity {
                 binding.chatStatus.setText(R.string.chat_empty);
                 return;
             }
-            new MaterialAlertDialogBuilder(this).setMessage(R.string.chat_context_consent)
+            Runnable send = () -> {
+                if (!UserDatabase.ownsProfile(auth, uid) || AiChatSession.pending) return;
+                binding.chatInput.setText("");
+                AiChatSession.send(getApplicationContext(), question);
+            };
+            if (AiChatSession.hasConsent()) send.run();
+            else new MaterialAlertDialogBuilder(this).setMessage(R.string.chat_context_consent)
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.chat_consent_yes, (dialog, which) -> {
                         if (!UserDatabase.ownsProfile(auth, uid)) return;
-                        binding.chatInput.setText("");
-                        AiChatSession.send(getApplicationContext(), question);
+                        AiChatSession.grantConsent();
+                        send.run();
                     }).show();
         });
     }
