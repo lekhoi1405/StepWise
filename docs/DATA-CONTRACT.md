@@ -87,3 +87,9 @@ Mã `TrackGoalsController` trong stash được bảo toàn, nhưng chưa đư�
 Chi tiết buổi vẫn giữ `route` cũ. MapLibre Native OpenGL 13.0.0 tải bản đồ Maptoolkit Community khi người dùng chủ động nhấn; khu vực hiển thị được yêu cầu từ dịch vụ, tuyến được vẽ trên thiết bị. Không có API key, không lưu thêm route, không tải hàng loạt hay tạo bản đồ offline. Bản vẽ Canvas được giữ làm dự phòng nếu lỗi/mất mạng. Ghi công Maptoolkit và OpenStreetMap luôn hiển thị cùng bản đồ.
 
 Khi cập nhật mục tiêu ngày, transaction so sánh lịch chờ ngày mai đã đọc với dữ liệu transaction và hủy nếu lịch chờ thay đổi; người dùng cần tải lại và xác nhận. Lịch chờ cũ không bị tự xóa, có thể tiếp tục có hiệu lực ngày mai nếu người dùng không hủy.
+
+## Đăng nhập email và xác minh
+
+Firebase Authentication quản lý email/mật khẩu và UID; ứng dụng không lưu mật khẩu vào Realtime Database. Sau đăng ký, ứng dụng gửi thư xác minh; phiên dùng provider `password` chỉ được mở hồ sơ/trang chủ sau khi tải lại người dùng và làm mới ID token đã xác minh. Google tiếp tục dùng provider hiện có; app không gọi liên kết tài khoản. Gửi lại thư được hạn chế trong tiến trình, còn giới hạn phía Firebase vẫn áp dụng.
+
+`database.rules.json` bổ sung điều kiện `email_verified` cho phiên provider `password` tại `users/{uid}`. Đây là Rules cục bộ, chưa được deploy: cho đến khi nhóm kiểm tra và triển khai, UI chặn chưa xác minh nhưng database thật vẫn dùng Rules đang publish. Trước khi deploy, kiểm tra ảnh hưởng tài khoản email cũ và phiên đã liên kết nhà cung cấp. Không tự xóa hay di chuyển dữ liệu.

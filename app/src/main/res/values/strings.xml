@@ -176,7 +176,7 @@
     <string name="logout_run_pending">Buổi chạy đang diễn ra hoặc chưa được xác nhận lưu. Hãy kết thúc và chờ lưu, hoặc hủy buổi trước khi đăng xuất.</string>
     <string name="logout_open_run">Mở buổi chạy</string>
     <string name="dash_week_chart">Bước trong 7 ngày gần đây</string>
-    <string name="dash_week_note">Gồm hôm nay. Số bước đã quan sát có thể chưa đủ ngày; dấu — là chưa có dữ liệu.</string>
+    <string name="dash_week_note">Gồm hôm nay. Số bước đã quan sát có thể chưa đủ ngày.</string>
     <string name="dash_week_missing">—</string>
     <string name="dash_week_value">%1$s bước</string>
     <string name="reminder_switch">Nhắc vận động mỗi ngày</string>

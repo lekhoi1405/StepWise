@@ -199,8 +199,8 @@ public final class ProfileActivity extends AppCompatActivity {
                     text.insert(0, entry.getKey() + ": " + entry.getValue() + " kg\n");
                 }
             }
-            String message = !task.isSuccessful() ? "Không tải được dữ liệu"
-                    : text.length() == 0 ? "Chưa có dữ liệu" : text.toString();
+            if (task.isSuccessful() && text.length() == 0) return;
+            String message = !task.isSuccessful() ? "Không tải được dữ liệu" : text.toString();
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                     .setTitle("Lịch sử cân nặng").setMessage(message)
                     .setPositiveButton(android.R.string.ok, null).show();

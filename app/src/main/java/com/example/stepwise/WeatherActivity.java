@@ -120,15 +120,23 @@ public final class WeatherActivity extends AppCompatActivity {
         String cachedSuggestion = prefs.getString("suggest_" + cityIndex, null);
         long updatedAt = prefs.getLong("updated_" + cityIndex, 0);
         if (cachedCurrent != null && updatedAt > 0) {
-            binding.weatherCurrent.setText(cachedCurrent);
-            binding.weatherSuggestion.setText(cachedSuggestion == null
-                    ? "Chưa có dữ liệu dự báo." : cachedSuggestion);
+            showWeatherData(cachedCurrent, cachedSuggestion);
             binding.weatherStatus.setText("Cập nhật lần cuối: " + formatTimestamp(updatedAt));
         } else {
-            binding.weatherCurrent.setText("Chưa có dữ liệu đã lưu.");
-            binding.weatherSuggestion.setText("Chưa có dữ liệu dự báo.");
+            showWeatherData(null, null);
             binding.weatherStatus.setText("");
         }
+    }
+
+    private void showWeatherData(String current, String suggestion) {
+        boolean currentAvailable = current != null && !current.trim().isEmpty()
+                && !current.startsWith("Chưa có dữ liệu");
+        boolean suggestionAvailable = suggestion != null && !suggestion.trim().isEmpty()
+                && !suggestion.startsWith("Chưa có dữ liệu") && !suggestion.startsWith("Chưa tìm thấy khung giờ");
+        binding.weatherCurrentCard.setVisibility(currentAvailable ? View.VISIBLE : View.GONE);
+        binding.weatherSuggestionCard.setVisibility(suggestionAvailable ? View.VISIBLE : View.GONE);
+        binding.weatherCurrent.setText(currentAvailable ? current : "");
+        binding.weatherSuggestion.setText(suggestionAvailable ? suggestion : "");
     }
 
     private void fetchWeather(int cityIndex) {
@@ -170,8 +178,7 @@ public final class WeatherActivity extends AppCompatActivity {
                         .putLong("updated_" + cityIndex, nowMillis)
                         .apply();
 
-                binding.weatherCurrent.setText(currentText);
-                binding.weatherSuggestion.setText(suggestionText);
+                showWeatherData(currentText, suggestionText);
                 binding.weatherStatus.setText("Cập nhật lúc: " + formatTimestamp(nowMillis)
                         + " (Nguồn: Open-Meteo)");
             }
@@ -199,21 +206,20 @@ public final class WeatherActivity extends AppCompatActivity {
     }
 
     private static String formatCurrent(WeatherApi.Current c) {
-        String desc = weatherDescription(c.weatherCode == null ? -1 : c.weatherCode);
-        String temp = c.temperature == null ? "--"
-                : String.format(Locale.getDefault(), "%.1f°C", c.temperature);
-        String hum = c.humidity == null ? "--" : c.humidity + "%";
-        String wind = c.windSpeed == null ? "--"
-                : String.format(Locale.getDefault(), "%.1f km/h", c.windSpeed);
-        return desc + "\nNhiệt độ: " + temp
-                + "\nĐộ ẩm: " + hum
-                + "\nGió: " + wind;
+        StringBuilder text = new StringBuilder();
+        if (c.weatherCode != null) text.append(weatherDescription(c.weatherCode));
+        if (c.temperature != null) text.append("\nNhiệt độ: ")
+                .append(String.format(Locale.getDefault(), "%.1f°C", c.temperature));
+        if (c.humidity != null) text.append("\nĐộ ẩm: ").append(c.humidity).append("%");
+        if (c.windSpeed != null) text.append("\nGió: ")
+                .append(String.format(Locale.getDefault(), "%.1f km/h", c.windSpeed));
+        return text.toString().trim();
     }
 
     /** Chọn khung giờ ít khả năng mưa nhất trong 24h tới (ưu tiên 05:00 - 21:00). */
     private static String bestRunSlot(WeatherApi.Hourly hourly) {
         if (hourly == null || hourly.time == null || hourly.rainProbability == null) {
-            return "Chưa có dữ liệu dự báo theo giờ.";
+            return "";
         }
         int n = Math.min(hourly.time.size(), hourly.rainProbability.size());
         LocalDateTime now = LocalDateTime.now(ZONE).withMinute(0).withSecond(0).withNano(0);
@@ -247,19 +253,17 @@ public final class WeatherActivity extends AppCompatActivity {
             }
         }
         if (bestIdx < 0) {
-            return "Chưa tìm thấy khung giờ phù hợp trong 24h tới.";
+            return "";
         }
         LocalDateTime chosen = LocalDateTime.parse(hourly.time.get(bestIdx));
         String timeRange = String.format(Locale.getDefault(), "%02d:00 - %02d:00 (%s)",
                 chosen.getHour(), (chosen.getHour() + 1) % 24,
                 chosen.format(DateTimeFormatter.ofPattern("dd/MM")));
-        String tempText = (hourly.temperature != null && bestIdx < hourly.temperature.size()
+        String text = "Khung giờ tốt nhất: " + timeRange + "\nKhả năng mưa: " + bestRain + "%";
+        if (hourly.temperature != null && bestIdx < hourly.temperature.size()
                 && hourly.temperature.get(bestIdx) != null)
-                ? String.format(Locale.getDefault(), "%.1f°C", hourly.temperature.get(bestIdx))
-                : "--";
-        return "Khung giờ tốt nhất: " + timeRange
-                + "\nKhả năng mưa: " + bestRain + "%"
-                + "\nNhiệt độ dự kiến: " + tempText;
+            text += "\nNhiệt độ dự kiến: " + String.format(Locale.getDefault(), "%.1f°C", hourly.temperature.get(bestIdx));
+        return text;
     }
 
     private static String weatherDescription(int code) {

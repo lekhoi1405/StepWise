@@ -34,6 +34,7 @@ final class ReviewController {
         ai.start();
         int requestGeneration = generation;
         views.getRoot().setVisibility(View.VISIBLE);
+        views.reviewText.setVisibility(View.VISIBLE);
         views.reviewText.setText(R.string.review_loading);
         views.reviewWeekText.setText("");
         views.reviewNote.setText("");
@@ -55,6 +56,8 @@ final class ReviewController {
             publish(userRoot, data, "week_" + weekStart,
                     ReviewLogic.reviewWeek(readWeekInput(data, weekStart), mile), views.reviewWeekText);
             views.reviewNote.setText(R.string.review_source_rule);
+            views.reviewNote.setVisibility(views.reviewText.getVisibility() == View.GONE
+                    && views.reviewWeekText.getVisibility() == View.GONE ? View.GONE : View.VISIBLE);
         });
     }
 
@@ -74,16 +77,22 @@ final class ReviewController {
         String savedText = existing.child("text").getValue(String.class);
         String savedHash = existing.child("inputHash").getValue(String.class);
         if (savedText != null && result.inputHash.equals(savedHash)) {
-            target.setText(savedText);
+            showReview(target, savedText);
             return;
         }
-        target.setText(result.text);
+        showReview(target, result.text);
         Map<String, Object> review = new HashMap<>();
         review.put("text", result.text);
         review.put("source", "rule");
         review.put("createdAt", System.currentTimeMillis());
         review.put("inputHash", result.inputHash);
         userRoot.child("reviews").child(key).setValue(review);
+    }
+
+    private void showReview(TextView target, String value) {
+        String visible = ReviewDisplayText.visible(value);
+        target.setText(visible);
+        target.setVisibility(visible.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     /** Thứ Hai của tuần đã kết thúc gần nhất. */

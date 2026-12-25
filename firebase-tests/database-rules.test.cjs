@@ -1,4 +1,6 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { after, before, test } = require("node:test");
 const {
     assertFails,
@@ -7,7 +9,8 @@ const {
 } = require("@firebase/rules-unit-testing");
 
 const projectId = "demo-stepwise";
-const databaseUrl = "https://demo-stepwise-default-rtdb.firebaseio.com";
+// initializeTestEnvironment nạp Rules theo namespace projectId trên emulator độc lập.
+const databaseUrl = "https://demo-stepwise.firebaseio.com";
 const firstProfile = "users/test-a/profile";
 const secondProfile = "users/test-b/profile";
 let environment;
@@ -18,7 +21,8 @@ let signedOut;
 before(async () => {
     environment = await initializeTestEnvironment({
         projectId,
-        database: { host: "127.0.0.1", port: 9000 },
+        database: { host: "127.0.0.1", port: 9000,
+            rules: fs.readFileSync(path.join(__dirname, "..", "database.rules.json"), "utf8") },
     });
     accountA = environment.authenticatedContext("test-a").database(databaseUrl);
     accountB = environment.authenticatedContext("test-b").database(databaseUrl);
@@ -60,4 +64,28 @@ test("authenticated clients cannot list all users or access unrelated paths", as
     await assertFails(accountA.ref("users").set({ "test-a": { profile: {} } }));
     await assertFails(accountA.ref("outside-users").once("value"));
     await assertFails(accountA.ref("outside-users").set(true));
+});
+
+test("password accounts need verified email for their own data", async () => {
+    const unverified = environment.authenticatedContext("test-email", {
+        email_verified: false, firebase: { sign_in_provider: "password" },
+    }).database(databaseUrl);
+    const verified = environment.authenticatedContext("test-email", {
+        email_verified: true, firebase: { sign_in_provider: "password" },
+    }).database(databaseUrl);
+    const path = "users/test-email/profile";
+    await assertFails(unverified.ref(path).once("value"));
+    await assertFails(unverified.ref(path).set({ displayName: "Fixture" }));
+    await assertSucceeds(verified.ref(path).set({ displayName: "Fixture" }));
+    await assertSucceeds(verified.ref(path).once("value"));
+    await assertFails(verified.ref(firstProfile).once("value"));
+});
+
+test("Google session keeps owner access independently of password provider", async () => {
+    const google = environment.authenticatedContext("test-google", {
+        email_verified: false, firebase: { sign_in_provider: "google.com" },
+    }).database(databaseUrl);
+    await assertSucceeds(google.ref("users/test-google/profile").set({ displayName: "Fixture" }));
+    await assertSucceeds(google.ref("users/test-google/profile").once("value"));
+    await assertFails(google.ref(firstProfile).once("value"));
 });

@@ -358,8 +358,9 @@ public final class GoalActivity extends AppCompatActivity {
                     + (old == null ? "" : " " + format(index, old.doubleValue())));
         } else {
             card.goalCurrent.setText(current == null || !current.active
-                    ? getString(R.string.goal_empty) : format(index, current.target));
+                    ? "" : format(index, current.target));
         }
+        card.goalCurrent.setVisibility(card.goalCurrent.getText().length() == 0 ? View.GONE : View.VISIBLE);
         card.goalPending.setVisibility(next == null ? View.GONE : View.VISIBLE);
         if (next != null) card.goalPending.setText(next.active
                 ? getString(R.string.goal_pending, day.plusDays(1), format(index, next.target))
@@ -390,12 +391,13 @@ public final class GoalActivity extends AppCompatActivity {
             }
         }
         card.goalProgress.setText(progress(index, day));
+        card.goalProgress.setVisibility(card.goalProgress.getText().length() == 0 ? View.GONE : View.VISIBLE);
     }
 
     private String progress(int index, LocalDate day) {
         if (index == 0) {
             Number value = number(data.child("steps").child(day.toString()).child("stepCount").getValue());
-            return value == null || value.longValue() < 0 ? getString(R.string.goal_missing)
+            return value == null || value.longValue() < 0 ? ""
                     : format(index, value.doubleValue()) + "\n" + getString(R.string.goal_steps_partial);
         }
         if (index == 2) {
@@ -416,11 +418,11 @@ public final class GoalActivity extends AppCompatActivity {
             }
             return foundCalories
                     ? format(index, kcal) + "\n" + getString(R.string.goal_calories_partial)
-                    : getString(R.string.goal_missing);
+                    : "";
         }
         PeriodSummary.Metric distance = summaryProgress(day, PeriodSummary.Period.DAY).distance;
         return distance.value != null ? format(index, distance.value) + "\n" + getString(R.string.goal_distance_partial)
-                : getString(R.string.goal_missing);
+                : "";
     }
 
     private String format(int index, double value) {
@@ -496,16 +498,28 @@ public final class GoalActivity extends AppCompatActivity {
                     data.child("goals").child("weekly_" + METRICS[index]), METRICS[index], day);
             GoalHistory.Entry current = history.at(day);
             card.goalCurrent.setText(current == null || !current.active
-                    ? getString(R.string.weekly_goal_not_set)
+                    ? ""
                     : getString(R.string.weekly_goal_current, format(index, current.target)));
+            card.goalCurrent.setVisibility(card.goalCurrent.getText().length() == 0 ? View.GONE : View.VISIBLE);
             card.goalDelete.setVisibility(current != null && current.active ? View.VISIBLE : View.GONE);
             PeriodSummary.Metric metric = index == 0 ? progress.steps
                     : index == 1 ? progress.distance : progress.calories;
-            card.goalProgress.setText(metric.value == null ? getString(R.string.weekly_goal_missing)
-                    : getString(R.string.weekly_goal_known_progress, format(index, metric.value)));
+            if (metric.quality == PeriodSummary.Quality.ERROR) {
+                card.goalProgress.setText(R.string.summary_source_error);
+                card.goalProgress.setVisibility(View.VISIBLE);
+            } else if (metric.quality == PeriodSummary.Quality.LOADING) {
+                card.goalProgress.setText(R.string.history_loading);
+                card.goalProgress.setVisibility(View.VISIBLE);
+            } else {
+                card.goalProgress.setText(metric.value == null ? ""
+                        : getString(R.string.weekly_goal_known_progress, format(index, metric.value)));
+                card.goalProgress.setVisibility(metric.value == null ? View.GONE : View.VISIBLE);
+            }
         } catch (RuntimeException error) {
             card.goalCurrent.setText(R.string.weekly_goal_bad_data);
-            card.goalProgress.setText(R.string.weekly_goal_missing);
+            card.goalCurrent.setVisibility(View.VISIBLE);
+            card.goalProgress.setText("");
+            card.goalProgress.setVisibility(View.GONE);
             card.goalDelete.setVisibility(View.GONE);
         }
     }

@@ -38,6 +38,9 @@ final class TrackGoalsController {
         stop();
         if (!UserDatabase.ownsProfile(auth, uid)) return;
         int request = generation;
+        v.trackGoalSteps.setVisibility(View.VISIBLE);
+        v.trackGoalDistance.setVisibility(View.VISIBLE);
+        v.trackGoalCalories.setVisibility(View.VISIBLE);
         v.trackGoalSteps.setText(R.string.track_goal_loading);
         v.trackGoalDistance.setText(R.string.track_goal_loading);
         v.trackGoalCalories.setText(R.string.track_goal_loading);
@@ -50,6 +53,8 @@ final class TrackGoalsController {
             }
             @Override public void onCancelled(@NonNull DatabaseError error) {
                 if (request != generation || !UserDatabase.ownsProfile(auth, uid)) return;
+                v.trackGoalSteps.setVisibility(View.VISIBLE); v.trackGoalDistance.setVisibility(View.VISIBLE);
+                v.trackGoalCalories.setVisibility(View.VISIBLE);
                 v.trackGoalSteps.setText(R.string.track_goal_read_error);
                 v.trackGoalDistance.setText(R.string.track_goal_read_error);
                 v.trackGoalCalories.setText(R.string.track_goal_read_error);
@@ -124,9 +129,15 @@ final class TrackGoalsController {
     }
     private void renderMetric(TextView text, LinearProgressIndicator bar, int label, Double goal, Double value, int type) {
         String name = context.getString(label);
-        if (goal == null) { bar.setVisibility(View.GONE); text.setText(context.getString(R.string.track_goal_no_target, name)); return; }
+        if (goal == null) {
+            bar.setVisibility(View.GONE);
+            text.setVisibility(value == null ? View.GONE : View.VISIBLE);
+            text.setText(value == null ? "" : name + ": " + format(value, type));
+            return;
+        }
         String target = format(goal, type);
-        if (value == null) { bar.setVisibility(View.GONE); text.setText(context.getString(R.string.track_goal_no_data, name, target)); return; }
+        text.setVisibility(View.VISIBLE);
+        if (value == null) { bar.setVisibility(View.GONE); text.setText(context.getString(R.string.track_goal_target_only, name, target)); return; }
         double pct = Math.min(1000000, value / goal * 100.0);
         bar.setVisibility(View.VISIBLE); bar.setProgressCompat((int) Math.min(100, pct), false);
         text.setText(context.getString(R.string.track_goal_value, name, format(value, type), target,

@@ -1,0 +1,30 @@
+<resources>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Mật khẩu</string>
+    <string name="auth_confirm_password">Nhập lại mật khẩu</string>
+    <string name="auth_sign_in">Đăng nhập</string>
+    <string name="auth_register">Đăng ký</string>
+    <string name="auth_reset">Quên mật khẩu</string>
+    <string name="auth_back">Quay lại</string>
+    <string name="auth_verify_title">Xác minh email</string>
+    <string name="auth_verify_description">Hãy mở thư xác minh của Firebase, sau đó quay lại và chọn “Tôi đã xác minh”. Kiểm tra cả thư rác nếu cần.</string>
+    <string name="auth_verified">Tôi đã xác minh</string>
+    <string name="auth_resend">Gửi lại email xác minh</string>
+    <string name="auth_resend_wait">Gửi lại sau %1$d giây</string>
+    <string name="auth_switch_account">Dùng tài khoản khác</string>
+    <string name="auth_email_invalid">Vui lòng nhập email hợp lệ.</string>
+    <string name="auth_password_required">Vui lòng nhập mật khẩu.</string>
+    <string name="auth_password_short">Mật khẩu cần ít nhất 6 ký tự; dự án có thể yêu cầu thêm.</string>
+    <string name="auth_password_mismatch">Hai mật khẩu chưa trùng nhau.</string>
+    <string name="auth_working">Đang xử lý…</string>
+    <string name="auth_invalid_credentials">Email hoặc mật khẩu không đúng, hoặc tài khoản không thể sử dụng.</string>
+    <string name="auth_email_conflict">Email đã được sử dụng hoặc không thể đăng ký. Hãy thử đăng nhập.</string>
+    <string name="auth_password_policy">Mật khẩu chưa đáp ứng yêu cầu của dự án. Hãy chọn mật khẩu mạnh hơn.</string>
+    <string name="auth_error">Không thể hoàn tất. Vui lòng thử lại.</string>
+    <string name="auth_email_sent">Nếu địa chỉ đủ điều kiện, thư hướng dẫn sẽ được gửi. Hãy kiểm tra hộp thư.</string>
+    <string name="auth_verification_sent">Đã gửi thư xác minh. Hãy kiểm tra hộp thư.</string>
+    <string name="auth_verification_pending">Email chưa được xác minh. Hãy mở liên kết trong thư rồi thử lại.</string>
+    <string name="auth_verification_error">Không gửi hoặc kiểm tra được thư xác minh. Hãy kiểm tra mạng và thử lại.</string>
+    <string name="auth_reset_description">Nhập email để nhận hướng dẫn đặt lại mật khẩu.</string>
+    <string name="auth_send">Gửi</string>
+</resources>

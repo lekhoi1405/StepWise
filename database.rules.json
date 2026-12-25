@@ -4,8 +4,8 @@
     ".write": false,
     "users": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".read": "auth != null && auth.uid === $uid && (auth.token.firebase.sign_in_provider !== 'password' || auth.token.email_verified === true)",
+        ".write": "auth != null && auth.uid === $uid && (auth.token.firebase.sign_in_provider !== 'password' || auth.token.email_verified === true)"
       }
     }
   }

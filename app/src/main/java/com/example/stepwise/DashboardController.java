@@ -56,8 +56,14 @@ final class DashboardController {
         views.dashRing.setVisibility(View.GONE);
         views.dashDistance.setText(R.string.history_loading);
         views.dashCalories.setText(R.string.history_loading);
-        views.dashStepDistance.setText(R.string.stride_distance_missing);
+        views.dashStepDistance.setVisibility(View.GONE);
+        views.dashDistanceLabel.setVisibility(View.VISIBLE);
+        views.dashCaloriesGroup.setVisibility(View.VISIBLE);
+        views.dashSuggestion.setText(R.string.dash_suggestion_loading);
+        views.dashSetGoal.setEnabled(false);
         views.dashWeekRows.removeAllViews();
+        views.dashWeekHeading.setVisibility(View.GONE);
+        views.dashWeekNoteText.setVisibility(View.GONE);
         root = UserDatabase.userRoot(auth, uid);
         listener = new ValueEventListener() {
             @Override
@@ -72,6 +78,8 @@ final class DashboardController {
                 if (requestGeneration == generation) {
                     views.dashProgressText.setText(R.string.dash_error);
                     views.dashRing.setVisibility(View.GONE);
+                    views.dashSuggestion.setText(R.string.dash_suggestion_error);
+                    views.dashSetGoal.setEnabled(false);
                 }
             }
         };
@@ -98,21 +106,26 @@ final class DashboardController {
         views.dashGreeting.setText(greeting(data.child("profile").child("displayName").getValue(String.class)));
 
         List<PeriodSummary.Run> runs = new ArrayList<>();
+        List<PeriodSummary.Run> suggestionRuns = new ArrayList<>();
         for (DataSnapshot run : data.child("runs").getChildren()) {
             if (!"finished".equals(run.child("status").getValue(String.class))) continue;
             Double started = number(run.child("startedAt"));
-            runs.add(new PeriodSummary.Run(run.getKey(), "finished",
+            PeriodSummary.Run item = new PeriodSummary.Run(run.getKey(), "finished",
                     started == null ? null : Long.valueOf(started.longValue()),
                     number(run.child("activeSeconds")), number(run.child("distanceMeters")),
-                    number(run.child("estimatedCalories")), number(run.child("stepCount"))));
+                    number(run.child("estimatedCalories")), number(run.child("stepCount")));
+            runs.add(item);
+            if (started != null && started >= 0 && started <= Long.MAX_VALUE
+                    && started == Math.floor(started)) suggestionRuns.add(item);
         }
         Double todaySteps = number(data.child("steps").child(today.toString()).child("stepCount"));
         Double stride = number(data.child("profile").child("strideMeters"));
         Double height = number(data.child("profile").child("heightCm"));
         if (stride == null && height != null) stride = height * 0.415 / 100;
         Double estimate = StepDistance.estimate(todaySteps, stride);
-        views.dashStepDistance.setText(estimate == null ? context.getString(R.string.stride_distance_missing)
-                : context.getString(R.string.stride_distance_observed, Units.distance(estimate, Units.isMile(context))));
+        views.dashStepDistance.setVisibility(estimate == null ? View.GONE : View.VISIBLE);
+        if (estimate != null) views.dashStepDistance.setText(context.getString(R.string.stride_distance_observed,
+                Units.distance(estimate, Units.isMile(context))));
         Map<LocalDate, Double> steps = new HashMap<>();
         if (todaySteps != null) {
             steps.put(today, todaySteps);
@@ -122,12 +135,20 @@ final class DashboardController {
                 PeriodSummary.Source.READY, PeriodSummary.Source.READY, stride, true);
         views.dashDistance.setText(metricText(summary.distance, false));
         views.dashCalories.setText(metricText(summary.calories, true));
+        views.dashDistance.setVisibility(summary.distance.quality == PeriodSummary.Quality.MISSING ? View.GONE : View.VISIBLE);
+        views.dashDistanceLabel.setVisibility(summary.distance.quality == PeriodSummary.Quality.MISSING ? View.GONE : View.VISIBLE);
+        views.dashCaloriesGroup.setVisibility(summary.calories.quality == PeriodSummary.Quality.MISSING ? View.GONE : View.VISIBLE);
         renderGoal(todaySteps, ReviewController.stepGoal(data, today));
         renderWeek(data, today);
-        double km = DistanceSuggestion.km(runs, today,
-                data.child("profile").child("activityLevel").getValue(String.class));
-        views.dashSuggestion.setText("Gợi ý hôm nay: "
-                + Units.distance(km * 1000, Units.isMile(context)));
+        String level = data.child("profile").child("activityLevel").getValue(String.class);
+        DistanceSuggestion.Result suggestion = DistanceSuggestion.calculate(suggestionRuns, today, level);
+        double km = suggestion.km;
+        int source = suggestion.fromRuns ? R.string.dash_suggestion_runs
+                : "low".equals(level) || "moderate".equals(level) || "high".equals(level)
+                ? R.string.dash_suggestion_profile : R.string.dash_suggestion_fallback;
+        views.dashSuggestion.setText(context.getString(source,
+                Units.distance(km * 1000, Units.isMile(context))));
+        views.dashSetGoal.setEnabled(true);
         views.dashSetGoal.setOnClickListener(v -> {
             GoalProposal p = GoalProposal.fromAi("distance", "daily", "km", km);
             if (p != null) context.startActivity(GoalActivity.proposalIntent(context, uid, p));
@@ -175,20 +196,20 @@ final class DashboardController {
             if (counts[i] != null) maximum = Math.max(maximum, counts[i]);
         }
         views.dashWeekRows.removeAllViews();
+        boolean hasObservedDay = false;
+        for (Double count : counts) if (count != null) { hasObservedDay = true; break; }
+        views.dashWeekHeading.setVisibility(hasObservedDay ? View.VISIBLE : View.GONE);
+        views.dashWeekNoteText.setVisibility(hasObservedDay ? View.VISIBLE : View.GONE);
         NumberFormat format = NumberFormat.getIntegerInstance(new Locale("vi", "VN"));
         java.time.format.DateTimeFormatter dates = java.time.format.DateTimeFormatter.ofPattern("dd/MM");
         for (int i = 0; i < counts.length; i++) {
+            if (counts[i] == null) continue;
             ViewStepwiseDashboardDayBinding row = ViewStepwiseDashboardDayBinding.inflate(
                     android.view.LayoutInflater.from(context), views.dashWeekRows, true);
             row.dayLabel.setText(today.minusDays(6 - i).format(dates));
-            if (counts[i] == null) {
-                row.dayValue.setText(R.string.dash_week_missing);
-                row.dayBar.setVisibility(View.INVISIBLE);
-            } else {
-                row.dayValue.setText(context.getString(R.string.dash_week_value, format.format(counts[i])));
-                row.dayBar.setVisibility(View.VISIBLE);
-                row.dayBar.setProgress(StepChartData.percent(counts[i], maximum));
-            }
+            row.dayValue.setText(context.getString(R.string.dash_week_value, format.format(counts[i])));
+            row.dayBar.setVisibility(View.VISIBLE);
+            row.dayBar.setProgress(StepChartData.percent(counts[i], maximum));
         }
     }
 
@@ -196,15 +217,16 @@ final class DashboardController {
         NumberFormat nf = NumberFormat.getIntegerInstance(new Locale("vi", "VN"));
         if (target == null) {
             views.dashRing.setVisibility(View.GONE);
-            views.dashProgressText.setText(R.string.dash_goal_none);
+            views.dashProgressText.setText(steps == null ? "" : context.getString(R.string.dash_week_value,
+                    nf.format(Math.round(steps))));
             views.dashProgressNote.setText("");
             return;
         }
-        views.dashRing.setVisibility(View.VISIBLE);
+        views.dashRing.setVisibility(steps == null ? View.GONE : View.VISIBLE);
         views.dashProgressNote.setText(R.string.steps_note);
         if (steps == null) {
-            views.dashRing.setProgressCompat(0, false);
-            views.dashProgressText.setText(context.getString(R.string.dash_goal_nodata,
+            views.dashProgressNote.setText("");
+            views.dashProgressText.setText(context.getString(R.string.dash_goal_only,
                     nf.format(Math.round(target))));
             return;
         }
@@ -223,7 +245,7 @@ final class DashboardController {
             return context.getString(R.string.history_loading);
         }
         if (metric.value == null) {
-            return context.getString(R.string.history_unavailable);
+            return "";
         }
         String value = calories
                 ? context.getString(R.string.summary_calories_value,

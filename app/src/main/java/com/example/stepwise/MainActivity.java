@@ -34,6 +34,8 @@ public class MainActivity extends AppCompatActivity {
     private int profileRequest;
     private boolean started;
     private boolean leaving;
+    private String verificationPendingUid;
+    private int verificationRequest;
     private StepTracker stepTracker;
     private ReviewController reviewController;
     private DashboardController dashboardController;
@@ -117,6 +119,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         started = false;
+        verificationRequest++;
+        verificationPendingUid = null;
         stopViewingSession();
         if (auth != null) {
             auth.removeAuthStateListener(authStateListener);
@@ -133,9 +137,21 @@ public class MainActivity extends AppCompatActivity {
         ReminderManager.cancelIfDifferent(this, user == null ? null : user.getUid());
         if (user == null) {
             returnToLogin(false);
-        } else if (!user.getUid().equals(viewedUid)) {
-            viewedUid = user.getUid();
-            loadProfile();
+        } else if (!user.getUid().equals(viewedUid) && !user.getUid().equals(verificationPendingUid)) {
+            String candidate = user.getUid();
+            verificationPendingUid = candidate;
+            int request = ++verificationRequest;
+            EmailVerificationGate.check(user, result -> {
+                if (!started || leaving || request != verificationRequest || auth.getCurrentUser() == null
+                        || !candidate.equals(auth.getCurrentUser().getUid())) return;
+                verificationPendingUid = null;
+                if (result != EmailVerificationGate.Result.ALLOWED) {
+                    returnToLogin(false);
+                    return;
+                }
+                viewedUid = candidate;
+                loadProfile();
+            });
         }
     }
 

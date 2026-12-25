@@ -5,7 +5,7 @@
     <string name="weekly_goal_explanation">Tuần tính từ thứ Hai đến hết Chủ nhật theo giờ Việt Nam. Đặt, sửa hoặc xóa có hiệu lực ngay; lịch sử ngày trước được giữ.</string>
     <string name="weekly_goal_current">Đang áp dụng: %1$s</string>
     <string name="weekly_goal_not_set">Chưa có mục tiêu tuần đang áp dụng.</string>
-    <string name="weekly_goal_known_progress">Đã ghi nhận trong tuần: %1$s · Chưa đủ dữ liệu để kết luận đạt mục tiêu.</string>
+    <string name="weekly_goal_known_progress">Đã ghi nhận trong tuần: %1$s</string>
     <string name="weekly_goal_missing">Chưa đủ dữ liệu tiến độ tuần.</string>
     <string name="weekly_goal_bad_data">Không thể xác nhận dữ liệu mục tiêu tuần; dữ liệu cũ được giữ nguyên.</string>
     <string name="weekly_goal_delete_confirm">Xóa mục tiêu tuần có hiệu lực ngay. Lịch sử và dữ liệu vận động được giữ nguyên.</string>
@@ -29,4 +29,10 @@
     <string name="goal_tab_week">Tuần</string>
     <string name="goal_pending_preserved">Mục tiêu mới có hiệu lực sau khi lưu. Lịch thay đổi cũ ngày mai vẫn được giữ; bạn có thể hủy lịch riêng bên dưới.</string>
     <string name="goal_delete_immediate_confirm">Xóa mục tiêu có hiệu lực sau khi lưu. Lịch thay đổi cũ ngày mai vẫn được giữ; bạn có thể hủy lịch riêng.</string>
+    <string name="dash_suggestion_loading">Đang tải gợi ý quãng đường…</string>
+    <string name="dash_suggestion_error">Chưa tải được gợi ý quãng đường.</string>
+    <string name="dash_suggestion_runs">Gợi ý tham khảo theo buổi đã ghi nhận: %1$s</string>
+    <string name="dash_suggestion_profile">Gợi ý tham khảo theo hồ sơ: %1$s</string>
+    <string name="dash_suggestion_fallback">Gợi ý tham khảo ban đầu: %1$s</string>
+    <string name="dash_goal_only">Mục tiêu %1$s bước.</string>
 </resources>

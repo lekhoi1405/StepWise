@@ -235,8 +235,7 @@ public final class HistoryActivity extends AppCompatActivity {
                 renderPeriod();
                 binding.historyProgress.setVisibility(View.GONE);
                 binding.historyRetry.setVisibility(View.GONE);
-                binding.historyStatus.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
-                if (items.isEmpty()) binding.historyStatus.setText(R.string.history_empty);
+                binding.historyStatus.setVisibility(View.GONE);
                 if (selectedRunId != null) {
                     DataSnapshot selected = findSelected();
                     if (selected != null) showDetail(selected);
@@ -328,8 +327,7 @@ public final class HistoryActivity extends AppCompatActivity {
                 .thenComparing(run -> run.getKey() == null ? "" : run.getKey()));
         adapter.notifyDataSetChanged();
         if (runSource == PeriodSummary.Source.READY && selectedRunId == null) {
-            binding.historyStatus.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
-            if (items.isEmpty()) binding.historyStatus.setText(R.string.history_empty);
+            binding.historyStatus.setVisibility(View.GONE);
         }
         DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.getDefault());
         String first = format.format(range.start);
@@ -381,11 +379,14 @@ public final class HistoryActivity extends AppCompatActivity {
                 max = value;
             }
         }
+        if (max < 0) {
+            binding.historySummary.summaryChartCard.setVisibility(View.GONE);
+            return;
+        }
         binding.historySummary.summaryChart.setData(
                 values.toArray(new Double[0]), labels.toArray(new String[0]));
-        binding.historySummary.summaryChartCaption.setText(max < 0
-                ? getString(R.string.chart_empty)
-                : getString(R.string.chart_max, String.format(Locale.getDefault(), "%.0f", max)));
+        binding.historySummary.summaryChartCaption.setText(
+                getString(R.string.chart_max, String.format(Locale.getDefault(), "%.0f", max)));
         binding.historySummary.summaryChartCard.setVisibility(View.VISIBLE);
     }
 
@@ -401,7 +402,7 @@ public final class HistoryActivity extends AppCompatActivity {
         } else if (metric.quality == PeriodSummary.Quality.LOADING) {
             value = getString(R.string.history_loading);
         } else if (metric.value == null) {
-            value = getString(R.string.history_unavailable);
+            return;
         } else {
             double n = metric.value;
             if (type == 1) {
@@ -490,7 +491,7 @@ public final class HistoryActivity extends AppCompatActivity {
         }
         binding.historyRoute.setRoute(route);
         mapController.setRoute(route);
-        binding.historyRouteNote.setText(route.size() >= 2 ? "" : getString(R.string.history_no_route));
+        binding.historyRouteNote.setVisibility(View.GONE);
         StringBuilder text = new StringBuilder();
         append(text, R.string.history_time, date(run));
         append(text, R.string.history_duration, duration(run, "activeSeconds"));
@@ -504,14 +505,14 @@ public final class HistoryActivity extends AppCompatActivity {
         binding.historyDetailText.setText(text.toString().trim());
         // Nút chia sẻ, không gửi tọa độ hay đường chạy
         binding.historyShare.setOnClickListener(v -> {
-            String shareText = "Buổi chạy với StepWise\n"
-                    + "Ngày: " + date(run) + "\n"
-                    + "Thời gian: " + duration(run, "activeSeconds") + "\n"
-                    + "Quãng đường: " + distance(run) + "\n"
-                    + "Pace: " + pace(run, "distanceMeters", "activeSeconds");
+            StringBuilder shareText = new StringBuilder("Buổi chạy với StepWise\n");
+            append(shareText, R.string.history_time, date(run));
+            append(shareText, R.string.history_duration, duration(run, "activeSeconds"));
+            append(shareText, R.string.history_distance, distance(run));
+            append(shareText, R.string.history_pace, pace(run, "distanceMeters", "activeSeconds"));
             android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
             send.setType("text/plain");
-            send.putExtra(android.content.Intent.EXTRA_TEXT, shareText);
+            send.putExtra(android.content.Intent.EXTRA_TEXT, shareText.toString().trim());
             startActivity(android.content.Intent.createChooser(send, getString(R.string.history_share)));
         });
         String id = run.getKey();
@@ -555,6 +556,7 @@ public final class HistoryActivity extends AppCompatActivity {
     }
 
     private void append(StringBuilder text, int label, String value) {
+        if (value == null || value.isEmpty() || value.equals(getString(R.string.history_unavailable))) return;
         text.append(getString(R.string.history_metric, getString(label), value)).append("\n\n");
     }
 
@@ -585,7 +587,7 @@ public final class HistoryActivity extends AppCompatActivity {
             binding.historyToolbar.setTitle(R.string.history_title);
             binding.historyList.setVisibility(View.VISIBLE);
             binding.summaryScroll.setVisibility(View.VISIBLE);
-            binding.historyStatus.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+            binding.historyStatus.setVisibility(runSource == PeriodSummary.Source.ERROR ? View.VISIBLE : View.GONE);
         } else {
             finish();
         }
@@ -659,10 +661,15 @@ public final class HistoryActivity extends AppCompatActivity {
 
         @Override public void onBindViewHolder(@NonNull RunHolder holder, int position) {
             DataSnapshot item = items.get(position);
-            holder.binding.runDate.setText(date(item));
-            holder.binding.runSummary.setText(getString(R.string.history_metric,
-                    getString(R.string.history_duration), duration(item, "activeSeconds"))
-                    + "\n" + getString(R.string.history_metric, getString(R.string.history_distance), distance(item)));
+            String date = date(item);
+            boolean hasDate = !date.equals(getString(R.string.history_unavailable));
+            holder.binding.runDate.setVisibility(hasDate ? View.VISIBLE : View.GONE);
+            if (hasDate) holder.binding.runDate.setText(date);
+            StringBuilder summary = new StringBuilder();
+            append(summary, R.string.history_duration, duration(item, "activeSeconds"));
+            append(summary, R.string.history_distance, distance(item));
+            holder.binding.runSummary.setText(summary.toString().trim());
+            holder.binding.runSummary.setVisibility(summary.length() == 0 ? View.GONE : View.VISIBLE);
             holder.binding.getRoot().setOnClickListener(v -> {
                 if (valid()) showDetail(item);
             });
